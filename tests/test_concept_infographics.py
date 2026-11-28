@@ -18,7 +18,7 @@ class ConceptInfographicsTest(unittest.TestCase):
             ("modulo-3-servicos/conceitos.md", "../assets/images/m03-coesao-acoplamento.png", 2),
             ("modulo-3-servicos/conceitos.md", "../assets/images/m03-fronteira-logica-fisica.png", 3),
             ("modulo-3-servicos/conceitos.md", "../assets/images/m03-propriedade-dados.png", 4),
-            ("modulo-4-governanca/conceitos.md", "../assets/images/m04-governanca-observavel.png", 26),
+            ("modulo-4-governanca/conceitos.md", "../assets/images/m04-governanca-observavel.png", 27),
             ("modulo-5-eventos/conceitos.md", "../assets/images/m05-eda-loja-virtual.png", 6),
             ("modulo-5-eventos/conceitos.md", "../assets/images/m05-fluxo-eventos.png", 8),
             ("modulo-6-nuvem/exemplo-arquitetural.md", "../assets/images/m06-resiliencia-nuvem.png", 7),

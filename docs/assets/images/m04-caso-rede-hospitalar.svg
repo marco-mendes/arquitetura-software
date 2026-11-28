@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+  <title id="title">Caso da rede hospitalar usado nos exemplos da página</title>
+  <desc id="desc">Na faixa superior, três pessoas precisam confirmar a cobertura do plano. A empresa conveniada usa o portal parceiro, a recepção usa o atendimento presencial e o médico pede exames pelo serviço Exames. O portal parceiro e o atendimento presencial consultam Elegibilidade de fora da plataforma, e Exames consulta Elegibilidade por dentro antes de gravar o pedido. Elegibilidade decide se o beneficiário pode usar o plano com base nos vínculos e na vigência guardados no próprio banco. Na faixa inferior, a página Conceitos define cada componente pelo papel, a ODA 07 aplica esses papéis em programas Python e a ODA 08 os aplica com ferramentas concretas.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .lb { fill: #2A8A9B; font: 700 13px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+    <g id="user"><circle cx="0" cy="-5" r="6" fill="none" stroke="#425466" stroke-width="2"/><path d="M-11 11 C-11 2 11 2 11 11" fill="none" stroke="#425466" stroke-width="2"/></g>
+  </defs>
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+
+  <!-- Caso -->
+  <rect x="30" y="24" width="1040" height="370" rx="16" class="bound"/>
+  <text x="52" y="54" class="zone">REDE HOSPITALAR</text>
+  <text x="52" y="76" class="sub">quem precisa confirmar a cobertura do plano antes de agir</text>
+
+  <!-- Pessoas -->
+  <use xlink:href="#user" x="72" y="128"/>
+  <text x="94" y="124" class="t">Empresa conveniada</text>
+  <text x="94" y="144" class="d">funcionários cobertos</text>
+
+  <use xlink:href="#user" x="72" y="228"/>
+  <text x="94" y="224" class="t">Recepção</text>
+  <text x="94" y="244" class="d">abre a ficha do paciente</text>
+
+  <use xlink:href="#user" x="72" y="328"/>
+  <text x="94" y="324" class="t">Médico</text>
+  <text x="94" y="344" class="d">pede exame na consulta</text>
+
+  <!-- Sistemas consumidores -->
+  <line x1="266" y1="130" x2="316" y2="130" stroke="#425466" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="322" y="102" width="230" height="56" rx="28" class="pill"/>
+  <text x="437" y="135" text-anchor="middle" class="lk">Portal parceiro</text>
+
+  <line x1="266" y1="230" x2="316" y2="230" stroke="#425466" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="322" y="202" width="230" height="56" rx="28" class="pill"/>
+  <text x="437" y="235" text-anchor="middle" class="lk">Atendimento presencial</text>
+
+  <line x1="266" y1="330" x2="316" y2="330" stroke="#425466" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="322" y="300" width="230" height="60" rx="12" class="card"/>
+  <text x="437" y="326" text-anchor="middle" class="t">Exames</text>
+  <text x="437" y="346" text-anchor="middle" class="d">serviço interno</text>
+
+  <!-- Elegibilidade -->
+  <rect x="740" y="150" width="300" height="130" rx="14" fill="#2A8A9B"/>
+  <text x="890" y="186" text-anchor="middle" class="w">Elegibilidade</text>
+  <text x="890" y="212" text-anchor="middle" class="wd">decide se o beneficiário</text>
+  <text x="890" y="232" text-anchor="middle" class="wd">pode usar o plano agora</text>
+
+  <path d="M830 300 v52 a60 12 0 0 0 120 0 v-52" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <ellipse cx="890" cy="300" rx="60" ry="12" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="890" y="336" text-anchor="middle" class="lk">vínculos</text>
+  <text x="890" y="354" text-anchor="middle" class="lk">e vigência</text>
+  <line x1="890" y1="280" x2="890" y2="286" stroke="#16243A" stroke-width="2"/>
+
+  <!-- Consultas -->
+  <line x1="552" y1="130" x2="734" y2="186" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="552" y1="230" x2="734" y2="222" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="552" y1="330" x2="734" y2="262" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#a)"/>
+  <text x="600" y="140" class="lb">consulta externa</text>
+  <text x="600" y="366" class="lb">consulta interna</text>
+  <text x="600" y="384" class="d">antes de gravar o pedido</text>
+
+  <!-- Divisão do material -->
+  <rect x="30" y="420" width="1040" height="196" rx="16" class="bound"/>
+  <text x="52" y="450" class="zone">ONDE CADA CONCEITO APARECE</text>
+  <text x="52" y="472" class="sub">o mesmo caso atravessa a página e as duas ODAs do módulo</text>
+
+  <rect x="56" y="494" width="300" height="100" rx="12" class="card"/>
+  <rect x="56" y="494" width="10" height="100" rx="4" fill="#16243A"/>
+  <text x="82" y="524" class="t">Conceitos</text>
+  <text x="82" y="548" class="d">cada componente definido pelo</text>
+  <text x="82" y="568" class="d">papel, sem produto específico</text>
+
+  <rect x="400" y="494" width="300" height="100" rx="12" class="card"/>
+  <rect x="400" y="494" width="10" height="100" rx="4" fill="#2A8A9B"/>
+  <text x="426" y="524" class="t">ODA 07</text>
+  <text x="426" y="548" class="d">os mesmos papéis em programas</text>
+  <text x="426" y="568" class="d">Python executados pelo aluno</text>
+
+  <rect x="744" y="494" width="300" height="100" rx="12" class="card"/>
+  <rect x="744" y="494" width="10" height="100" rx="4" fill="#2A8A9B"/>
+  <text x="770" y="524" class="t">ODA 08</text>
+  <text x="770" y="548" class="d">gateway, telemetria e rastreamento</text>
+  <text x="770" y="568" class="d">com ferramentas concretas</text>
+
+  <line x1="356" y1="544" x2="394" y2="544" stroke="#425466" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="700" y1="544" x2="738" y2="544" stroke="#425466" stroke-width="2" marker-end="url(#g)"/>
+</svg>
