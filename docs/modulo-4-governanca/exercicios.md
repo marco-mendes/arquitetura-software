@@ -33,7 +33,7 @@ Protege a capacidade da borda contra volume excessivo; não decide autorização
 <details>
 <summary>Ver resposta</summary>
 
-`laboratorios/plataforma-hospitalar/infra/kong/kong.yml`.
+`oficinas/modulo-4/infra/kong/kong.yml`.
 </details>
 
 5\. Que saída comprova o limite da oficina?

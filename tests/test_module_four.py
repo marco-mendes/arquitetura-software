@@ -65,7 +65,7 @@ class ModuleFourTest(unittest.TestCase):
             ),
         )
 
-    def test_module_has_eight_pages_navigation_and_accessible_diagrams(self):
+    def test_module_has_nine_pages_navigation_and_accessible_diagrams(self):
         pages = sorted(path.name for path in MODULE.glob("*.md"))
         self.assertEqual(
             pages,

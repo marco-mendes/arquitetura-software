@@ -702,7 +702,7 @@ Cinco peças compõem a pilha, e três delas são novas em relação aos módulo
 
 Três termos precisam de tradução antes de aparecerem nos comandos. Um **rastro** (*trace*) é o registro do caminho completo de uma requisição, atravessando todos os componentes que a atenderam. Cada etapa desse caminho é um **intervalo** (*span*), com início, duração e o nome de quem a executou. E um **identificador de correlação** é um valor único atribuído à requisição na entrada, repassado a todos os componentes, para que os registros de cada um possam ser reunidos depois.
 
-Duas ressalvas sobre o alcance do laboratório. O limite de três chamadas por segundo é contado localmente, dentro de uma única instância do gateway; em produção, com várias réplicas, o limite exigiria um armazenamento compartilhado, senão cada réplica contaria em separado.
+Duas ressalvas sobre o alcance do laboratório. O limite de três chamadas por segundo é contado localmente, dentro de uma única instância do gateway. Em produção, com várias réplicas, o limite exigiria um armazenamento compartilhado, senão cada réplica contaria em separado.
 
 Além disso, das quatro famílias de sinais que o módulo discute, esta oficina exercita apenas rastros e registros. Métricas são um sinal conceitual aqui: elas aparecem no desenho e na conversa sobre SLO, e esta oficina não coleta nem consulta métricas. As evidências que você vai guardar são cabeçalhos HTTP, o `429`, o identificador de correlação em registro seguro e o rastro consultado no Jaeger.
 
@@ -714,7 +714,7 @@ Preparar um ambiente isolado e confirmar ferramentas antes de iniciar contêiner
 
 **Pré-requisito**
 
-Tenha Docker com Compose v2 e Python 3.11 ou superior, e a pasta `oficina-governanca` já criada com os arquivos da seção anterior. Execute os comandos a partir dela. Escolha portas livres; os valores abaixo evitam colisão com o Compose do módulo anterior.
+Tenha Docker com Compose v2 e Python 3.11 ou superior, e a pasta `oficina-governanca` já criada com os arquivos da seção anterior. Execute os comandos a partir dela. Escolha portas livres. Os valores abaixo evitam colisão com o Compose do módulo anterior.
 
 **Execute**
 
@@ -754,7 +754,7 @@ Docker informa Client e Server, Compose informa versão e a pasta de evidências
 
 **Contingência**
 
-Se o servidor Docker não responder, abra Docker Desktop e aguarde o mecanismo. Preserve a mensagem de erro; não altere permissões amplas nem remova recursos desconhecidos.
+Se o servidor Docker não responder, abra Docker Desktop e aguarde o mecanismo. Preserve a mensagem de erro. Não altere permissões amplas nem remova recursos desconhecidos.
 
 ### macOS
 
@@ -893,7 +893,7 @@ docker compose -f infra/compose.governanca.yml config --services
 
 **Observe**
 
-O primeiro comando não imprime conteúdo e termina sem erro. O segundo lista banco, Elegibilidade, Kong, Collector e Jaeger. `kong.yml` declara rota, correlation ID, rate limiting e OTLP; `otel-collector.yml` encaminha ao Jaeger. PostgreSQL e API administrativa do Kong não publicam portas.
+O primeiro comando não imprime conteúdo e termina sem erro. O segundo lista banco, Elegibilidade, Kong, Collector e Jaeger. `kong.yml` declara rota, correlation ID, rate limiting e OTLP. O arquivo `otel-collector.yml` encaminha ao Jaeger. PostgreSQL e API administrativa do Kong não publicam portas.
 
 Defina `BENEFICIARIO_ID` com o identificador sintético provisionado pela base local. Esse valor só entra na chamada HTTP: não o copie para nome de evidência, log, atributo de trace ou texto de entrega.
 
@@ -975,11 +975,11 @@ docker compose -f infra/compose.governanca.yml ps
 
 **Resultado esperado**
 
-Os cinco serviços ficam saudáveis. O acesso direto usa `http://localhost:${ELEGIBILIDADE_PORT}/elegibilidades/${BENEFICIARIO_ID}`; o caminho público usa `http://localhost:${GATEWAY_PORT}/hospital/elegibilidades/${BENEFICIARIO_ID}`.
+Os cinco serviços ficam saudáveis. O acesso direto usa `http://localhost:${ELEGIBILIDADE_PORT}/elegibilidades/${BENEFICIARIO_ID}`. O caminho público usa `http://localhost:${GATEWAY_PORT}/hospital/elegibilidades/${BENEFICIARIO_ID}`.
 
 **Contingência**
 
-Se a construção não baixar imagem, guarde o log e repita quando houver conectividade. Se uma porta estiver ocupada, escolha variável nova e rode `config --quiet`; não pare processo desconhecido.
+Se a construção não baixar imagem, guarde o log e repita quando houver conectividade. Se uma porta estiver ocupada, escolha variável nova e rode `config --quiet`. Não pare processo desconhecido.
 
 Em macOS ou Linux, consulte diretamente e depois pelo gateway:
 
@@ -1039,7 +1039,7 @@ Exceder deliberadamente o limite declarado e interpretar a recusa.
 
 **Pré-requisito**
 
-Entre em uma janela nova de um segundo. A preparação abaixo não toca o gateway; assim, as quatro chamadas seguintes são a única carga contada para esta prova.
+Entre em uma janela nova de um segundo. A preparação abaixo não toca o gateway. Assim, as quatro chamadas seguintes são a única carga contada para esta prova.
 
 **Execute**
 
@@ -1097,7 +1097,7 @@ O limite é por origem e local ao processo Kong. Paralelismo, outra origem ou ma
 
 **Compare**
 
-Compare `429` com `503`: o primeiro pede redução de ritmo; o segundo comunica indisponibilidade de capacidade.
+Compare `429` com `503`: o primeiro pede redução de ritmo. O segundo comunica indisponibilidade de capacidade.
 
 **Questões exploratórias**
 
@@ -1138,7 +1138,7 @@ O JSON contém processos `kong-gateway` e `elegibilidade`. Procure o correlation
 
 **Observe**
 
-O trace ID confirma propagação de contexto; dois processos confirmam que a operação não termina no proxy. Correlation ID facilita busca entre logs e resposta, mas não substitui relação pai-filho.
+O trace ID confirma propagação de contexto. Dois processos confirmam que a operação não termina no proxy. Correlation ID facilita busca entre logs e resposta, mas não substitui relação pai-filho.
 
 **Compare**
 
@@ -1150,7 +1150,7 @@ Para registrar o log seguro, em qualquer sistema execute:
 docker compose -f infra/compose.governanca.yml logs --no-color elegibilidade > evidencias/modulo-4/log-elegibilidade.jsonl
 ```
 
-O arquivo deve conter o `correlation_id` gerado e a rota-modelo `/elegibilidades/{beneficiario_id}`; ele não pode conter o valor de `BENEFICIARIO_ID`. O serviço desativa o access log do Uvicorn e o Kong desativa o access log de proxy para que a URI concreta não vá para saída padrão. Antes de exportar spans para Jaeger, o Collector também remove atributos de URL e caminho que Kong possa emitir; a evidência de trace conserva a rota-modelo e nunca a URI concreta.
+O arquivo deve conter o `correlation_id` gerado e a rota-modelo `/elegibilidades/{beneficiario_id}`. Ele não pode conter o valor de `BENEFICIARIO_ID`. O serviço desativa o access log do Uvicorn e o Kong desativa o access log de proxy para que a URI concreta não vá para saída padrão. Antes de exportar spans para Jaeger, o Collector também remove atributos de URL e caminho que Kong possa emitir. A evidência de trace conserva a rota-modelo e nunca a URI concreta.
 
 **Questões exploratórias**
 
@@ -1163,7 +1163,7 @@ Há evidência de cinco serviços saudáveis, consulta direta `200`, consulta go
 
 ## Interpretação
 
-Kong governa a borda pública, Elegibilidade governa o modelo e o dado, o Collector transporta a telemetria e o Jaeger guarda a evidência de estudo. A cadeia une design-time — arquivos versionados, dono e decisão — a runtime — cabeçalho, código HTTP, log e trace. Métricas permanecem apenas como conceito de desenho e SLO nesta oficina, sem coleta nem consulta. Ela não demonstra alta disponibilidade, retenção, autorização corporativa ou limite distribuído.
+Kong governa a borda pública, Elegibilidade governa o modelo e o dado, o Collector transporta a telemetria e o Jaeger guarda a evidência de estudo. A cadeia une design-time — arquivos versionados, dono e decisão — ao runtime, representado por cabeçalho, código HTTP, log e trace. Métricas permanecem apenas como conceito de desenho e SLO nesta oficina, sem coleta nem consulta. Ela não demonstra alta disponibilidade, retenção, autorização corporativa ou limite distribuído.
 
 ## Limpeza e contingência
 
@@ -1183,7 +1183,7 @@ docker compose -f infra/compose.governanca.yml up -d --build kong
 
 **Resultado esperado**
 
-O primeiro comando remove somente contêineres, rede e volume didático. A reconstrução cria Kong com o `kong.yml` revisado; repita chamada e limite para confirmar a mudança e restaure valor de aula.
+O primeiro comando remove somente contêineres, rede e volume didático. A reconstrução cria Kong com o `kong.yml` revisado. Repita chamada e limite para confirmar a mudança e restaure valor de aula.
 
 **Contingência**
 
@@ -1193,13 +1193,13 @@ Se o daemon não respondeu, execute `docker compose -f infra/compose.governanca.
 
 Guarde em `evidencias/modulo-4`:
 
-- `versoes.txt` com versões;
-- `compose-ps.txt` com estados saudáveis;
-- `direto.txt` e `gateway-correlacao.txt`;
-- `limite-429.txt` com sequência controlada;
-- `trace.json` com `api/traces/${TRACE_ID}`;
-- `log-elegibilidade.jsonl` com correlation ID e rota-modelo, sem identificador de beneficiário;
-- `testes-integracao.txt` com `python -m pytest tests/test_gateway_policy.py -q`;
+- `versoes.txt` com versões.
+- `compose-ps.txt` com estados saudáveis.
+- `direto.txt` e `gateway-correlacao.txt`.
+- `limite-429.txt` com sequência controlada.
+- `trace.json` com `api/traces/${TRACE_ID}`.
+- `log-elegibilidade.jsonl` com correlation ID e rota-modelo, sem identificador de beneficiário.
+- `testes-integracao.txt` com `python -m pytest tests/test_gateway_policy.py -q`.
 - `limpeza.txt` com remoção ou contingência explícita.
 
 Relacione cada arquivo a rota, correlação, limite, propagação ou limpeza. Identifiquem uma afirmação ainda não demonstrada e a política necessária.
