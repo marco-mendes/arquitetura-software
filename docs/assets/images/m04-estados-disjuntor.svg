@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Estados do disjuntor aplicado no gateway</title>
+  <desc id="desc">O atendimento presencial chama Elegibilidade pelo gateway, onde o disjuntor é aplicado. No estado fechado as chamadas seguem a Elegibilidade e as falhas recentes são contadas. Quando as falhas atingem o limite, o disjuntor passa ao estado aberto e recusa as chamadas imediatamente com 503 dependencia_indisponivel, sem usar a rede. Ao fim do tempo de abertura, o disjuntor passa ao estado semiaberto e deixa passar uma chamada de teste. Se a chamada de teste responde, o disjuntor volta ao estado fechado. Se a chamada de teste falha, ele volta ao estado aberto.</desc>
+  <defs>
+    <style>
+      .st { fill: #FFFFFF; font: 700 18px Arial, sans-serif; letter-spacing: 1px; }
+      .sd { fill: #FFFFFF; font: 400 15px Arial, sans-serif; }
+      .sdk { fill: #16243A; font: 400 15px Arial, sans-serif; }
+      .stk { fill: #16243A; font: 700 18px Arial, sans-serif; letter-spacing: 1px; }
+      .lb { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .lr { fill: #B3261E; font: 700 15px Arial, sans-serif; }
+      .lt { fill: #2A8A9B; font: 700 15px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="540" fill="#FFFFFF"/>
+
+  <!-- Contexto -->
+  <rect x="200" y="24" width="210" height="48" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="305" y="54" text-anchor="middle" class="t">Atendimento presencial</text>
+  <rect x="460" y="20" width="220" height="56" rx="12" fill="#2A8A9B"/>
+  <text x="570" y="54" text-anchor="middle" fill="#FFFFFF" style="font: 700 15px Arial, sans-serif">Gateway com disjuntor</text>
+  <rect x="730" y="24" width="170" height="48" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="815" y="54" text-anchor="middle" class="t">Elegibilidade</text>
+  <line x1="410" y1="48" x2="456" y2="48" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="680" y1="48" x2="726" y2="48" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="40" y1="104" x2="1060" y2="104" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="136" fill="#2A8A9B" style="font: 700 14px Arial, sans-serif; letter-spacing: 0.8px">ESTADOS DO DISJUNTOR</text>
+
+  <!-- Fechado -->
+  <rect x="60" y="190" width="300" height="130" rx="18" fill="#2A8A9B"/>
+  <text x="210" y="228" text-anchor="middle" class="st">FECHADO</text>
+  <text x="210" y="260" text-anchor="middle" class="sd">as chamadas seguem</text>
+  <text x="210" y="282" text-anchor="middle" class="sd">a Elegibilidade e as</text>
+  <text x="210" y="304" text-anchor="middle" class="sd">falhas recentes são contadas</text>
+
+  <!-- Aberto -->
+  <rect x="740" y="190" width="300" height="130" rx="18" fill="#B3261E"/>
+  <text x="890" y="228" text-anchor="middle" class="st">ABERTO</text>
+  <text x="890" y="260" text-anchor="middle" class="sd">recusa imediata, sem rede</text>
+  <text x="890" y="290" text-anchor="middle" fill="#FFFFFF" style="font: 700 15px Arial, sans-serif">503</text>
+  <text x="890" y="310" text-anchor="middle" class="sd">dependencia_indisponivel</text>
+
+  <!-- Semiaberto -->
+  <rect x="400" y="400" width="300" height="110" rx="18" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="550" y="436" text-anchor="middle" class="stk">SEMIABERTO</text>
+  <text x="550" y="466" text-anchor="middle" class="sdk">deixa passar uma</text>
+  <text x="550" y="488" text-anchor="middle" class="sdk">chamada de teste</text>
+
+  <!-- Transições -->
+  <line x1="360" y1="226" x2="736" y2="226" stroke="#B3261E" stroke-width="3" marker-end="url(#r)"/>
+  <text x="548" y="214" text-anchor="middle" class="lr">as falhas atingem o limite</text>
+
+  <path d="M890 320 C 890 400, 800 455, 704 455" fill="none" stroke="#16243A" stroke-width="3" marker-end="url(#a)"/>
+  <text x="900" y="410" class="lb">termina o tempo</text>
+  <text x="900" y="430" class="lb">de abertura</text>
+
+  <path d="M400 455 C 300 455, 210 400, 210 324" fill="none" stroke="#2A8A9B" stroke-width="3" marker-end="url(#t)"/>
+  <text x="80" y="410" class="lt">a chamada de</text>
+  <text x="80" y="430" class="lt">teste responde</text>
+
+  <path d="M640 400 C 660 340, 690 300, 736 290" fill="none" stroke="#B3261E" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#r)"/>
+  <text x="560" y="330" text-anchor="end" class="lr">a chamada de</text>
+  <text x="560" y="350" text-anchor="end" class="lr">teste falha</text>
+</svg>

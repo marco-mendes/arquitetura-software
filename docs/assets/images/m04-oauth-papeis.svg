@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+  <title id="title">Papéis do OAuth 2.0 no fluxo de credenciais do cliente</title>
+  <desc id="desc">Quatro papéis do OAuth 2.0 aplicados à rede hospitalar. A rede hospitalar é a proprietária do recurso e combinou antes com o servidor de autorização o acesso do cliente. O atendimento presencial é o cliente. O provedor de identidade é o servidor de autorização. Elegibilidade, protegida pelo gateway, é o servidor de recursos. No passo 1 o cliente apresenta as próprias credenciais, no passo 2 recebe o token de acesso, no passo 3 envia o token no cabeçalho Authorization Bearer, no passo 4 o gateway verifica o token e encaminha a chamada e no passo 5 Elegibilidade responde com a cobertura.</desc>
+  <defs>
+    <style>
+      .role { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 17px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .step { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+  </defs>
+  <rect width="1100" height="590" fill="#FFFFFF"/>
+
+  <!-- Proprietário do recurso -->
+  <rect x="40" y="24" width="330" height="128" rx="12" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="60" y="52" class="role">PROPRIETÁRIO DO RECURSO</text>
+  <text x="60" y="80" class="t">Rede hospitalar</text>
+  <text x="60" y="106" class="d">dona dos dados de cobertura</text>
+  <text x="60" y="128" class="d">não participa da chamada</text>
+
+  <!-- Cliente -->
+  <rect x="40" y="246" width="330" height="128" rx="12" class="card"/>
+  <text x="60" y="274" class="role">CLIENTE</text>
+  <text x="60" y="302" class="t">Atendimento presencial</text>
+  <text x="60" y="328" class="d">guarda o próprio client_id</text>
+  <text x="60" y="350" class="d">e o segredo do cliente</text>
+
+  <!-- Servidor de autorização -->
+  <rect x="730" y="24" width="330" height="128" rx="12" class="card"/>
+  <text x="750" y="52" class="role">SERVIDOR DE AUTORIZAÇÃO</text>
+  <text x="750" y="80" class="t">Provedor de identidade</text>
+  <text x="750" y="106" class="d">emite o token com escopo</text>
+  <text x="750" y="128" class="d">e validade de poucos minutos</text>
+
+  <!-- Servidor de recursos -->
+  <rect x="730" y="222" width="330" height="236" rx="16" class="bound"/>
+  <text x="750" y="250" class="role">SERVIDOR DE RECURSOS</text>
+  <rect x="750" y="266" width="290" height="70" rx="12" fill="#2A8A9B"/>
+  <text x="895" y="295" text-anchor="middle" class="w">Gateway</text>
+  <text x="895" y="318" text-anchor="middle" class="wd">verifica assinatura, validade e escopo</text>
+  <rect x="750" y="372" width="290" height="66" rx="12" class="card"/>
+  <text x="895" y="400" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="895" y="422" text-anchor="middle" class="d">recurso protegido</text>
+  <line x1="895" y1="336" x2="895" y2="368" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="922" cy="353" r="13" fill="#16243A"/><text x="922" y="358" text-anchor="middle" class="n">4</text>
+
+  <!-- Acordo prévio -->
+  <line x1="370" y1="60" x2="726" y2="48" stroke="#425466" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#g)"/>
+  <text x="548" y="40" text-anchor="middle" class="d">acesso combinado antes da chamada</text>
+
+  <!-- Passo 1 e 2 -->
+  <line x1="370" y1="262" x2="726" y2="96" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="520" cy="192" r="14" fill="#16243A"/><text x="520" y="197" text-anchor="middle" class="n">1</text>
+  <line x1="730" y1="136" x2="374" y2="300" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Token -->
+  <circle cx="640" cy="177" r="14" fill="#16243A"/><text x="640" y="182" text-anchor="middle" class="n">2</text>
+  <rect x="590" y="208" width="128" height="50" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="654" y="229" text-anchor="middle" fill="#16243A" style="font: 700 14px Arial, sans-serif">token de</text>
+  <text x="654" y="248" text-anchor="middle" fill="#16243A" style="font: 700 14px Arial, sans-serif">acesso</text>
+
+  <!-- Passo 3 e 5 -->
+  <line x1="370" y1="330" x2="746" y2="301" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="470" cy="322" r="14" fill="#16243A"/><text x="470" y="327" text-anchor="middle" class="n">3</text>
+  <line x1="750" y1="410" x2="374" y2="360" stroke="#16243A" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#a)"/>
+  <circle cx="560" cy="385" r="14" fill="#16243A"/><text x="560" y="390" text-anchor="middle" class="n">5</text>
+
+  <!-- Passos -->
+  <line x1="40" y1="480" x2="1060" y2="480" stroke="#D5E3EA" stroke-width="1.5"/>
+  <circle cx="54" cy="506" r="12" fill="#16243A"/><text x="54" y="511" text-anchor="middle" class="n">1</text>
+  <text x="76" y="511" class="step">O cliente apresenta client_id e segredo ao servidor de autorização.</text>
+  <circle cx="54" cy="536" r="12" fill="#16243A"/><text x="54" y="541" text-anchor="middle" class="n">2</text>
+  <text x="76" y="541" class="step">O servidor de autorização devolve o token de acesso.</text>
+  <circle cx="54" cy="566" r="12" fill="#16243A"/><text x="54" y="571" text-anchor="middle" class="n">3</text>
+  <text x="76" y="571" class="step">O cliente envia o token no cabeçalho Authorization: Bearer.</text>
+  <circle cx="604" cy="506" r="12" fill="#16243A"/><text x="604" y="511" text-anchor="middle" class="n">4</text>
+  <text x="626" y="511" class="step">O gateway verifica o token e encaminha a chamada.</text>
+  <circle cx="604" cy="536" r="12" fill="#16243A"/><text x="604" y="541" text-anchor="middle" class="n">5</text>
+  <text x="626" y="541" class="step">Elegibilidade responde com a cobertura.</text>
+  <text x="604" y="571" class="d">Fluxo de credenciais do cliente, RFC 6749, seção 4.4.</text>
+</svg>

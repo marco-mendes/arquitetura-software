@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Mesma imagem de Elegibilidade com a configuração de cada ambiente</title>
+  <desc id="desc">Uma única imagem de Elegibilidade, sem valores de ambiente, alimenta duas instâncias. No ambiente de teste, o arquivo do ambiente fornece a variável DATABASE_URL a Elegibilidade em teste, que acessa o banco de teste. No ambiente de produção, o cofre de segredos fornece a credencial do banco, com controle de acesso, a Elegibilidade em produção, que acessa o banco de produção. Uma observação lembra que, no laboratório do módulo, a credencial didática fica gravada no arquivo de composição dos contêineres e não serve de modelo para produção.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .ws { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .lane { fill: #F7FBFC; stroke: #D5E3EA; stroke-width: 1.5; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+  </defs>
+  <rect width="1100" height="650" fill="#FFFFFF"/>
+
+  <!-- Teste -->
+  <rect x="20" y="20" width="1060" height="190" rx="12" class="lane"/>
+  <text x="40" y="48" class="zone">AMBIENTE DE TESTE</text>
+  <rect x="40" y="66" width="270" height="88" rx="10" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="175" y="102" text-anchor="middle" class="t">Arquivo do ambiente</text>
+  <text x="175" y="126" text-anchor="middle" class="d">DATABASE_URL</text>
+  <line x1="310" y1="110" x2="416" y2="110" stroke="#425466" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <text x="363" y="96" text-anchor="middle" class="d">variável</text>
+  <text x="363" y="134" text-anchor="middle" class="d">de ambiente</text>
+  <rect x="420" y="66" width="260" height="88" rx="10" fill="#2A8A9B"/>
+  <text x="550" y="102" text-anchor="middle" class="w">Elegibilidade</text>
+  <text x="550" y="126" text-anchor="middle" class="ws">em teste</text>
+  <line x1="680" y1="110" x2="796" y2="110" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M800 80 v62 a120 14 0 0 0 240 0 v-62" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <ellipse cx="920" cy="80" rx="120" ry="14" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="920" y="118" text-anchor="middle" class="t">Banco de teste</text>
+  <text x="40" y="186" class="d">o valor vem de um arquivo do ambiente, fora da imagem</text>
+
+  <!-- Imagem -->
+  <rect x="380" y="236" width="340" height="96" rx="12" class="card"/>
+  <rect x="380" y="236" width="340" height="34" rx="12" fill="#16243A"/><rect x="380" y="256" width="340" height="14" fill="#16243A"/>
+  <text x="400" y="259" class="w">Imagem única de Elegibilidade</text>
+  <text x="400" y="296" class="d">código e dependências, idênticos nos ambientes</text>
+  <text x="400" y="318" class="d">nenhum valor de ambiente gravado dentro</text>
+
+  <!-- Produção -->
+  <rect x="20" y="358" width="1060" height="190" rx="12" class="lane"/>
+  <text x="40" y="386" class="zone">AMBIENTE DE PRODUÇÃO</text>
+  <rect x="40" y="410" width="270" height="88" rx="10" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="175" y="446" text-anchor="middle" class="t">Cofre de segredos</text>
+  <text x="175" y="470" text-anchor="middle" class="d">credencial do banco</text>
+  <line x1="310" y1="454" x2="416" y2="454" stroke="#425466" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <text x="363" y="440" text-anchor="middle" class="d">credencial</text>
+  <text x="363" y="478" text-anchor="middle" class="d">lida do cofre</text>
+  <rect x="420" y="410" width="260" height="88" rx="10" fill="#2A8A9B"/>
+  <text x="550" y="446" text-anchor="middle" class="w">Elegibilidade</text>
+  <text x="550" y="470" text-anchor="middle" class="ws">em produção</text>
+  <line x1="680" y1="454" x2="796" y2="454" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M800 424 v62 a120 14 0 0 0 240 0 v-62" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <ellipse cx="920" cy="424" rx="120" ry="14" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="920" y="462" text-anchor="middle" class="t">Banco de produção</text>
+  <text x="40" y="530" class="d">o valor sensível vem de um cofre com controle de acesso</text>
+
+  <line x1="550" y1="236" x2="550" y2="158" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="550" y1="332" x2="550" y2="408" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <!-- Observação -->
+  <rect x="20" y="574" width="1060" height="62" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="40" y="600" class="d"><tspan font-weight="700" fill="#B3261E">No laboratório do módulo,</tspan> a credencial didática fica gravada no arquivo de composição dos</text>
+  <text x="40" y="622" class="d">contêineres, o que serve ao ensino e não serve de modelo para produção.</text>
+</svg>

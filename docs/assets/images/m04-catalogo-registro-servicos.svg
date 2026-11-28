@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Catálogo de serviços e registro de serviços</title>
+  <desc id="desc">Duas colunas comparam os dois registros. À esquerda, a equipe do portal parceiro consulta o catálogo de serviços, escrito para pessoas, que traz o dono, o contrato em vigor e o SLO de Elegibilidade. À direita, o gateway consulta a cada chamada o registro de serviços, lido por software, que guarda o endereço das instâncias a e b de Elegibilidade. Abaixo, as duas instâncias de Elegibilidade são ligadas ao registro por seus endereços e ao catálogo por uma seta tracejada de descrição.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+    <g id="user"><circle cx="0" cy="-5" r="6" fill="none" stroke="#425466" stroke-width="2"/><path d="M-11 11 C-11 2 11 2 11 11" fill="none" stroke="#425466" stroke-width="2"/></g>
+    <g id="gear"><circle cx="0" cy="0" r="7" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="0" cy="0" r="12" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="4 4.7"/></g>
+  </defs>
+  <rect width="1100" height="540" fill="#FFFFFF"/>
+
+  <!-- Catálogo -->
+  <rect x="30" y="24" width="500" height="390" rx="16" class="bound"/>
+  <text x="52" y="54" class="zone">CATÁLOGO DE SERVIÇOS</text>
+  <text x="52" y="76" class="sub">registro escrito para pessoas (humane registry)</text>
+
+  <rect x="90" y="100" width="380" height="52" rx="26" class="pill"/>
+  <use xlink:href="#user" x="124" y="127"/>
+  <text x="148" y="132" class="lk">Equipe do portal parceiro</text>
+  <line x1="280" y1="152" x2="280" y2="208" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="308" cy="180" r="14" fill="#16243A"/><text x="308" y="185" text-anchor="middle" class="n">1</text>
+  <text x="330" y="185" class="lk">consulta antes de integrar</text>
+
+  <rect x="60" y="212" width="440" height="180" rx="12" class="card"/>
+  <rect x="60" y="212" width="440" height="40" rx="12" fill="#16243A"/>
+  <rect x="60" y="236" width="440" height="16" fill="#16243A"/>
+  <text x="80" y="238" class="w">Catálogo: uma entrada por serviço</text>
+  <circle cx="86" cy="280" r="6" fill="#2A8A9B"/><text x="104" y="285" class="d">dono: equipe de Elegibilidade</text>
+  <circle cx="86" cy="316" r="6" fill="#2A8A9B"/><text x="104" y="321" class="d">contrato em vigor da capacidade</text>
+  <circle cx="86" cy="352" r="6" fill="#2A8A9B"/><text x="104" y="357" class="d">SLO de cada capacidade</text>
+
+  <!-- Registro -->
+  <rect x="570" y="24" width="500" height="390" rx="16" class="bound"/>
+  <text x="592" y="54" class="zone">REGISTRO DE SERVIÇOS</text>
+  <text x="592" y="76" class="sub">registro lido por software (service registry)</text>
+
+  <rect x="630" y="100" width="380" height="52" rx="26" fill="#2A8A9B"/>
+  <use xlink:href="#gear" x="664" y="126"/>
+  <text x="692" y="132" class="w">Gateway</text>
+  <line x1="820" y1="152" x2="820" y2="208" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="848" cy="180" r="14" fill="#16243A"/><text x="848" y="185" text-anchor="middle" class="n">1</text>
+  <text x="870" y="185" class="lk">consulta a cada chamada</text>
+
+  <rect x="600" y="212" width="440" height="180" rx="12" class="card"/>
+  <rect x="600" y="212" width="440" height="40" rx="12" fill="#16243A"/>
+  <rect x="600" y="236" width="440" height="16" fill="#16243A"/>
+  <text x="620" y="238" class="w">Registro: endereços das instâncias</text>
+  <circle cx="626" cy="288" r="6" fill="#2A8A9B"/><text x="644" y="293" class="d">Elegibilidade a: endereço da instância</text>
+  <circle cx="626" cy="328" r="6" fill="#2A8A9B"/><text x="644" y="333" class="d">Elegibilidade b: endereço da instância</text>
+  <text x="620" y="372" class="sub">usado para encaminhar cada chamada</text>
+
+  <!-- Serviço -->
+  <line x1="700" y1="392" x2="700" y2="446" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="940" y1="392" x2="940" y2="446" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="716" y="428" class="lk">endereço</text>
+  <text x="956" y="428" class="lk">endereço</text>
+  <rect x="620" y="450" width="160" height="60" rx="10" class="card"/>
+  <text x="700" y="486" text-anchor="middle" class="t">Elegibilidade a</text>
+  <rect x="860" y="450" width="160" height="60" rx="10" class="card"/>
+  <text x="940" y="486" text-anchor="middle" class="t">Elegibilidade b</text>
+
+  <path d="M280 392 V 480 H 614" fill="none" stroke="#425466" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#g)"/>
+  <rect x="300" y="466" width="260" height="28" fill="#FFFFFF"/>
+  <text x="310" y="486" class="lk">descreve o serviço, não o endereço</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 570" role="img" aria-labelledby="title desc">
+  <title id="title">Agregação de respostas no API gateway</title>
+  <desc id="desc">O atendimento presencial envia uma única chamada GET ao API gateway. O gateway consulta em paralelo Elegibilidade, que devolve a cobertura, e Agendamento, que devolve o horário livre. O gateway monta uma resposta agregada com a cobertura e o horário e a devolve ao atendimento presencial.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .step { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="570" fill="#FFFFFF"/>
+
+  <!-- Cliente -->
+  <rect x="30" y="150" width="170" height="120" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="115" y="204" text-anchor="middle" class="t">Atendimento</text>
+  <text x="115" y="226" text-anchor="middle" class="t">presencial</text>
+
+  <!-- Gateway -->
+  <rect x="270" y="40" width="390" height="330" rx="16" class="bound"/>
+  <text x="290" y="66" class="zone">BORDA</text>
+  <rect x="300" y="86" width="330" height="262" rx="14" fill="#2A8A9B"/>
+  <text x="465" y="122" text-anchor="middle" class="w">API gateway</text>
+  <text x="465" y="146" text-anchor="middle" class="wd">composição de API</text>
+  <rect x="330" y="190" width="120" height="40" rx="8" fill="#FFFFFF"/>
+  <text x="390" y="215" text-anchor="middle" class="t">cobertura</text>
+  <rect x="480" y="190" width="120" height="40" rx="8" fill="#E8F6F8" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="540" y="215" text-anchor="middle" class="t">horário</text>
+  <path d="M390 232 L390 262 L465 280" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M540 232 L540 262 L465 280" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="345" y="282" width="240" height="48" rx="10" fill="#16243A"/>
+  <text x="465" y="312" text-anchor="middle" class="n">uma resposta agregada</text>
+
+  <!-- Serviços -->
+  <rect x="770" y="40" width="300" height="330" rx="16" fill="#FFFFFF" stroke="#16243A" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="790" y="66" class="zone">REDE INTERNA</text>
+  <rect x="790" y="86" width="260" height="110" rx="12" class="card"/>
+  <text x="920" y="130" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="920" y="156" text-anchor="middle" class="d">devolve a cobertura</text>
+  <rect x="790" y="226" width="260" height="110" rx="12" class="card"/>
+  <text x="920" y="270" text-anchor="middle" class="t">Agendamento</text>
+  <text x="920" y="296" text-anchor="middle" class="d">devolve o horário livre</text>
+
+  <!-- Setas cliente -->
+  <line x1="200" y1="190" x2="296" y2="190" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="248" cy="190" r="13" fill="#16243A"/><text x="248" y="195" text-anchor="middle" class="n">1</text>
+  <line x1="296" y1="236" x2="204" y2="236" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="248" cy="236" r="13" fill="#2A8A9B"/><text x="248" y="241" text-anchor="middle" class="n">4</text>
+
+  <!-- Setas serviços -->
+  <line x1="630" y1="120" x2="786" y2="120" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="708" cy="120" r="13" fill="#16243A"/><text x="708" y="125" text-anchor="middle" class="n">2</text>
+  <line x1="786" y1="170" x2="634" y2="170" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="708" cy="170" r="13" fill="#2A8A9B"/><text x="708" y="175" text-anchor="middle" class="n">3</text>
+  <line x1="630" y1="260" x2="786" y2="260" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="708" cy="260" r="13" fill="#16243A"/><text x="708" y="265" text-anchor="middle" class="n">2</text>
+  <line x1="786" y1="310" x2="634" y2="310" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="708" cy="310" r="13" fill="#2A8A9B"/><text x="708" y="315" text-anchor="middle" class="n">3</text>
+  <text x="708" y="206" text-anchor="middle" class="d">consultas</text>
+  <text x="708" y="224" text-anchor="middle" class="d">em paralelo</text>
+
+  <!-- Passos -->
+  <line x1="40" y1="400" x2="1060" y2="400" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="432" class="zone">PASSOS DA AGREGAÇÃO</text>
+  <circle cx="54" cy="462" r="12" fill="#16243A"/><text x="54" y="467" text-anchor="middle" class="n">1</text>
+  <text x="76" y="467" class="step">O atendimento envia uma única chamada GET da tela do beneficiário.</text>
+  <circle cx="54" cy="494" r="12" fill="#16243A"/><text x="54" y="499" text-anchor="middle" class="n">2</text>
+  <text x="76" y="499" class="step">O gateway consulta Elegibilidade e Agendamento ao mesmo tempo.</text>
+  <circle cx="54" cy="526" r="12" fill="#2A8A9B"/><text x="54" y="531" text-anchor="middle" class="n">3</text>
+  <text x="76" y="531" class="step">Cada serviço devolve a sua parte: a cobertura e o horário livre.</text>
+  <circle cx="604" cy="462" r="12" fill="#2A8A9B"/><text x="604" y="467" text-anchor="middle" class="n">4</text>
+  <text x="626" y="467" class="step">O gateway monta uma resposta única e a devolve.</text>
+  <text x="604" y="499" class="d">O cliente faz uma chamada em vez de duas.</text>
+  <text x="604" y="526" class="d">Richardson chama o padrão de composição de API.</text>
+</svg>

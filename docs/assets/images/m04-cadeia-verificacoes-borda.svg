@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+  <title id="title">Cadeia de verificações na borda e no serviço</title>
+  <desc id="desc">A chamada do portal parceiro passa por três verificações no gateway. A autenticação recusa com 401 a chamada sem credencial válida. A verificação de escopo recusa com 403 o token sem o escopo da rota. A limitação de taxa recusa com 429 e Retry-After a chamada acima da cota. A chamada aprovada chega a Elegibilidade, que faz a autorização de domínio e recusa com 403 o beneficiário fora da carteira do portal ou responde 200 com a cobertura.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #B3261E; font: 700 16px Arial, sans-serif; }
+      .rfc { fill: #425466; font: 400 13px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .resp { fill: #FFFFFF; stroke: #B3261E; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="500" fill="#FFFFFF"/>
+
+  <!-- Consumidor -->
+  <rect x="20" y="150" width="120" height="96" rx="48" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="80" y="194" text-anchor="middle" class="t">Portal</text>
+  <text x="80" y="214" text-anchor="middle" class="t">parceiro</text>
+
+  <!-- Gateway -->
+  <rect x="160" y="40" width="566" height="250" rx="16" class="bound"/>
+  <text x="180" y="68" class="zone">GATEWAY NA BORDA</text>
+  <text x="180" y="90" class="sub">verificações técnicas mantidas pela equipe de plataforma</text>
+
+  <rect x="176" y="120" width="166" height="150" rx="12" class="card"/>
+  <circle cx="200" cy="146" r="14" fill="#16243A"/><text x="200" y="151" text-anchor="middle" class="n">1</text>
+  <text x="222" y="152" class="t">Autenticação</text>
+  <text x="192" y="190" class="d">A credencial</text>
+  <text x="192" y="210" class="d">apresentada é</text>
+  <text x="192" y="230" class="d">válida?</text>
+
+  <rect x="368" y="120" width="166" height="150" rx="12" class="card"/>
+  <circle cx="392" cy="146" r="14" fill="#16243A"/><text x="392" y="151" text-anchor="middle" class="n">2</text>
+  <text x="414" y="152" class="t">Escopo</text>
+  <text x="384" y="190" class="d">O token traz o</text>
+  <text x="384" y="210" class="d">escopo exigido</text>
+  <text x="384" y="230" class="d">pela rota?</text>
+
+  <rect x="560" y="120" width="150" height="150" rx="12" class="card"/>
+  <circle cx="584" cy="146" r="14" fill="#16243A"/><text x="584" y="151" text-anchor="middle" class="n">3</text>
+  <text x="606" y="152" class="t">Limite</text>
+  <text x="576" y="190" class="d">A chamada cabe</text>
+  <text x="576" y="210" class="d">na cota de 3 por</text>
+  <text x="576" y="230" class="d">segundo?</text>
+
+  <!-- Serviço -->
+  <rect x="746" y="40" width="200" height="250" rx="16" fill="#FFFFFF" stroke="#16243A" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="762" y="68" class="zone">ELEGIBILIDADE</text>
+  <text x="762" y="90" class="sub">equipe do domínio</text>
+  <rect x="762" y="120" width="168" height="150" rx="12" class="card"/>
+  <circle cx="786" cy="146" r="14" fill="#16243A"/><text x="786" y="151" text-anchor="middle" class="n">4</text>
+  <text x="808" y="152" class="t">Autorização</text>
+  <text x="778" y="190" class="d">O beneficiário</text>
+  <text x="778" y="210" class="d">pertence à carteira</text>
+  <text x="778" y="230" class="d">do portal?</text>
+
+  <!-- Resultado -->
+  <rect x="966" y="150" width="118" height="96" rx="12" fill="#2A8A9B"/>
+  <text x="1025" y="192" text-anchor="middle" fill="#FFFFFF" style="font: 700 22px Arial, sans-serif">200</text>
+  <text x="1025" y="216" text-anchor="middle" fill="#FFFFFF" style="font: 400 14px Arial, sans-serif">com cobertura</text>
+
+  <!-- Setas sim -->
+  <line x1="140" y1="198" x2="172" y2="198" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="342" y1="198" x2="364" y2="198" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="534" y1="198" x2="556" y2="198" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="710" y1="198" x2="758" y2="198" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="930" y1="198" x2="962" y2="198" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Setas não e respostas -->
+  <line x1="259" y1="270" x2="259" y2="336" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="268" y="312" class="no">não</text>
+  <rect x="184" y="340" width="150" height="74" rx="10" class="resp"/>
+  <text x="259" y="368" text-anchor="middle" class="code">401</text>
+  <text x="259" y="388" text-anchor="middle" class="no">Unauthorized</text>
+  <text x="259" y="406" text-anchor="middle" class="rfc">RFC 9110</text>
+
+  <line x1="451" y1="270" x2="451" y2="336" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="460" y="312" class="no">não</text>
+  <rect x="376" y="340" width="150" height="74" rx="10" class="resp"/>
+  <text x="451" y="368" text-anchor="middle" class="code">403</text>
+  <text x="451" y="388" text-anchor="middle" class="no">Forbidden</text>
+  <text x="451" y="406" text-anchor="middle" class="rfc">RFC 9110</text>
+
+  <line x1="635" y1="270" x2="635" y2="336" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="644" y="312" class="no">não</text>
+  <rect x="556" y="340" width="158" height="74" rx="10" class="resp"/>
+  <text x="635" y="368" text-anchor="middle" class="code">429</text>
+  <text x="635" y="388" text-anchor="middle" class="no">com Retry-After</text>
+  <text x="635" y="406" text-anchor="middle" class="rfc">RFC 6585</text>
+
+  <line x1="846" y1="270" x2="846" y2="336" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="855" y="312" class="no">não</text>
+  <rect x="771" y="340" width="150" height="74" rx="10" class="resp"/>
+  <text x="846" y="368" text-anchor="middle" class="code">403</text>
+  <text x="846" y="388" text-anchor="middle" class="no">Forbidden</text>
+  <text x="846" y="406" text-anchor="middle" class="rfc">regra do domínio</text>
+
+  <text x="176" y="456" class="sub">As verificações 1 a 3 dependem só da credencial e da contagem de chamadas.</text>
+  <text x="176" y="478" class="sub">A verificação 4 depende dos vínculos e da vigência do plano, por isso fica no serviço.</text>
+  <line x1="840" y1="451" x2="880" y2="451" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="890" y="456" class="ok">chamada aprovada</text>
+  <line x1="840" y1="473" x2="880" y2="473" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="890" y="478" class="no">chamada recusada</text>
+</svg>

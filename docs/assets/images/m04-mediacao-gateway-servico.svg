@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Mediação no gateway e decisão no serviço</title>
+  <desc id="desc">O portal parceiro e o atendimento presencial chamam o gateway, que faz a mediação aplicando a política comum de rota, identidade, limite e contexto. A chamada mediada segue para a fronteira da decisão de domínio, onde Elegibilidade decide a vigência do plano consultando os dados de vínculos e vigência. O gateway não toma a decisão de domínio.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <g id="user"><circle cx="0" cy="-5" r="6" fill="none" stroke="#425466" stroke-width="2"/><path d="M-11 11 C-11 2 11 2 11 11" fill="none" stroke="#425466" stroke-width="2"/></g>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+
+  <!-- Consumidores -->
+  <rect x="20" y="150" width="230" height="56" rx="28" class="pill"/>
+  <use xlink:href="#user" x="52" y="179"/>
+  <text x="74" y="184" class="lk">Portal parceiro</text>
+  <rect x="20" y="260" width="230" height="56" rx="28" class="pill"/>
+  <use xlink:href="#user" x="52" y="289"/>
+  <text x="74" y="294" class="lk">Atendimento presencial</text>
+  <line x1="250" y1="178" x2="296" y2="206" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="250" y1="288" x2="296" y2="262" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Mediação -->
+  <rect x="300" y="24" width="370" height="400" rx="16" class="bound"/>
+  <text x="322" y="54" class="zone">MEDIAÇÃO NO GATEWAY</text>
+  <text x="322" y="76" class="sub">política comum a todas as chamadas</text>
+  <rect x="322" y="96" width="326" height="48" rx="12" fill="#2A8A9B"/>
+  <text x="485" y="127" text-anchor="middle" class="w">Gateway</text>
+
+  <rect x="322" y="164" width="158" height="112" rx="12" class="card"/>
+  <circle cx="348" cy="192" r="14" fill="#16243A"/><text x="348" y="197" text-anchor="middle" class="n">1</text>
+  <text x="370" y="197" class="t">Rota</text>
+  <text x="338" y="228" class="d">encaminha</text>
+  <text x="338" y="248" class="d">a chamada ao serviço</text>
+
+  <rect x="490" y="164" width="158" height="112" rx="12" class="card"/>
+  <circle cx="516" cy="192" r="14" fill="#16243A"/><text x="516" y="197" text-anchor="middle" class="n">2</text>
+  <text x="538" y="197" class="t">Identidade</text>
+  <text x="506" y="228" class="d">identifica quem</text>
+  <text x="506" y="248" class="d">chama</text>
+
+  <rect x="322" y="292" width="158" height="112" rx="12" class="card"/>
+  <circle cx="348" cy="320" r="14" fill="#16243A"/><text x="348" y="325" text-anchor="middle" class="n">3</text>
+  <text x="370" y="325" class="t">Limite</text>
+  <text x="338" y="356" class="d">3 chamadas por</text>
+  <text x="338" y="376" class="d">segundo</text>
+
+  <rect x="490" y="292" width="158" height="112" rx="12" class="card"/>
+  <circle cx="516" cy="320" r="14" fill="#16243A"/><text x="516" y="325" text-anchor="middle" class="n">4</text>
+  <text x="538" y="325" class="t">Contexto</text>
+  <text x="506" y="356" class="d">correlation ID para</text>
+  <text x="506" y="376" class="d">a rastreabilidade</text>
+
+  <!-- Ponte -->
+  <line x1="670" y1="224" x2="756" y2="224" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="713" y="200" text-anchor="middle" class="lk">chamada</text>
+  <text x="713" y="250" text-anchor="middle" class="lk">mediada</text>
+
+  <!-- Decisão -->
+  <rect x="760" y="24" width="320" height="400" rx="16" fill="#FFFFFF" stroke="#16243A" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="782" y="54" class="zone">DECISÃO DE DOMÍNIO</text>
+  <text x="782" y="76" class="sub">equipe de Elegibilidade</text>
+  <rect x="782" y="106" width="276" height="130" rx="14" fill="#2A8A9B"/>
+  <text x="920" y="146" text-anchor="middle" class="w">Elegibilidade</text>
+  <text x="920" y="180" text-anchor="middle" class="wd">decide a vigência</text>
+  <text x="920" y="202" text-anchor="middle" class="wd">do plano</text>
+  <line x1="920" y1="236" x2="920" y2="296" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="936" y="272" class="d">consulta</text>
+  <path d="M830 314 V 380 C830 404 1010 404 1010 380 V 314" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <ellipse cx="920" cy="314" rx="90" ry="18" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="920" y="352" text-anchor="middle" class="t">Vínculos e vigência</text>
+  <text x="920" y="374" text-anchor="middle" class="d">dados de vínculo</text>
+
+  <text x="30" y="470" class="lk">O gateway aplica a política comum e não decide a vigência do plano.</text>
+  <text x="30" y="494" class="sub">A decisão de domínio permanece com a equipe dona de Elegibilidade.</text>
+</svg>

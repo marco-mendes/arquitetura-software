@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Decisão de governança aplicada no gateway</title>
+  <desc id="desc">Na faixa superior, uma decisão registrada reúne a regra de que toda chamada externa a Elegibilidade passa pelo gateway com limite, o responsável declarado e a condição de revisão. Uma seta tracejada leva a decisão à faixa inferior, onde o gateway a aplica às chamadas do portal parceiro e do atendimento presencial e encaminha a Elegibilidade as chamadas que respeitam o limite da rota.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+    <g id="user"><circle cx="0" cy="-5" r="6" fill="none" stroke="#425466" stroke-width="2"/><path d="M-11 11 C-11 2 11 2 11 11" fill="none" stroke="#425466" stroke-width="2"/></g>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+
+  <!-- Decisão -->
+  <rect x="30" y="24" width="1040" height="180" rx="16" class="bound"/>
+  <text x="52" y="54" class="zone">DECISÃO DE GOVERNANÇA</text>
+  <text x="52" y="76" class="sub">escolha repetida a cada serviço novo, registrada e com dono</text>
+
+  <rect x="56" y="96" width="320" height="86" rx="12" class="card"/>
+  <rect x="56" y="96" width="10" height="86" rx="4" fill="#16243A"/>
+  <text x="82" y="124" class="t">Regra</text>
+  <text x="82" y="146" class="d">toda chamada externa a Elegibilidade</text>
+  <text x="82" y="166" class="d">passa pelo gateway, com limite</text>
+
+  <rect x="390" y="96" width="300" height="86" rx="12" class="card"/>
+  <rect x="390" y="96" width="10" height="86" rx="4" fill="#16243A"/>
+  <text x="416" y="124" class="t">Responsável</text>
+  <text x="416" y="146" class="d">equipe declarada no registro,</text>
+  <text x="416" y="166" class="d">que responde pela regra</text>
+
+  <rect x="704" y="96" width="340" height="86" rx="12" class="card"/>
+  <rect x="704" y="96" width="10" height="86" rx="4" fill="#16243A"/>
+  <text x="730" y="124" class="t">Condição de revisão</text>
+  <text x="730" y="146" class="d">fato registrado que obriga a</text>
+  <text x="730" y="166" class="d">rever a decisão</text>
+
+  <!-- Execução -->
+  <rect x="30" y="236" width="1040" height="260" rx="16" class="bound"/>
+  <text x="52" y="266" class="zone">APLICAÇÃO EM EXECUÇÃO</text>
+  <text x="52" y="288" class="sub">a decisão vale para os dois consumidores externos</text>
+
+  <rect x="56" y="326" width="240" height="56" rx="28" class="pill"/>
+  <use xlink:href="#user" x="86" y="355"/>
+  <text x="108" y="360" class="lk">Portal parceiro</text>
+  <rect x="56" y="410" width="240" height="56" rx="28" class="pill"/>
+  <use xlink:href="#user" x="86" y="439"/>
+  <text x="108" y="444" class="lk">Atendimento presencial</text>
+
+  <line x1="296" y1="354" x2="428" y2="372" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="296" y1="438" x2="428" y2="414" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="432" y="326" width="216" height="140" rx="14" fill="#2A8A9B"/>
+  <circle cx="462" cy="356" r="14" fill="#16243A"/><text x="462" y="361" text-anchor="middle" class="n">2</text>
+  <text x="486" y="362" class="w">Gateway</text>
+  <text x="540" y="402" text-anchor="middle" class="wd">aplica a decisão</text>
+  <text x="540" y="424" text-anchor="middle" class="wd">a todas as chamadas</text>
+  <text x="540" y="446" text-anchor="middle" class="wd">da rota</text>
+
+  <line x1="648" y1="396" x2="796" y2="396" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="722" y="384" text-anchor="middle" class="lk">dentro do</text>
+  <text x="722" y="420" text-anchor="middle" class="lk">limite</text>
+
+  <rect x="800" y="346" width="240" height="100" rx="12" class="card"/>
+  <circle cx="830" cy="376" r="14" fill="#16243A"/><text x="830" y="381" text-anchor="middle" class="n">3</text>
+  <text x="854" y="382" class="t">Elegibilidade</text>
+  <text x="920" y="414" text-anchor="middle" class="d">recebe só as chamadas</text>
+  <text x="920" y="434" text-anchor="middle" class="d">que passaram pela regra</text>
+  <!-- Seta de aplicação -->
+  <line x1="540" y1="204" x2="540" y2="322" stroke="#425466" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#g)"/>
+  <circle cx="568" cy="262" r="14" fill="#16243A"/><text x="568" y="267" text-anchor="middle" class="n">1</text>
+  <text x="590" y="267" class="lk">aplicada em</text>
+
+</svg>

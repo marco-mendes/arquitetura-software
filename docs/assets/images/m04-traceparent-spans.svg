@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 670" role="img" aria-labelledby="title desc">
+  <title id="title">Campos do traceparent e spans pai e filho na linha do tempo</title>
+  <desc id="desc">O cabeçalho traceparent tem quatro campos separados por hífen: a versão 00, o trace ID de 32 caracteres hexadecimais igual em todos os spans, o ID do span pai de 16 caracteres hexadecimais e as flags, em que 01 indica trace amostrado. Em uma linha do tempo de 0 a 200 milissegundos, o span pai do gateway dura cerca de 195 milissegundos e contém o span filho de Elegibilidade, que dura 182 milissegundos e guarda o ID do span pai. Os dois spans seguem ao coletor de telemetria, que os entrega à ferramenta de rastreamento, e ela monta o trace pelo trace ID e pelo span pai.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .ax { fill: #425466; font: 400 13px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="670" fill="#FFFFFF"/>
+
+  <!-- Anatomia -->
+  <text x="40" y="34" class="zone">CAMPOS DO CABEÇALHO TRACEPARENT</text>
+  <rect x="40" y="52" width="120" height="46" rx="8" fill="#425466"/><text x="100" y="82" text-anchor="middle" class="w">00</text>
+  <text x="172" y="82" text-anchor="middle" class="t">-</text>
+  <rect x="184" y="52" width="360" height="46" rx="8" fill="#16243A"/><text x="364" y="82" text-anchor="middle" class="w">4bf92f35…4736</text>
+  <text x="556" y="82" text-anchor="middle" class="t">-</text>
+  <rect x="568" y="52" width="300" height="46" rx="8" fill="#2A8A9B"/><text x="718" y="82" text-anchor="middle" class="w">00f067aa…02b7</text>
+  <text x="880" y="82" text-anchor="middle" class="t">-</text>
+  <rect x="892" y="52" width="120" height="46" rx="8" fill="#425466"/><text x="952" y="82" text-anchor="middle" class="w">01</text>
+  <line x1="100" y1="98" x2="100" y2="116" stroke="#425466" stroke-width="1.5"/>
+  <line x1="364" y1="98" x2="364" y2="116" stroke="#425466" stroke-width="1.5"/>
+  <line x1="718" y1="98" x2="718" y2="116" stroke="#425466" stroke-width="1.5"/>
+  <line x1="952" y1="98" x2="952" y2="116" stroke="#425466" stroke-width="1.5"/>
+  <text x="40" y="140" class="t">versão</text>
+  <text x="40" y="162" class="d">do formato,</text>
+  <text x="40" y="182" class="d">hoje 00</text>
+  <text x="184" y="140" class="t">trace ID</text>
+  <text x="184" y="162" class="d">32 caracteres hexadecimais, o mesmo</text>
+  <text x="184" y="182" class="d">em todos os spans da operação</text>
+  <text x="568" y="140" class="t">ID do span pai</text>
+  <text x="568" y="162" class="d">16 caracteres hexadecimais, o span que</text>
+  <text x="568" y="182" class="d">fez a chamada e muda a cada span</text>
+  <text x="892" y="140" class="t">flags</text>
+  <text x="892" y="162" class="d">01 indica</text>
+  <text x="892" y="182" class="d">trace amostrado</text>
+
+  <!-- Linha do tempo -->
+  <line x1="40" y1="212" x2="1070" y2="212" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="242" class="zone">SPANS PAI E FILHO NA LINHA DO TEMPO</text>
+  <line x1="300" y1="262" x2="300" y2="400" stroke="#D5E3EA" stroke-width="1"/>
+  <line x1="660" y1="262" x2="660" y2="400" stroke="#D5E3EA" stroke-width="1"/>
+  <line x1="1020" y1="262" x2="1020" y2="400" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="40" y="290" class="t">Gateway</text>
+  <text x="40" y="310" class="d">span pai</text>
+  <rect x="300" y="274" width="702" height="36" rx="6" fill="#2A8A9B"/>
+  <text x="316" y="298" class="w" style="font-size:14px">span pai, cerca de 195 ms</text>
+  <path d="M340 310 L340 354" fill="none" stroke="#16243A" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="354" y="338" class="d">o traceparent leva o trace ID e o ID do span pai</text>
+  <text x="40" y="370" class="t">Elegibilidade</text>
+  <text x="40" y="390" class="d">span filho</text>
+  <rect x="338" y="356" width="650" height="36" rx="6" fill="#16243A"/>
+  <text x="354" y="380" class="w" style="font-size:14px">span filho, 182 ms</text>
+  <text x="300" y="420" text-anchor="middle" class="ax">0 ms</text>
+  <text x="660" y="420" text-anchor="middle" class="ax">100</text>
+  <text x="1020" y="420" text-anchor="middle" class="ax">200</text>
+
+  <rect x="40" y="440" width="500" height="64" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="58" y="466" class="t">Span pai</text>
+  <text x="58" y="488" class="d">span_id 00f067aa…02b7, primeiro span do trace</text>
+  <rect x="570" y="440" width="500" height="64" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="588" y="466" class="t">Span filho</text>
+  <text x="588" y="488" class="d">span_id próprio e parent_span_id 00f067aa…02b7</text>
+
+  <!-- Do span à ferramenta -->
+  <line x1="40" y1="528" x2="1070" y2="528" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="556" class="zone">DO SPAN À FERRAMENTA DE RASTREAMENTO</text>
+  <rect x="40" y="572" width="210" height="40" rx="8" class="card"/><text x="145" y="597" text-anchor="middle" class="t">Gateway, span pai</text>
+  <rect x="40" y="620" width="210" height="40" rx="8" class="card"/><text x="145" y="645" text-anchor="middle" class="t">Elegibilidade, span filho</text>
+  <line x1="250" y1="592" x2="396" y2="600" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="250" y1="640" x2="396" y2="628" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="400" y="580" width="280" height="64" rx="10" class="card"/>
+  <text x="540" y="608" text-anchor="middle" class="t">Coletor de telemetria</text>
+  <text x="540" y="628" text-anchor="middle" class="d">reúne os spans dos dois serviços</text>
+  <line x1="680" y1="612" x2="756" y2="612" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="760" y="572" width="310" height="88" rx="10" fill="#2A8A9B"/>
+  <text x="915" y="602" text-anchor="middle" class="w" style="font-size:15px">Ferramenta de rastreamento</text>
+  <text x="915" y="626" text-anchor="middle" fill="#FFFFFF" style="font: 400 14px Arial, sans-serif">monta um único trace pelo</text>
+  <text x="915" y="646" text-anchor="middle" fill="#FFFFFF" style="font: 400 14px Arial, sans-serif">trace ID e pelo span pai</text>
+</svg>

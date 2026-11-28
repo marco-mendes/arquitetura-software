@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+  <title id="title">Resposta servida pelo cache do gateway</title>
+  <desc id="desc">Na primeira consulta do beneficiário X, o cache do gateway está vazio, o gateway consulta Elegibilidade, que responde 200 com max-age, e o gateway guarda a resposta e a devolve ao atendimento presencial. Na segunda consulta, dentro do tempo de vida, o gateway responde 200 a partir do cache sem chamar Elegibilidade. Depois do tempo de vida a resposta expira e a próxima consulta volta a ser uma falta no cache. Dentro do tempo de vida, um plano cancelado ainda aparece como vigente.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <text x="30" y="30" class="zone">1ª CONSULTA: FALTA NO CACHE</text>
+  <text x="30" y="268" class="zone">2ª CONSULTA: ACERTO NO CACHE</text>
+  <line x1="30" y1="244" x2="1070" y2="244" stroke="#D5E3EA" stroke-width="1.5"/>
+
+  <!-- Gateway -->
+  <rect x="400" y="46" width="270" height="354" rx="16" fill="#2A8A9B"/>
+  <text x="535" y="76" text-anchor="middle" class="w">Gateway com cache</text>
+  <rect x="425" y="96" width="220" height="100" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="535" y="130" text-anchor="middle" class="t">cache vazio</text>
+  <text x="535" y="154" text-anchor="middle" class="d">beneficiário X</text>
+  <text x="535" y="176" text-anchor="middle" class="d">ainda não guardado</text>
+  <text x="535" y="222" text-anchor="middle" class="wd">a resposta 200 é guardada</text>
+  <rect x="425" y="296" width="220" height="86" rx="10" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="535" y="328" text-anchor="middle" class="t">beneficiário X</text>
+  <text x="535" y="352" text-anchor="middle" class="d">guardado, dentro do</text>
+  <text x="535" y="372" text-anchor="middle" class="d">tempo de vida</text>
+
+  <!-- Faixa 1 -->
+  <rect x="30" y="66" width="190" height="120" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="125" y="122" text-anchor="middle" class="t">Atendimento</text>
+  <text x="125" y="144" text-anchor="middle" class="t">presencial</text>
+  <rect x="830" y="66" width="240" height="120" rx="12" class="card"/>
+  <text x="950" y="116" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="950" y="142" text-anchor="middle" class="d">é consultada</text>
+  <line x1="220" y1="96" x2="396" y2="96" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="308" cy="96" r="13" fill="#16243A"/><text x="308" y="101" text-anchor="middle" class="n">1</text>
+  <line x1="396" y1="156" x2="224" y2="156" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="308" cy="156" r="13" fill="#2A8A9B"/><text x="308" y="161" text-anchor="middle" class="n">4</text>
+  <line x1="670" y1="96" x2="826" y2="96" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="748" cy="96" r="13" fill="#16243A"/><text x="748" y="101" text-anchor="middle" class="n">2</text>
+  <line x1="826" y1="156" x2="674" y2="156" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="748" cy="156" r="13" fill="#2A8A9B"/><text x="748" y="161" text-anchor="middle" class="n">3</text>
+  <text x="748" y="198" text-anchor="middle" class="ok">200 com max-age</text>
+
+  <!-- Faixa 2 -->
+  <rect x="30" y="296" width="190" height="86" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="125" y="336" text-anchor="middle" class="t">Atendimento</text>
+  <text x="125" y="358" text-anchor="middle" class="t">presencial</text>
+  <rect x="830" y="296" width="240" height="86" rx="12" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="950" y="332" text-anchor="middle" class="d">Elegibilidade</text>
+  <text x="950" y="356" text-anchor="middle" class="d">não é chamada</text>
+  <line x1="220" y1="316" x2="396" y2="316" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="308" cy="316" r="13" fill="#16243A"/><text x="308" y="321" text-anchor="middle" class="n">5</text>
+  <line x1="396" y1="364" x2="224" y2="364" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="308" cy="364" r="13" fill="#2A8A9B"/><text x="308" y="369" text-anchor="middle" class="n">6</text>
+  <text x="308" y="394" text-anchor="middle" class="ok">200 do cache</text>
+
+  <!-- TTL -->
+  <line x1="30" y1="424" x2="1070" y2="424" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="454" class="zone">TEMPO DE VIDA (TTL) DA RESPOSTA GUARDADA</text>
+  <rect x="80" y="484" width="560" height="36" rx="6" fill="#2A8A9B"/>
+  <text x="360" y="508" text-anchor="middle" class="n">dentro do TTL: consultas respondidas pelo cache</text>
+  <rect x="640" y="484" width="380" height="36" rx="6" fill="#FFFFFF" stroke="#B3261E" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="830" y="508" text-anchor="middle" class="no">TTL esgotado: nova falta no cache</text>
+  <line x1="80" y1="476" x2="80" y2="528" stroke="#16243A" stroke-width="2.5"/>
+  <line x1="640" y1="476" x2="640" y2="528" stroke="#16243A" stroke-width="2.5"/>
+  <text x="80" y="550" class="d">resposta guardada</text>
+  <text x="80" y="570" class="d">(passos 3 e 4)</text>
+  <text x="640" y="550" text-anchor="middle" class="d">fim do max-age</text>
+  <text x="640" y="570" text-anchor="middle" class="d">do Cache-Control</text>
+  <circle cx="500" cy="464" r="12" fill="#16243A"/><text x="500" y="469" text-anchor="middle" class="n">5</text>
+  <text x="520" y="469" class="d">2ª consulta</text>
+  <text x="830" y="550" text-anchor="middle" class="no">Dentro do TTL, um plano cancelado</text>
+  <text x="830" y="570" text-anchor="middle" class="no">ainda aparece como vigente.</text>
+</svg>

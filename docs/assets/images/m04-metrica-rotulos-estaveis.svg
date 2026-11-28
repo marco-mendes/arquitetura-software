@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Métrica com rótulos estáveis</title>
+  <desc id="desc">Cada resposta do gateway incrementa um contador de respostas, que separa as séries por dois rótulos estáveis, a rota e o status. A série da rota elegibilidades com status 200 soma 1.248 respostas nos últimos 5 minutos e a série com status 429 soma 37, ambas desenhadas como contagens que crescem no tempo. Um quadro à direita mostra o rótulo evitado, o identificador do paciente, que teria valores ilimitados, criaria uma série por paciente e exporia dado pessoal. Abaixo, um quadro explica por que os rótulos estáveis mantêm poucas séries e outro mostra o que a métrica responde: 37 de 1.285 respostas, cerca de 2,9 por cento, foram recusas 429.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .ws { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .ax { fill: #425466; font: 400 13px Arial, sans-serif; }
+      .big { fill: #16243A; font: 700 28px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="650" fill="#FFFFFF"/>
+
+  <!-- Gateway e contador -->
+  <rect x="30" y="40" width="150" height="64" rx="12" fill="#2A8A9B"/>
+  <text x="105" y="78" text-anchor="middle" class="w">Gateway</text>
+  <line x1="180" y1="72" x2="296" y2="72" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="238" y="62" text-anchor="middle" class="d">cada resposta</text>
+  <rect x="300" y="30" width="340" height="86" rx="12" class="card"/>
+  <rect x="300" y="30" width="340" height="34" rx="12" fill="#16243A"/><rect x="300" y="50" width="340" height="14" fill="#16243A"/>
+  <text x="320" y="53" class="w">Contador de respostas</text>
+  <text x="320" y="90" class="d">rótulos: rota e status, com poucos valores</text>
+  <text x="320" y="108" class="d">possíveis cada um</text>
+
+  <!-- Séries -->
+  <path d="M400 116 C 400 150, 200 140, 200 176" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M540 116 C 540 150, 560 140, 560 176" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="30" y="180" width="340" height="236" rx="12" class="card"/>
+  <rect x="30" y="180" width="340" height="34" rx="12" fill="#2A8A9B"/><rect x="30" y="200" width="340" height="14" fill="#2A8A9B"/>
+  <text x="48" y="203" class="w">rota elegibilidades, status 200</text>
+  <text x="48" y="248" class="big">1.248</text>
+  <text x="150" y="248" class="d">respostas em 5 minutos</text>
+  <line x1="52" y1="380" x2="352" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="52" y1="270" x2="52" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <polyline points="52,376 100,358 150,338 200,320 250,300 300,284 350,274" fill="none" stroke="#2A8A9B" stroke-width="3"/>
+  <text x="52" y="402" class="ax">0</text>
+  <text x="352" y="402" text-anchor="end" class="ax">5 min</text>
+
+  <rect x="390" y="180" width="340" height="236" rx="12" class="card"/>
+  <rect x="390" y="180" width="340" height="34" rx="12" fill="#B3261E"/><rect x="390" y="200" width="340" height="14" fill="#B3261E"/>
+  <text x="408" y="203" class="w">rota elegibilidades, status 429</text>
+  <text x="408" y="248" class="big">37</text>
+  <text x="450" y="248" class="d">recusas em 5 minutos</text>
+  <line x1="412" y1="380" x2="712" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="412" y1="270" x2="412" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <polyline points="412,378 460,376 510,372 560,370 610,364 660,360 710,356" fill="none" stroke="#B3261E" stroke-width="3"/>
+  <text x="412" y="402" class="ax">0</text>
+  <text x="712" y="402" text-anchor="end" class="ax">5 min</text>
+
+  <!-- Rótulo evitado -->
+  <line x1="640" y1="73" x2="786" y2="73" stroke="#B3261E" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <rect x="790" y="30" width="280" height="386" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="810" y="58" fill="#B3261E" style="font: 700 14px Arial, sans-serif; letter-spacing: 0.8px">RÓTULO EVITADO</text>
+  <rect x="810" y="76" width="240" height="44" rx="22" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
+  <text x="930" y="103" text-anchor="middle" class="t">identificador do paciente</text>
+  <text x="810" y="156" class="d">valores ilimitados:</text>
+  <text x="810" y="180" class="d">uma série nova para cada paciente</text>
+  <text x="810" y="214" class="d">multiplica as séries armazenadas</text>
+  <text x="810" y="238" class="d">e cresce com o volume de pessoas</text>
+  <text x="810" y="272" class="d">expõe dado pessoal na telemetria,</text>
+  <text x="810" y="296" class="d">que não deve conter dado clínico</text>
+  <text x="810" y="330" class="d">a ligação com um caso fica a cargo</text>
+  <text x="810" y="354" class="d">do log e do trace, que têm o</text>
+  <text x="810" y="378" class="d">correlation ID</text>
+
+  <!-- Quadros inferiores -->
+  <line x1="30" y1="440" x2="1070" y2="440" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="462" width="500" height="170" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="50" y="490" class="zone">NÚMERO DE SÉRIES ARMAZENADAS</text>
+  <text x="50" y="518" class="d">cada combinação de valores de rótulos forma uma série.</text>
+  <text x="50" y="540" class="d">Com rota e status, o número de séries é pequeno e</text>
+  <text x="50" y="562" class="d">previsível, e a métrica agrega milhares de respostas</text>
+  <text x="50" y="584" class="d">sem guardar o rastro de cada chamada. Os valores</text>
+  <text x="50" y="606" class="d">do exemplo são ilustrativos.</text>
+  <rect x="570" y="462" width="500" height="170" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="590" y="490" class="zone">O QUE A MÉTRICA RESPONDE</text>
+  <text x="590" y="520" class="t">37 de 1.285 respostas foram 429, cerca de 2,9%</text>
+  <text x="590" y="548" class="d">a contagem mostra se o limite do gateway recusa tráfego</text>
+  <text x="590" y="570" class="d">legítimo do atendimento presencial. A métrica não diz</text>
+  <text x="590" y="592" class="d">qual chamada foi recusada, pergunta que os logs e os</text>
+  <text x="590" y="614" class="d">traces respondem.</text>
+</svg>

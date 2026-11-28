@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+  <title id="title">Logs e spans como aspecto transversal</title>
+  <desc id="desc">Exames, com a regra do pedido, consulta Elegibilidade, com a regra da cobertura. Duas faixas horizontais cruzam os dois serviços: a faixa de log com correlation ID, que leva à saída de logs, e a faixa de span de trace, que leva ao coletor de telemetria. Os dois serviços emitem o mesmo formato. Abaixo, um registro de log e um registro de span mostram os campos comuns, em que só o valor do campo service e o nome do span mudam entre os serviços.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .k { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .j { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .jk { fill: #9FD9E3; font: 400 14px Arial, sans-serif; }
+      .cid { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="610" fill="#FFFFFF"/>
+
+  <text x="40" y="34" class="zone">SERVIÇOS COM REGRA DE NEGÓCIO PRÓPRIA</text>
+  <!-- Exames -->
+  <rect x="40" y="50" width="250" height="120" rx="12" class="card"/>
+  <rect x="40" y="50" width="250" height="34" rx="12" fill="#16243A"/><rect x="40" y="70" width="250" height="14" fill="#16243A"/>
+  <text x="60" y="73" class="k">Exames</text>
+  <rect x="58" y="100" width="214" height="52" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="165" y="132" text-anchor="middle" class="t">regra do pedido</text>
+  <!-- Elegibilidade -->
+  <rect x="380" y="50" width="250" height="120" rx="12" class="card"/>
+  <rect x="380" y="50" width="250" height="34" rx="12" fill="#16243A"/><rect x="380" y="70" width="250" height="14" fill="#16243A"/>
+  <text x="400" y="73" class="k">Elegibilidade</text>
+  <rect x="398" y="100" width="214" height="52" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="505" y="132" text-anchor="middle" class="t">regra da cobertura</text>
+  <line x1="290" y1="126" x2="376" y2="126" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="333" y="116" text-anchor="middle" class="d">consulta</text>
+
+  <!-- linhas que atravessam as faixas -->
+  <line x1="100" y1="170" x2="100" y2="204" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="230" y1="170" x2="230" y2="294" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="440" y1="170" x2="440" y2="204" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="570" y1="170" x2="570" y2="294" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- faixas transversais -->
+  <rect x="40" y="208" width="590" height="62" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="58" y="233" class="t">Log com correlation ID</text>
+  <text x="58" y="255" class="d">o mesmo registro estruturado em todo serviço</text>
+  <rect x="40" y="298" width="590" height="62" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="58" y="323" class="t">Span de trace</text>
+  <text x="58" y="345" class="d">o mesmo contexto propagado e a mesma duração por etapa</text>
+
+  <rect x="760" y="208" width="300" height="62" rx="10" class="card"/>
+  <text x="780" y="233" class="t">Saída de logs</text>
+  <text x="780" y="255" class="d">fluxo de saída do contêiner</text>
+  <rect x="760" y="298" width="300" height="62" rx="10" class="card"/>
+  <text x="780" y="323" class="t">Coletor de telemetria</text>
+  <text x="780" y="345" class="d">recebe os spans dos dois serviços</text>
+  <line x1="630" y1="239" x2="756" y2="239" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#t)"/>
+  <line x1="630" y1="329" x2="756" y2="329" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#t)"/>
+  <text x="693" y="194" text-anchor="middle" class="cid">aspectos transversais</text>
+  <text x="693" y="212" text-anchor="middle" class="d">cruzam os serviços</text>
+
+  <!-- Registros emitidos -->
+  <line x1="40" y1="390" x2="1060" y2="390" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="418" class="zone">O QUE CADA SERVIÇO EMITE, NO MESMO FORMATO</text>
+  <rect x="40" y="432" width="500" height="132" rx="10" fill="#16243A"/>
+  <text x="58" y="456" class="j">{</text>
+  <text x="74" y="478" class="jk">"service": <tspan class="j">"exames" ou "elegibilidade",</tspan></text>
+  <text x="74" y="500" class="jk">"route": <tspan class="j">"…", </tspan>"status_code": <tspan class="j">200,</tspan></text>
+  <rect x="64" y="510" width="444" height="26" rx="6" fill="#E8F6F8"/>
+  <text x="74" y="528" class="cid">"correlation_id": "7f3c9a2e-51d4-4c8e-…"</text>
+  <text x="58" y="554" class="j">}</text>
+  <rect x="560" y="432" width="500" height="132" rx="10" fill="#16243A"/>
+  <text x="578" y="456" class="j">{</text>
+  <text x="594" y="478" class="jk">"name": <tspan class="j">"nome da operação no serviço",</tspan></text>
+  <text x="594" y="500" class="jk">"parent_span_id": <tspan class="j">"00f067aa…02b7",</tspan></text>
+  <rect x="584" y="510" width="444" height="26" rx="6" fill="#E8F6F8"/>
+  <text x="594" y="528" class="cid">"trace_id": "4bf92f35…4736", "duration_ms": 182</text>
+  <text x="578" y="554" class="j">}</text>
+  <text x="40" y="590" class="d">Registro de log: só o valor de service muda de um serviço para o outro.</text>
+  <text x="560" y="590" class="d">Registro de span: só o nome e a duração mudam entre os serviços.</text>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+  <title id="title">Verificação mútua de certificados no mTLS</title>
+  <desc id="desc">A autoridade certificadora emite um certificado para Exames e outro para Elegibilidade. Ao abrir a conexão, Exames apresenta o seu certificado a Elegibilidade e Elegibilidade apresenta o seu a Exames. Cada serviço verifica o certificado do outro com base na autoridade certificadora. Com as duas verificações aprovadas, a conexão é estabelecida e Elegibilidade sabe que a chamada interna veio de Exames.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .step { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <!-- CA -->
+  <rect x="390" y="24" width="320" height="100" rx="14" fill="#16243A"/>
+  <circle cx="440" cy="74" r="20" fill="none" stroke="#5FC0D1" stroke-width="3"/>
+  <path d="M430 74 L437 82 L451 66" fill="none" stroke="#5FC0D1" stroke-width="3.5"/>
+  <text x="590" y="68" text-anchor="middle" class="w">Autoridade certificadora</text>
+  <text x="590" y="92" text-anchor="middle" class="wd">confiada pelos dois serviços</text>
+
+  <!-- Emissão -->
+  <path d="M420 124 C 300 150, 200 170, 190 240" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M680 124 C 800 150, 900 170, 910 240" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="262" cy="170" r="13" fill="#16243A"/><text x="262" y="175" text-anchor="middle" class="n">1</text>
+  <circle cx="838" cy="170" r="13" fill="#16243A"/><text x="838" y="175" text-anchor="middle" class="n">1</text>
+  <text x="130" y="172" text-anchor="middle" class="d">emite o</text>
+  <text x="130" y="190" text-anchor="middle" class="d">certificado</text>
+  <text x="970" y="172" text-anchor="middle" class="d">emite o</text>
+  <text x="970" y="190" text-anchor="middle" class="d">certificado</text>
+
+  <!-- Serviços -->
+  <rect x="50" y="244" width="270" height="170" rx="14" class="card"/>
+  <text x="185" y="278" text-anchor="middle" class="t">Exames</text>
+  <text x="185" y="300" text-anchor="middle" class="d">abre a conexão</text>
+  <rect x="70" y="326" width="230" height="64" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="86" y="352" class="t">certificado</text>
+  <text x="86" y="374" class="d">identifica o serviço Exames</text>
+
+  <rect x="780" y="244" width="270" height="170" rx="14" class="card"/>
+  <text x="915" y="278" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="915" y="300" text-anchor="middle" class="d">recebe a conexão</text>
+  <rect x="800" y="326" width="230" height="64" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="816" y="352" class="t">certificado</text>
+  <text x="816" y="374" class="d">identifica Elegibilidade</text>
+
+  <!-- Conexão -->
+  <rect x="350" y="214" width="400" height="210" rx="16" class="bound"/>
+  <text x="550" y="242" text-anchor="middle" class="zone">CONEXÃO mTLS</text>
+  <line x1="324" y1="296" x2="776" y2="296" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="380" cy="296" r="13" fill="#16243A"/><text x="380" y="301" text-anchor="middle" class="n">2</text>
+  <text x="560" y="286" text-anchor="middle" class="d">certificado de Exames</text>
+  <line x1="776" y1="344" x2="324" y2="344" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="720" cy="344" r="13" fill="#16243A"/><text x="720" y="349" text-anchor="middle" class="n">2</text>
+  <text x="550" y="370" text-anchor="middle" class="d">certificado de Elegibilidade</text>
+  <rect x="440" y="384" width="220" height="30" rx="15" fill="#2A8A9B"/>
+  <text x="550" y="404" text-anchor="middle" class="n">3  cada lado verifica o outro</text>
+
+  <!-- Passos -->
+  <line x1="40" y1="452" x2="1060" y2="452" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="484" class="zone">PASSOS DA VERIFICAÇÃO MÚTUA</text>
+  <circle cx="54" cy="514" r="12" fill="#16243A"/><text x="54" y="519" text-anchor="middle" class="n">1</text>
+  <text x="76" y="519" class="step">A autoridade emite um certificado para cada serviço, antes de qualquer chamada.</text>
+  <circle cx="54" cy="546" r="12" fill="#16243A"/><text x="54" y="551" text-anchor="middle" class="n">2</text>
+  <text x="76" y="551" class="step">Ao abrir a conexão, os dois serviços apresentam o seu certificado um ao outro.</text>
+  <circle cx="54" cy="578" r="12" fill="#2A8A9B"/><text x="54" y="583" text-anchor="middle" class="n">3</text>
+  <text x="76" y="583" class="step">Cada um verifica o certificado do outro. Só então a chamada interna segue.</text>
+</svg>

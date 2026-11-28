@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 60 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Sidecar na mesma unidade de implantação da instância</title>
+  <desc id="desc">Exames abre uma conexão de rede com a unidade de implantação de Elegibilidade. Dentro dessa unidade, o proxy sidecar recebe a conexão e entrega a chamada a Elegibilidade pela rede local. O proxy envia telemetria ao coletor de telemetria. Um painel lista os aspectos que o proxy assume: mTLS, limite de chamadas, log de acesso e trace. Abaixo, uma comparação mostra o que o sidecar e o serviço compartilham, que é a rede local, o ciclo de vida e os recursos da unidade, e o que não compartilham, que é o processo, o código e a linguagem de programação.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .ws { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .proc { fill: none; stroke: #5FC0D1; stroke-width: 2; stroke-dasharray: 8 5; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <rect x="30" y="150" width="170" height="80" rx="10" class="card"/>
+  <text x="115" y="186" text-anchor="middle" class="t">Exames</text>
+  <text x="115" y="208" text-anchor="middle" class="d">cliente da chamada</text>
+  <line x1="200" y1="215" x2="326" y2="215" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="245" y="196" text-anchor="middle" class="d">conexão</text>
+  <text x="245" y="236" text-anchor="middle" class="d">de rede</text>
+
+  <!-- Unidade -->
+  <rect x="290" y="92" width="560" height="238" rx="12" class="proc"/>
+  <text x="308" y="118" class="zone">UNIDADE DE IMPLANTAÇÃO DE ELEGIBILIDADE</text>
+  <rect x="330" y="150" width="210" height="130" rx="10" fill="#2A8A9B"/>
+  <text x="435" y="190" text-anchor="middle" class="w">proxy sidecar</text>
+  <text x="435" y="216" text-anchor="middle" class="ws">processo auxiliar</text>
+  <text x="435" y="238" text-anchor="middle" class="ws">ao lado da instância</text>
+  <rect x="630" y="150" width="210" height="130" rx="10" class="card"/>
+  <text x="735" y="190" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="735" y="216" text-anchor="middle" class="d">processo da aplicação</text>
+  <text x="735" y="238" text-anchor="middle" class="d">regra da cobertura</text>
+  <line x1="540" y1="215" x2="626" y2="215" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="583" y="196" text-anchor="middle" class="d">rede</text>
+  <text x="583" y="236" text-anchor="middle" class="d">local</text>
+
+  <!-- Painel do proxy -->
+  <rect x="876" y="92" width="194" height="238" rx="12" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="894" y="118" class="zone">O PROXY ASSUME</text>
+  <rect x="892" y="136" width="162" height="30" rx="15" fill="#FFFFFF" stroke="#425466" stroke-width="2"/><text x="973" y="157" text-anchor="middle" class="t">mTLS</text>
+  <rect x="892" y="178" width="162" height="30" rx="15" fill="#FFFFFF" stroke="#425466" stroke-width="2"/><text x="973" y="199" text-anchor="middle" class="t">limite de chamadas</text>
+  <rect x="892" y="220" width="162" height="30" rx="15" fill="#FFFFFF" stroke="#425466" stroke-width="2"/><text x="973" y="241" text-anchor="middle" class="t">log de acesso</text>
+  <rect x="892" y="262" width="162" height="30" rx="15" fill="#FFFFFF" stroke="#425466" stroke-width="2"/><text x="973" y="283" text-anchor="middle" class="t">trace</text>
+
+  <!-- Coletor -->
+  <line x1="435" y1="280" x2="435" y2="372" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="451" y="350" class="d">telemetria</text>
+  <rect x="285" y="376" width="300" height="56" rx="10" class="card"/>
+  <text x="435" y="400" text-anchor="middle" class="t">Coletor de telemetria</text>
+  <text x="435" y="420" text-anchor="middle" class="d">fora da unidade de Elegibilidade</text>
+
+  <!-- Comparação -->
+  <line x1="30" y1="456" x2="1070" y2="456" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="476" width="500" height="104" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="48" y="502" class="zone">O SIDECAR COMPARTILHA COM A INSTÂNCIA</text>
+  <text x="48" y="528" class="d">a rede local da unidade, o ciclo de vida, pois os dois são</text>
+  <text x="48" y="550" class="d">implantados e reiniciados juntos, e os recursos da unidade</text>
+  <rect x="570" y="476" width="500" height="104" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="588" y="502" class="zone">O SIDECAR NÃO COMPARTILHA</text>
+  <text x="588" y="528" class="d">o processo, o código e a linguagem de programação, e por isso</text>
+  <text x="588" y="550" class="d">a política vale para serviços escritos em qualquer linguagem</text>
+</svg>

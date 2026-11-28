@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 615" role="img" aria-labelledby="title desc">
+  <title id="title">Logs, trace e métrica ligados pelo correlation ID e pelo traceparent</title>
+  <desc id="desc">O atendimento presencial chama o gateway, que encaminha a chamada a Elegibilidade com dois cabeçalhos: X-Correlation-ID, com um identificador legível por pessoas, e traceparent, com o identificador do trace e do span pai. A resposta devolve o X-Correlation-ID ao consumidor. Abaixo, o log estruturado de Elegibilidade traz o campo correlation_id. O trace com o mesmo identificador mostra os spans do gateway, de Elegibilidade e da consulta ao banco com a duração de cada um e carrega o correlation ID como atributo. A métrica de respostas conta 200 e 429 por rota e status, sem identificador de operação. A investigação parte do identificador informado pelo consumidor, filtra os logs, abre o trace e usa a métrica para saber se o caso é isolado.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .j { fill: #FFFFFF; font: 400 13px Arial, sans-serif; }
+      .jk { fill: #9FD9E3; font: 400 13px Arial, sans-serif; }
+      .cid { fill: #2A8A9B; font: 700 13px Arial, sans-serif; }
+      .tp { fill: #FFFFFF; font: 700 13px Arial, sans-serif; }
+      .ax { fill: #425466; font: 400 13px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 13px Arial, sans-serif; }
+      .st { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .panel { fill: #FFFFFF; stroke: #5FC0D1; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="615" fill="#FFFFFF"/>
+
+  <!-- Percurso da chamada -->
+  <rect x="30" y="40" width="210" height="52" rx="26" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="135" y="72" text-anchor="middle" class="t">Atendimento presencial</text>
+  <rect x="320" y="34" width="180" height="64" rx="12" fill="#2A8A9B"/>
+  <text x="410" y="62" text-anchor="middle" fill="#FFFFFF" style="font: 700 15px Arial, sans-serif">Gateway</text>
+  <text x="410" y="83" text-anchor="middle" fill="#FFFFFF" style="font: 400 13px Arial, sans-serif">gera o ID se ausente</text>
+  <rect x="890" y="40" width="180" height="52" rx="12" class="card"/>
+  <text x="980" y="72" text-anchor="middle" class="t">Elegibilidade</text>
+
+  <line x1="240" y1="58" x2="316" y2="58" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="320" y1="80" x2="244" y2="80" stroke="#2A8A9B" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#t)"/>
+  <text x="280" y="118" text-anchor="middle" class="cid">ID ecoado</text>
+  <text x="280" y="134" text-anchor="middle" class="cid">na resposta</text>
+  <line x1="500" y1="66" x2="886" y2="66" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="520" y="100" width="350" height="28" rx="14" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="695" y="119" text-anchor="middle" class="cid">X-Correlation-ID: 7f3c9a2e-51d4-4c8e-9b1a-…</text>
+  <rect x="520" y="136" width="350" height="28" rx="14" fill="#16243A"/>
+  <text x="695" y="155" text-anchor="middle" class="tp">traceparent: 00-4bf92f35…4736-00f067aa…02b7-01</text>
+  <line x1="695" y1="66" x2="695" y2="98" stroke="#425466" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+  <!-- Painel log -->
+  <rect x="30" y="196" width="340" height="300" rx="12" class="panel"/>
+  <text x="50" y="224" class="zone">LOG DE ELEGIBILIDADE</text>
+  <rect x="48" y="238" width="304" height="196" rx="8" fill="#16243A"/>
+  <text x="62" y="262" class="j">{</text>
+  <text x="74" y="284" class="jk">"service": <tspan class="j">"elegibilidade",</tspan></text>
+  <text x="74" y="306" class="jk">"route": <tspan class="j">"/elegibilidades/{id}",</tspan></text>
+  <text x="74" y="328" class="jk">"status_code": <tspan class="j">200,</tspan></text>
+  <text x="74" y="350" class="jk">"duration_ms": <tspan class="j">182,</tspan></text>
+  <rect x="66" y="360" width="276" height="44" rx="6" fill="#E8F6F8"/>
+  <text x="74" y="378" class="cid">"correlation_id":</text>
+  <text x="74" y="396" class="cid">"7f3c9a2e-51d4-4c8e-9b1a-…"</text>
+  <text x="62" y="424" class="j">}</text>
+  <text x="50" y="462" class="d">um registro por chamada, com</text>
+  <text x="50" y="482" class="d">campos nomeados e filtráveis</text>
+
+  <!-- Painel trace -->
+  <rect x="390" y="196" width="340" height="300" rx="12" class="panel"/>
+  <text x="410" y="224" class="zone">TRACE</text>
+  <rect x="470" y="208" width="240" height="24" rx="12" fill="#16243A"/>
+  <text x="590" y="225" text-anchor="middle" class="tp">trace ID 4bf92f35…4736</text>
+  <line x1="530" y1="252" x2="530" y2="372" stroke="#D5E3EA" stroke-width="1"/>
+  <line x1="610" y1="252" x2="610" y2="372" stroke="#D5E3EA" stroke-width="1"/>
+  <line x1="690" y1="252" x2="690" y2="372" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="410" y="276" class="st">gateway</text>
+  <rect x="530" y="262" width="156" height="20" rx="4" fill="#2A8A9B"/>
+  <text x="410" y="314" class="st">elegibilidade</text>
+  <rect x="538" y="300" width="146" height="20" rx="4" fill="#5FC0D1"/>
+  <text x="410" y="352" class="st">consulta ao banco</text>
+  <rect x="554" y="338" width="96" height="20" rx="4" fill="#425466"/>
+  <text x="530" y="390" text-anchor="middle" class="ax">0 ms</text>
+  <text x="610" y="390" text-anchor="middle" class="ax">100</text>
+  <text x="690" y="390" text-anchor="middle" class="ax">200</text>
+  <rect x="410" y="408" width="300" height="26" rx="13" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="560" y="426" text-anchor="middle" class="cid">atributo correlation.id = 7f3c9a2e-…</text>
+  <text x="410" y="462" class="d">spans ligados pelo traceparent,</text>
+  <text x="410" y="482" class="d">com a duração de cada etapa</text>
+
+  <!-- Painel métrica -->
+  <rect x="750" y="196" width="320" height="300" rx="12" class="panel"/>
+  <text x="770" y="224" class="zone">MÉTRICA DE RESPOSTAS</text>
+  <text x="770" y="256" class="d">rota /elegibilidades/{id}, últimos 5 min</text>
+  <text x="770" y="290" class="st">status 200</text>
+  <rect x="870" y="276" width="180" height="20" rx="4" fill="#2A8A9B"/>
+  <text x="1040" y="291" text-anchor="end" class="n">1.248</text>
+  <text x="770" y="326" class="st">status 429</text>
+  <rect x="870" y="312" width="22" height="20" rx="4" fill="#B3261E"/>
+  <text x="900" y="327" fill="#B3261E" style="font: 700 13px Arial, sans-serif">37</text>
+  <rect x="770" y="350" width="280" height="84" rx="8" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="784" y="374" class="d">sem identificador de operação</text>
+  <text x="784" y="396" class="d">nos rótulos, a métrica se liga ao</text>
+  <text x="784" y="418" class="d">caso pela rota e pelo horário</text>
+  <text x="770" y="462" class="d">contagens agregadas por rótulos</text>
+  <text x="770" y="482" class="d">estáveis de rota e de status</text>
+
+  <!-- Investigação -->
+  <text x="30" y="534" class="zone">INVESTIGAÇÃO DE UMA CONSULTA LENTA</text>
+  <circle cx="44" cy="572" r="13" fill="#16243A"/><text x="44" y="577" text-anchor="middle" class="n">1</text>
+  <text x="64" y="568" class="st">o atendimento informa</text>
+  <text x="64" y="587" class="st">o X-Correlation-ID</text>
+  <line x1="234" y1="572" x2="272" y2="572" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <circle cx="294" cy="572" r="13" fill="#16243A"/><text x="294" y="577" text-anchor="middle" class="n">2</text>
+  <text x="314" y="568" class="st">os logs são filtrados</text>
+  <text x="314" y="587" class="st">por correlation_id</text>
+  <line x1="474" y1="572" x2="512" y2="572" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <circle cx="534" cy="572" r="13" fill="#16243A"/><text x="534" y="577" text-anchor="middle" class="n">3</text>
+  <text x="554" y="568" class="st">o trace mostra a etapa</text>
+  <text x="554" y="587" class="st">que concentrou o tempo</text>
+  <line x1="730" y1="572" x2="768" y2="572" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <circle cx="790" cy="572" r="13" fill="#16243A"/><text x="790" y="577" text-anchor="middle" class="n">4</text>
+  <text x="810" y="568" class="st">a métrica mostra se o caso</text>
+  <text x="810" y="587" class="st">é isolado ou geral na rota</text>
+</svg>

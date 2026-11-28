@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 580" role="img" aria-labelledby="title desc">
+  <title id="title">Política verificável do limite de chamadas</title>
+  <desc id="desc">A política de três chamadas por segundo por IP é configurada no gateway. Um teste de carga envia quatro chamadas em um segundo. O gateway aceita três e as encaminha a Elegibilidade, recusa a quarta com o status 429 devolvido ao teste e registra a recusa na métrica de recusas 429. A métrica orienta a revisão do limite, que volta à política. Um painel lista o que o texto de uma política verificável declara: intenção e responsável, local de aplicação, evidência esperada e condição de revisão.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="580" fill="#FFFFFF"/>
+
+  <!-- Política -->
+  <rect x="56" y="40" width="330" height="120" rx="12" class="card"/>
+  <rect x="56" y="40" width="10" height="120" rx="4" fill="#16243A"/>
+  <text x="82" y="72" class="t">Política</text>
+  <text x="82" y="98" class="d">3 chamadas por segundo</text>
+  <text x="82" y="118" class="d">por IP, com responsável</text>
+  <text x="82" y="144" class="no">evidência: 429 na 4ª chamada</text>
+
+  <!-- Painel do texto da política -->
+  <rect x="440" y="28" width="610" height="190" rx="16" class="bound"/>
+  <text x="462" y="58" class="zone">O TEXTO DE UMA POLÍTICA VERIFICÁVEL DECLARA</text>
+  <circle cx="474" cy="92" r="14" fill="#2A8A9B"/><text x="474" y="97" text-anchor="middle" class="n">1</text>
+  <text x="498" y="97" class="lk">Intenção e responsável</text>
+  <circle cx="474" cy="126" r="14" fill="#2A8A9B"/><text x="474" y="131" text-anchor="middle" class="n">2</text>
+  <text x="498" y="131" class="lk">Local de aplicação</text>
+  <circle cx="474" cy="160" r="14" fill="#2A8A9B"/><text x="474" y="165" text-anchor="middle" class="n">3</text>
+  <text x="498" y="165" class="lk">Evidência esperada</text>
+  <circle cx="474" cy="194" r="14" fill="#2A8A9B"/><text x="474" y="199" text-anchor="middle" class="n">4</text>
+  <text x="498" y="199" class="lk">Condição de revisão</text>
+  <text x="760" y="128" class="d">o cumprimento pode ser conferido</text>
+  <text x="760" y="150" class="d">por configuração, por teste</text>
+  <text x="760" y="172" class="d">ou por telemetria</text>
+
+  <!-- Configuração -->
+  <path d="M221 160 V 300 H 400" fill="none" stroke="#425466" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#g)"/>
+  <circle cx="221" cy="232" r="14" fill="#16243A"/><text x="221" y="237" text-anchor="middle" class="n">1</text>
+  <text x="243" y="237" class="lk">configura</text>
+
+  <!-- Gateway -->
+  <rect x="400" y="270" width="300" height="170" rx="14" fill="#2A8A9B"/>
+  <text x="550" y="312" text-anchor="middle" class="w">Gateway com limite</text>
+  <text x="550" y="346" text-anchor="middle" class="wd">aceita 3 chamadas</text>
+  <text x="550" y="368" text-anchor="middle" class="wd">por segundo por IP</text>
+  <text x="550" y="404" text-anchor="middle" class="wd">recusa as seguintes</text>
+
+  <!-- Teste -->
+  <rect x="40" y="340" width="250" height="100" rx="20" class="pill"/>
+  <text x="165" y="378" text-anchor="middle" class="t">Teste de carga</text>
+  <text x="165" y="404" text-anchor="middle" class="d">4 chamadas em 1 s</text>
+  <text x="165" y="424" text-anchor="middle" class="d">do mesmo IP</text>
+  <line x1="290" y1="364" x2="396" y2="364" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="318" cy="346" r="12" fill="#16243A"/><text x="318" y="351" text-anchor="middle" class="n">2</text>
+  <line x1="396" y1="416" x2="294" y2="416" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <circle cx="322" cy="460" r="12" fill="#B3261E"/><text x="322" y="465" text-anchor="middle" class="n">4</text>
+  <text x="342" y="465" class="no">a 4ª recebe 429</text>
+
+  <!-- Elegibilidade -->
+  <line x1="700" y1="320" x2="796" y2="320" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="748" cy="296" r="12" fill="#16243A"/><text x="748" y="301" text-anchor="middle" class="n">3</text>
+  <text x="748" y="344" text-anchor="middle" class="lk">3 aceitas</text>
+  <rect x="800" y="278" width="250" height="84" rx="12" class="card"/>
+  <text x="925" y="314" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="925" y="338" text-anchor="middle" class="d">recebe as 3 primeiras</text>
+
+  <!-- Métrica -->
+  <line x1="700" y1="410" x2="796" y2="438" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="738" cy="408" r="12" fill="#16243A"/><text x="738" y="413" text-anchor="middle" class="n">5</text>
+  <rect x="800" y="396" width="250" height="84" rx="12" class="card"/>
+  <rect x="800" y="396" width="250" height="14" rx="6" fill="#16243A"/>
+  <text x="925" y="438" text-anchor="middle" class="t">Métrica de recusas 429</text>
+  <text x="925" y="462" text-anchor="middle" class="d">contagem por rota</text>
+
+  <!-- Revisão -->
+  <path d="M925 480 V 540 H 22 V 100 H 52" fill="none" stroke="#425466" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#g)"/>
+  <rect x="436" y="522" width="316" height="36" fill="#FFFFFF"/>
+  <circle cx="460" cy="540" r="14" fill="#16243A"/><text x="460" y="545" text-anchor="middle" class="n">6</text>
+  <text x="484" y="545" class="lk">a métrica orienta a revisão do limite</text>
+</svg>

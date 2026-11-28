@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Governança em tempo de projeto e em tempo de execução</title>
+  <desc id="desc">À esquerda, o tempo de projeto reúne o contrato OpenAPI, o registro de decisão com o limite de três chamadas por segundo, o catálogo de serviços e a política verificável. Essas decisões seguem como configuração versionada para o tempo de execução, à direita, onde os dois consumidores chamam o gateway que encaminha a chamada a Elegibilidade. O gateway e Elegibilidade enviam spans ao coletor de telemetria, que os entrega à ferramenta de rastreamento. A resposta 429, o trace e a contagem de recusas voltam ao tempo de projeto como evidência para revisar a decisão.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .ev { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+
+  <!-- Tempo de projeto -->
+  <rect x="30" y="24" width="430" height="512" rx="16" class="bound"/>
+  <text x="52" y="54" class="zone">TEMPO DE PROJETO</text>
+  <text x="52" y="76" class="sub">decisões tomadas antes da entrega</text>
+
+  <rect x="56" y="96" width="378" height="80" rx="12" class="card"/>
+  <rect x="56" y="96" width="10" height="80" rx="4" fill="#16243A"/>
+  <text x="82" y="128" class="t">Contrato OpenAPI</text>
+  <text x="82" y="154" class="d">rotas, campos e versão publicada</text>
+
+  <rect x="56" y="192" width="378" height="80" rx="12" class="card"/>
+  <rect x="56" y="192" width="10" height="80" rx="4" fill="#16243A"/>
+  <text x="82" y="224" class="t">Registro de decisão (ADR)</text>
+  <text x="82" y="250" class="d">3 chamadas por segundo por IP, com responsável</text>
+
+  <rect x="56" y="288" width="378" height="80" rx="12" class="card"/>
+  <rect x="56" y="288" width="10" height="80" rx="4" fill="#16243A"/>
+  <text x="82" y="320" class="t">Catálogo de serviços</text>
+  <text x="82" y="346" class="d">equipe dona, contrato em vigor e SLO</text>
+
+  <rect x="56" y="384" width="378" height="80" rx="12" class="card"/>
+  <rect x="56" y="384" width="10" height="80" rx="4" fill="#16243A"/>
+  <text x="82" y="416" class="t">Política verificável</text>
+  <text x="82" y="442" class="d">evidência esperada: 429 na 4ª chamada</text>
+
+  <text x="52" y="510" class="sub">artefatos revisados em pull request</text>
+
+  <!-- Tempo de execução -->
+  <rect x="640" y="24" width="430" height="512" rx="16" class="bound"/>
+  <text x="662" y="54" class="zone">TEMPO DE EXECUÇÃO</text>
+  <text x="662" y="76" class="sub">controles aplicados a chamadas reais</text>
+
+  <rect x="662" y="96" width="186" height="42" rx="21" class="pill"/>
+  <text x="755" y="122" text-anchor="middle" class="lk">Portal parceiro</text>
+  <rect x="862" y="96" width="186" height="42" rx="21" class="pill"/>
+  <text x="955" y="122" text-anchor="middle" class="lk">Atendimento presencial</text>
+
+  <line x1="755" y1="138" x2="755" y2="172" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="955" y1="138" x2="955" y2="172" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="662" y="176" width="386" height="66" rx="12" fill="#2A8A9B"/>
+  <text x="855" y="203" text-anchor="middle" class="w">Gateway</text>
+  <text x="855" y="226" text-anchor="middle" class="wd">aplica rota, credencial e limite</text>
+
+  <rect x="886" y="290" width="162" height="64" rx="12" class="card"/>
+  <text x="967" y="317" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="967" y="340" text-anchor="middle" class="d">decide a vigência</text>
+
+  <rect x="662" y="290" width="160" height="64" rx="12" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <rect x="667" y="295" width="150" height="54" rx="9" fill="none" stroke="#16243A" stroke-width="1.2"/>
+  <text x="742" y="317" text-anchor="middle" class="t">Coletor de</text>
+  <text x="742" y="338" text-anchor="middle" class="t">telemetria</text>
+
+  <line x1="967" y1="242" x2="967" y2="286" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="742" y1="242" x2="742" y2="286" stroke="#425466" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="752" y="270" class="d">spans</text>
+  <text x="855" y="312" text-anchor="middle" class="d">spans</text>
+  <line x1="886" y1="322" x2="826" y2="322" stroke="#425466" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <line x1="742" y1="354" x2="742" y2="384" stroke="#425466" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+
+  <rect x="662" y="388" width="386" height="52" rx="12" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <rect x="667" y="393" width="376" height="42" rx="9" fill="none" stroke="#16243A" stroke-width="1.2"/>
+  <text x="855" y="420" text-anchor="middle" class="t">Ferramenta de rastreamento</text>
+
+  <text x="662" y="472" class="zone">EVIDÊNCIA PRODUZIDA</text>
+  <rect x="662" y="484" width="116" height="32" rx="16" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="720" y="505" text-anchor="middle" class="ev">429 repetível</text>
+  <rect x="788" y="484" width="96" height="32" rx="16" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="836" y="505" text-anchor="middle" class="ev">trace</text>
+  <rect x="894" y="484" width="154" height="32" rx="16" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="971" y="505" text-anchor="middle" class="ev">contagem de 429</text>
+
+  <!-- Ligações entre os tempos -->
+  <line x1="438" y1="232" x2="656" y2="209" stroke="#16243A" stroke-width="3" marker-end="url(#a)"/>
+  <text x="550" y="176" text-anchor="middle" class="lk">configuração</text>
+  <text x="550" y="195" text-anchor="middle" class="lk">versionada</text>
+
+  <path d="M640 500 C 560 500, 530 440, 444 430" fill="none" stroke="#2A8A9B" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#t)"/>
+  <text x="550" y="392" text-anchor="middle" class="ev">evidência para</text>
+  <text x="550" y="411" text-anchor="middle" class="ev">revisar a decisão</text>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+  <title id="title">Balanceamento de carga com verificação de saúde ativa e passiva</title>
+  <desc id="desc">O portal parceiro e o atendimento presencial chamam o balanceador de camada 7 do gateway, que distribui as chamadas reais entre as instâncias a e b de Elegibilidade. A verificação ativa envia requisições periódicas ao endereço de saúde de cada instância. A verificação passiva conta as falhas nas respostas às chamadas reais. Depois de três respostas 500 seguidas, a instância b é retirada do balanceamento e só a instância a recebe chamadas. Na parte de baixo, três cartões comparam a verificação ativa, a verificação passiva e a diferença entre balanceadores de camada 4 e de camada 7.</desc>
+  <defs>
+    <style>
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .chip { font: 700 13px Arial, sans-serif; }
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .lg { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <!-- Consumidores -->
+  <rect x="30" y="116" width="200" height="48" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="130" y="146" text-anchor="middle" class="t">Portal parceiro</text>
+  <rect x="30" y="226" width="200" height="48" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="130" y="256" text-anchor="middle" class="t">Atendimento presencial</text>
+  <line x1="230" y1="140" x2="296" y2="176" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="230" y1="250" x2="296" y2="214" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Balanceador -->
+  <rect x="300" y="96" width="250" height="200" rx="14" fill="#2A8A9B"/>
+  <text x="425" y="130" text-anchor="middle" class="w">Balanceador</text>
+  <text x="425" y="152" text-anchor="middle" class="wd">camada 7 do gateway</text>
+  <rect x="320" y="172" width="210" height="44" rx="8" fill="#FFFFFF" opacity="0.95"/>
+  <text x="425" y="191" text-anchor="middle" fill="#16243A" style="font: 700 13px Arial, sans-serif">ativa: sonda o endereço</text>
+  <text x="425" y="208" text-anchor="middle" fill="#16243A" style="font: 700 13px Arial, sans-serif">de saúde a cada intervalo</text>
+  <rect x="320" y="228" width="210" height="44" rx="8" fill="#FFFFFF" opacity="0.95"/>
+  <text x="425" y="247" text-anchor="middle" fill="#16243A" style="font: 700 13px Arial, sans-serif">passiva: conta falhas nas</text>
+  <text x="425" y="264" text-anchor="middle" fill="#16243A" style="font: 700 13px Arial, sans-serif">respostas às chamadas reais</text>
+
+  <!-- Instância a -->
+  <rect x="760" y="60" width="300" height="130" rx="12" class="card"/>
+  <text x="782" y="92" class="t">Elegibilidade a</text>
+  <rect x="950" y="74" width="92" height="26" rx="13" fill="#2A8A9B"/>
+  <text x="996" y="92" text-anchor="middle" class="chip" fill="#FFFFFF">saudável</text>
+  <text x="782" y="124" class="d">responde 200 às chamadas</text>
+  <text x="782" y="146" class="d">e ao endereço de saúde</text>
+  <text x="782" y="172" class="d">recebe todo o tráfego</text>
+
+  <!-- Instância b -->
+  <rect x="760" y="230" width="300" height="140" rx="12" fill="#F7F7F8" stroke="#B3261E" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="782" y="262" class="t">Elegibilidade b</text>
+  <rect x="950" y="244" width="92" height="26" rx="13" fill="#B3261E"/>
+  <text x="996" y="262" text-anchor="middle" class="chip" fill="#FFFFFF">retirada</text>
+  <rect x="782" y="282" width="56" height="28" rx="6" fill="#FDF1F0" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="810" y="301" text-anchor="middle" class="chip" fill="#B3261E">500</text>
+  <rect x="846" y="282" width="56" height="28" rx="6" fill="#FDF1F0" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="874" y="301" text-anchor="middle" class="chip" fill="#B3261E">500</text>
+  <rect x="910" y="282" width="56" height="28" rx="6" fill="#FDF1F0" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="938" y="301" text-anchor="middle" class="chip" fill="#B3261E">500</text>
+  <text x="782" y="334" class="d">três falhas seguidas nas</text>
+  <text x="782" y="354" class="d">respostas reais atingem o limite</text>
+
+  <!-- Ligações -->
+  <line x1="550" y1="140" x2="756" y2="110" stroke="#16243A" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="550" y1="190" x2="756" y2="160" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="3 5" marker-end="url(#t)"/>
+  <line x1="550" y1="240" x2="756" y2="270" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#r)"/>
+  <circle cx="653" cy="255" r="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <path d="M647 249 L659 261 M659 249 L647 261" stroke="#B3261E" stroke-width="2.5"/>
+  <line x1="550" y1="280" x2="756" y2="318" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="3 5" marker-end="url(#t)"/>
+
+  <!-- Legenda das linhas -->
+  <line x1="300" y1="326" x2="340" y2="326" stroke="#16243A" stroke-width="3" marker-end="url(#a)"/>
+  <text x="350" y="331" class="lg">chamada real encaminhada</text>
+  <line x1="300" y1="350" x2="340" y2="350" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="3 5" marker-end="url(#t)"/>
+  <text x="350" y="355" class="lg">sonda da verificação ativa</text>
+  <line x1="300" y1="374" x2="340" y2="374" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#r)"/>
+  <text x="350" y="379" class="lg">sem novas chamadas</text>
+
+  <!-- Cartões explicativos -->
+  <line x1="30" y1="400" x2="1070" y2="400" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="420" width="330" height="156" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="50" y="450" class="zone">VERIFICAÇÃO ATIVA</text>
+  <text x="50" y="478" class="d">O balanceador envia requisições</text>
+  <text x="50" y="500" class="d">periódicas ao endereço de saúde</text>
+  <text x="50" y="522" class="d">e detecta a falha mesmo sem tráfego,</text>
+  <text x="50" y="544" class="d">com o custo do tráfego próprio.</text>
+
+  <rect x="385" y="420" width="330" height="156" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="405" y="450" class="zone">VERIFICAÇÃO PASSIVA</text>
+  <text x="405" y="478" class="d">O balanceador observa as respostas</text>
+  <text x="405" y="500" class="d">às chamadas reais e retira a instância</text>
+  <text x="405" y="522" class="d">quando as falhas atingem o limite,</text>
+  <text x="405" y="544" class="d">sem gerar tráfego adicional.</text>
+
+  <rect x="740" y="420" width="330" height="156" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="760" y="450" class="zone">CAMADA 4 E CAMADA 7</text>
+  <text x="760" y="478" class="d">O balanceador de camada 4 decide</text>
+  <text x="760" y="500" class="d">pelo IP e pela porta. O de camada 7</text>
+  <text x="760" y="522" class="d">decide pelo método, pelo caminho</text>
+  <text x="760" y="544" class="d">e pelos cabeçalhos HTTP.</text>
+</svg>

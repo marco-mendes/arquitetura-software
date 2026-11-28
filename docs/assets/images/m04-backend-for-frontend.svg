@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Um backend for frontend para cada tipo de cliente</title>
+  <desc id="desc">O portal parceiro chama o BFF do portal, mantido pela equipe do portal. O atendimento presencial chama o BFF do atendimento, mantido pela equipe do atendimento. Cada BFF consulta Elegibilidade, mantida pela equipe do domínio, e devolve ao seu cliente uma resposta no formato do canal.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .step { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+
+  <!-- Faixa do portal -->
+  <rect x="30" y="30" width="700" height="170" rx="16" class="bound"/>
+  <text x="50" y="58" class="zone">EQUIPE DO PORTAL</text>
+  <rect x="50" y="86" width="190" height="90" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="145" y="126" text-anchor="middle" class="t">Portal</text>
+  <text x="145" y="148" text-anchor="middle" class="t">parceiro</text>
+  <rect x="400" y="76" width="300" height="110" rx="14" fill="#2A8A9B"/>
+  <text x="550" y="112" text-anchor="middle" class="w">BFF do portal</text>
+  <text x="550" y="138" text-anchor="middle" class="wd">campos de que o portal precisa</text>
+  <text x="550" y="160" text-anchor="middle" class="wd">resposta no formato do portal</text>
+  <line x1="240" y1="116" x2="396" y2="116" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="318" cy="116" r="13" fill="#16243A"/><text x="318" y="121" text-anchor="middle" class="n">1</text>
+  <line x1="396" y1="150" x2="244" y2="150" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="318" cy="150" r="13" fill="#2A8A9B"/><text x="318" y="155" text-anchor="middle" class="n">3</text>
+
+  <!-- Faixa do atendimento -->
+  <rect x="30" y="230" width="700" height="170" rx="16" class="bound"/>
+  <text x="50" y="258" class="zone">EQUIPE DO ATENDIMENTO</text>
+  <rect x="50" y="286" width="190" height="90" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="145" y="326" text-anchor="middle" class="t">Atendimento</text>
+  <text x="145" y="348" text-anchor="middle" class="t">presencial</text>
+  <rect x="400" y="276" width="300" height="110" rx="14" fill="#2A8A9B"/>
+  <text x="550" y="312" text-anchor="middle" class="w">BFF do atendimento</text>
+  <text x="550" y="338" text-anchor="middle" class="wd">campos de que o atendimento precisa</text>
+  <text x="550" y="360" text-anchor="middle" class="wd">resposta no formato do atendimento</text>
+  <line x1="240" y1="316" x2="396" y2="316" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="318" cy="316" r="13" fill="#16243A"/><text x="318" y="321" text-anchor="middle" class="n">1</text>
+  <line x1="396" y1="350" x2="244" y2="350" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="318" cy="350" r="13" fill="#2A8A9B"/><text x="318" y="355" text-anchor="middle" class="n">3</text>
+
+  <!-- Domínio -->
+  <rect x="820" y="30" width="250" height="370" rx="16" fill="#FFFFFF" stroke="#16243A" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="840" y="58" class="zone">EQUIPE DO DOMÍNIO</text>
+  <rect x="840" y="150" width="210" height="130" rx="12" class="card"/>
+  <text x="945" y="205" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="945" y="231" text-anchor="middle" class="d">uma só API</text>
+  <text x="945" y="251" text-anchor="middle" class="d">para os dois canais</text>
+  <line x1="700" y1="131" x2="836" y2="190" stroke="#16243A" stroke-width="2.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <circle cx="768" cy="160" r="13" fill="#16243A"/><text x="768" y="165" text-anchor="middle" class="n">2</text>
+  <line x1="700" y1="331" x2="836" y2="240" stroke="#16243A" stroke-width="2.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <circle cx="768" cy="288" r="13" fill="#16243A"/><text x="768" y="293" text-anchor="middle" class="n">2</text>
+
+  <!-- Passos -->
+  <line x1="40" y1="430" x2="1060" y2="430" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="462" class="zone">COMO A CHAMADA PERCORRE O PADRÃO</text>
+  <circle cx="54" cy="492" r="12" fill="#16243A"/><text x="54" y="497" text-anchor="middle" class="n">1</text>
+  <text x="76" y="497" class="step">Cada cliente chama somente o BFF da sua equipe.</text>
+  <circle cx="54" cy="524" r="12" fill="#16243A"/><text x="54" y="529" text-anchor="middle" class="n">2</text>
+  <text x="76" y="529" class="step">O BFF consulta Elegibilidade e escolhe os campos do canal.</text>
+  <circle cx="604" cy="492" r="12" fill="#2A8A9B"/><text x="604" y="497" text-anchor="middle" class="n">3</text>
+  <text x="626" y="497" class="step">O BFF devolve a resposta no formato do cliente.</text>
+  <text x="604" y="529" class="d">Sam Newman descreveu o padrão em 2015.</text>
+</svg>

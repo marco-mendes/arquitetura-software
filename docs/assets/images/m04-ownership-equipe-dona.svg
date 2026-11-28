@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Propriedade de Elegibilidade pela equipe dona</title>
+  <desc id="desc">Dentro da fronteira tracejada da equipe de Elegibilidade ficam o contrato da rota, o serviço Elegibilidade e os dados de vínculos e vigência. O portal parceiro, fora da fronteira, chama o contrato da rota. Um pedido de mudança incompatível, como remover um campo lido pelo portal, só chega ao contrato com a aprovação da equipe. Uma faixa inferior lista a autoridade da equipe dona: priorizar a correção e a evolução, responder pela regra de vigência e aprovar a mudança incompatível.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .sub { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <g id="user"><circle cx="0" cy="-5" r="6" fill="none" stroke="#425466" stroke-width="2"/><path d="M-11 11 C-11 2 11 2 11 11" fill="none" stroke="#425466" stroke-width="2"/></g>
+  </defs>
+  <rect width="1100" height="540" fill="#FFFFFF"/>
+
+  <!-- Fronteira da equipe -->
+  <rect x="260" y="24" width="810" height="492" rx="16" class="bound"/>
+  <text x="282" y="54" class="zone">EQUIPE DE ELEGIBILIDADE</text>
+  <text x="282" y="76" class="sub">fronteira de propriedade: contrato, serviço e dados</text>
+
+  <!-- Linha de ativos -->
+  <rect x="290" y="150" width="210" height="110" rx="12" class="card"/>
+  <rect x="290" y="150" width="10" height="110" rx="4" fill="#16243A"/>
+  <text x="316" y="184" class="t">Contrato da rota</text>
+  <text x="316" y="210" class="d">campos e respostas</text>
+  <text x="316" y="230" class="d">que o portal lê</text>
+
+  <rect x="570" y="150" width="210" height="110" rx="12" fill="#2A8A9B"/>
+  <text x="675" y="196" text-anchor="middle" class="w">Elegibilidade</text>
+  <text x="675" y="222" text-anchor="middle" class="wd">regra de vigência</text>
+  <text x="675" y="242" text-anchor="middle" class="wd">do plano</text>
+
+  <!-- Banco -->
+  <path d="M850 168 V 242 C850 262 1030 262 1030 242 V 168" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <ellipse cx="940" cy="168" rx="90" ry="18" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="940" y="214" text-anchor="middle" class="t">Vínculos e vigência</text>
+  <text x="940" y="236" text-anchor="middle" class="d">dados da equipe</text>
+
+  <line x1="500" y1="205" x2="566" y2="205" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="780" y1="205" x2="846" y2="205" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Portal -->
+  <rect x="30" y="170" width="200" height="56" rx="28" class="pill"/>
+  <use xlink:href="#user" x="62" y="199"/>
+  <text x="84" y="204" class="lk">Portal parceiro</text>
+  <line x1="230" y1="198" x2="286" y2="198" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="130" y="254" text-anchor="middle" class="sub">consumidor externo</text>
+
+  <!-- Pedido de mudança -->
+  <rect x="30" y="360" width="200" height="120" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
+  <text x="130" y="390" text-anchor="middle" class="no">Pedido de mudança</text>
+  <text x="130" y="410" text-anchor="middle" class="no">incompatível</text>
+  <text x="130" y="438" text-anchor="middle" class="d">ex.: remover um campo</text>
+  <text x="130" y="458" text-anchor="middle" class="d">lido pelo portal</text>
+  <path d="M130 360 V 330 H 395 V 264" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="142" y="298" class="no">só segue com</text>
+  <text x="142" y="316" class="no">aprovação da equipe</text>
+
+  <!-- Autoridade -->
+  <text x="282" y="372" class="zone">AUTORIDADE DA EQUIPE DONA</text>
+  <rect x="290" y="392" width="230" height="96" rx="12" class="card"/>
+  <circle cx="316" cy="420" r="14" fill="#16243A"/><text x="316" y="425" text-anchor="middle" class="n">1</text>
+  <text x="338" y="425" class="t">Prioriza</text>
+  <text x="310" y="452" class="d">correção e evolução da</text>
+  <text x="310" y="472" class="d">capacidade até a retirada</text>
+  <rect x="540" y="392" width="230" height="96" rx="12" class="card"/>
+  <circle cx="566" cy="420" r="14" fill="#16243A"/><text x="566" y="425" text-anchor="middle" class="n">2</text>
+  <text x="588" y="425" class="t">Responde</text>
+  <text x="560" y="452" class="d">pela regra de vigência</text>
+  <text x="560" y="472" class="d">do plano</text>
+  <rect x="790" y="392" width="250" height="96" rx="12" class="card"/>
+  <circle cx="816" cy="420" r="14" fill="#16243A"/><text x="816" y="425" text-anchor="middle" class="n">3</text>
+  <text x="838" y="425" class="t">Aprova</text>
+  <text x="810" y="452" class="d">a mudança que remove</text>
+  <text x="810" y="472" class="d">campo lido por consumidor</text>
+</svg>

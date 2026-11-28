@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Chassi de microsserviços dentro do processo de cada serviço</title>
+  <desc id="desc">A equipe de plataforma mantém a biblioteca do chassi. O processo de Exames contém a regra do pedido e uma cópia do chassi na versão 2.1, com logs com correlation ID, propagação do trace e configuração externalizada. O processo de Elegibilidade contém a regra da cobertura e uma cópia do chassi na versão 2.0, com os mesmos três recursos. Os dois chassis enviam spans ao coletor de telemetria. Abaixo, a vantagem é implementar os aspectos transversais uma vez e o custo é que cada serviço precisa ser recompilado e reimplantado para trocar de versão, o que permite versões diferentes em uso ao mesmo tempo.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .ws { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .proc { fill: none; stroke: #5FC0D1; stroke-width: 2; stroke-dasharray: 8 5; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+  </defs>
+  <rect width="1100" height="650" fill="#FFFFFF"/>
+
+  <!-- Biblioteca -->
+  <rect x="360" y="20" width="380" height="66" rx="12" fill="#2A8A9B"/>
+  <text x="550" y="48" text-anchor="middle" class="w">Biblioteca do chassi</text>
+  <text x="550" y="70" text-anchor="middle" class="ws">mantida pela equipe de plataforma</text>
+  <path d="M440 86 C 440 120, 275 100, 275 134" fill="none" stroke="#425466" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <path d="M660 86 C 660 120, 825 100, 825 134" fill="none" stroke="#425466" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <text x="250" y="108" text-anchor="end" class="d">incluída na compilação, versão 2.1</text>
+  <text x="850" y="108" class="d">incluída na compilação, versão 2.0</text>
+
+  <!-- Processo de Exames -->
+  <rect x="30" y="134" width="490" height="262" rx="12" class="proc"/>
+  <text x="48" y="158" class="zone">PROCESSO DE EXAMES</text>
+  <rect x="50" y="172" width="450" height="52" rx="8" class="card"/>
+  <text x="275" y="204" text-anchor="middle" class="t">regra do pedido</text>
+  <line x1="275" y1="224" x2="275" y2="244" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="50" y="248" width="450" height="132" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <rect x="50" y="248" width="450" height="32" rx="10" fill="#2A8A9B"/><rect x="50" y="264" width="450" height="16" fill="#2A8A9B"/>
+  <text x="66" y="270" class="w">Chassi, versão 2.1</text>
+  <rect x="62" y="296" width="140" height="70" rx="8" class="card"/>
+  <text x="132" y="326" text-anchor="middle" class="t">logs com</text><text x="132" y="346" text-anchor="middle" class="t">correlation ID</text>
+  <rect x="212" y="296" width="132" height="70" rx="8" class="card"/>
+  <text x="278" y="326" text-anchor="middle" class="t">propagação</text><text x="278" y="346" text-anchor="middle" class="t">do trace</text>
+  <rect x="354" y="296" width="134" height="70" rx="8" class="card"/>
+  <text x="421" y="326" text-anchor="middle" class="t">configuração</text><text x="421" y="346" text-anchor="middle" class="t">externalizada</text>
+
+  <!-- Processo de Elegibilidade -->
+  <rect x="580" y="134" width="490" height="262" rx="12" class="proc"/>
+  <text x="598" y="158" class="zone">PROCESSO DE ELEGIBILIDADE</text>
+  <rect x="600" y="172" width="450" height="52" rx="8" class="card"/>
+  <text x="825" y="204" text-anchor="middle" class="t">regra da cobertura</text>
+  <line x1="825" y1="224" x2="825" y2="244" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="600" y="248" width="450" height="132" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <rect x="600" y="248" width="450" height="32" rx="10" fill="#2A8A9B"/><rect x="600" y="264" width="450" height="16" fill="#2A8A9B"/>
+  <text x="616" y="270" class="w">Chassi, versão 2.0</text>
+  <rect x="612" y="296" width="140" height="70" rx="8" class="card"/>
+  <text x="682" y="326" text-anchor="middle" class="t">logs com</text><text x="682" y="346" text-anchor="middle" class="t">correlation ID</text>
+  <rect x="762" y="296" width="132" height="70" rx="8" class="card"/>
+  <text x="828" y="326" text-anchor="middle" class="t">propagação</text><text x="828" y="346" text-anchor="middle" class="t">do trace</text>
+  <rect x="904" y="296" width="134" height="70" rx="8" class="card"/>
+  <text x="971" y="326" text-anchor="middle" class="t">configuração</text><text x="971" y="346" text-anchor="middle" class="t">externalizada</text>
+  <rect x="850" y="252" width="190" height="24" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="945" y="269" text-anchor="middle" fill="#B3261E" style="font: 700 13px Arial, sans-serif">versão diferente em uso</text>
+
+  <!-- Coletor -->
+  <rect x="400" y="446" width="300" height="56" rx="10" class="card"/>
+  <text x="550" y="470" text-anchor="middle" class="t">Coletor de telemetria</text>
+  <text x="550" y="490" text-anchor="middle" class="d">recebe os spans dos dois serviços</text>
+  <path d="M275 396 C 275 430, 440 420, 440 442" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M825 396 C 825 430, 660 420, 660 442" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="258" y="424" text-anchor="end" class="d">spans</text>
+  <text x="842" y="424" class="d">spans</text>
+
+  <!-- Vantagem e custo -->
+  <rect x="30" y="532" width="500" height="94" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="48" y="558" class="zone">VANTAGEM</text>
+  <text x="48" y="582" class="d">o formato de log e a propagação do trace são</text>
+  <text x="48" y="604" class="d">implementados uma vez e reaproveitados por serviço novo</text>
+  <rect x="570" y="532" width="500" height="94" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="588" y="558" class="zone">CUSTO</text>
+  <text x="588" y="582" class="d">trocar de versão exige recompilar e reimplantar cada</text>
+  <text x="588" y="604" class="d">serviço, então versões diferentes podem coexistir</text>
+</svg>

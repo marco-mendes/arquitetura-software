@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" role="img" aria-labelledby="title desc">
+  <title id="title">Estrutura de um JWT e verificação da assinatura</title>
+  <desc id="desc">Um JWT compacto tem três partes em base64url separadas por ponto. O cabeçalho declara o algoritmo RS256, o tipo JWT e o identificador da chave. A carga traz as claims iss, sub, aud, scope e exp. A assinatura é calculada sobre o cabeçalho e a carga com a chave privada do emissor. Na parte de baixo, o provedor de identidade assina o token e publica a chave pública. O portal parceiro envia o token ao gateway no cabeçalho Authorization Bearer e o gateway confere a assinatura e a validade antes de chamar Elegibilidade. A carga é apenas codificada e qualquer portador a lê, por isso o token não leva dado clínico.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .seg { font: 700 15px Arial, sans-serif; }
+      .t { fill: #FFFFFF; font: 700 16px Arial, sans-serif; }
+      .k { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .v { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .cap { fill: #425466; font: italic 400 13px Arial, sans-serif; }
+      .nt { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .nd { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .lk { fill: #16243A; font: 700 13px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="580" fill="#FFFFFF"/>
+
+  <!-- Token compacto -->
+  <text x="40" y="36" class="zone">JWT COMPACTO: TRÊS PARTES EM BASE64URL SEPARADAS POR PONTO</text>
+  <rect x="40" y="50" width="330" height="38" rx="8" fill="#E9EEF5" stroke="#16243A" stroke-width="1.5"/>
+  <text x="205" y="75" text-anchor="middle" class="seg" fill="#16243A">eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9</text>
+  <text x="380" y="80" class="seg" fill="#16243A" style="font: 700 24px Arial, sans-serif">.</text>
+  <rect x="394" y="50" width="356" height="38" rx="8" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="572" y="75" text-anchor="middle" class="seg" fill="#1F6E7C">eyJpc3MiOiJodHRwczovL2lkcC5ob3Nw…</text>
+  <text x="760" y="80" class="seg" fill="#16243A" style="font: 700 24px Arial, sans-serif">.</text>
+  <rect x="774" y="50" width="286" height="38" rx="8" fill="#EEF0F3" stroke="#425466" stroke-width="1.5"/>
+  <text x="917" y="75" text-anchor="middle" class="seg" fill="#425466">kq3Xh0Tz9VbL…Qw7Rk</text>
+
+  <line x1="205" y1="88" x2="205" y2="124" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="572" y1="88" x2="572" y2="124" stroke="#2A8A9B" stroke-width="2" marker-end="url(#t)"/>
+  <line x1="917" y1="88" x2="917" y2="124" stroke="#425466" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Cabeçalho -->
+  <rect x="40" y="128" width="330" height="190" rx="12" class="card"/>
+  <rect x="40" y="128" width="330" height="36" rx="12" fill="#16243A"/><rect x="40" y="148" width="330" height="16" fill="#16243A"/>
+  <text x="60" y="152" class="t">Cabeçalho</text>
+  <text x="60" y="194" class="k">"alg": <tspan class="v">"RS256"</tspan></text>
+  <text x="60" y="220" class="k">"typ": <tspan class="v">"JWT"</tspan></text>
+  <text x="60" y="246" class="k">"kid": <tspan class="v">"chave-2026-11"</tspan></text>
+  <text x="60" y="296" class="cap">algoritmo e chave usados na assinatura</text>
+
+  <!-- Carga -->
+  <rect x="394" y="128" width="356" height="190" rx="12" class="card"/>
+  <rect x="394" y="128" width="356" height="36" rx="12" fill="#2A8A9B"/><rect x="394" y="148" width="356" height="16" fill="#2A8A9B"/>
+  <text x="414" y="152" class="t">Carga (claims)</text>
+  <text x="414" y="194" class="k">"iss": <tspan class="v">"https://idp.hospital.exemplo"</tspan></text>
+  <text x="414" y="218" class="k">"sub": <tspan class="v">"portal-parceiro"</tspan></text>
+  <text x="414" y="242" class="k">"aud": <tspan class="v">"elegibilidade"</tspan></text>
+  <text x="414" y="266" class="k">"scope": <tspan class="v">"elegibilidade:consultar"</tspan></text>
+  <text x="414" y="290" class="k">"exp": <tspan class="v">emissão + 300 segundos</tspan></text>
+
+  <!-- Assinatura -->
+  <rect x="774" y="128" width="286" height="190" rx="12" class="card"/>
+  <rect x="774" y="128" width="286" height="36" rx="12" fill="#425466"/><rect x="774" y="148" width="286" height="16" fill="#425466"/>
+  <text x="794" y="152" class="t">Assinatura</text>
+  <text x="794" y="194" class="k">RS256 sobre</text>
+  <text x="794" y="218" class="v">cabeçalho + "." + carga</text>
+  <text x="794" y="242" class="k">com a chave privada</text>
+  <text x="794" y="266" class="v">do emissor</text>
+  <text x="794" y="296" class="cap">acusa qualquer alteração no conteúdo</text>
+
+  <!-- Aviso -->
+  <rect x="40" y="334" width="1020" height="38" rx="8" fill="#FDF1F0" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="550" y="358" text-anchor="middle" class="no">A carga é só codificada e qualquer portador a lê. O token não leva dado clínico e vale poucos minutos.</text>
+
+  <!-- Fluxo de verificação -->
+  <rect x="40" y="410" width="220" height="74" rx="12" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <rect x="45" y="415" width="210" height="64" rx="9" fill="none" stroke="#16243A" stroke-width="1.2"/>
+  <text x="150" y="440" text-anchor="middle" class="nt">Provedor de identidade</text>
+  <text x="150" y="464" text-anchor="middle" class="nd">guarda a chave privada</text>
+
+  <rect x="320" y="416" width="170" height="62" rx="31" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="405" y="452" text-anchor="middle" class="nt">Portal parceiro</text>
+
+  <rect x="560" y="404" width="260" height="86" rx="12" fill="#2A8A9B"/>
+  <text x="690" y="434" text-anchor="middle" fill="#FFFFFF" style="font: 700 15px Arial, sans-serif">Gateway</text>
+  <text x="690" y="456" text-anchor="middle" fill="#FFFFFF" style="font: 400 14px Arial, sans-serif">confere assinatura, exp e aud</text>
+  <text x="690" y="476" text-anchor="middle" fill="#FFFFFF" style="font: 400 14px Arial, sans-serif">com a chave pública</text>
+
+  <rect x="880" y="416" width="180" height="62" rx="12" class="card"/>
+  <text x="970" y="452" text-anchor="middle" class="nt">Elegibilidade</text>
+
+  <line x1="260" y1="447" x2="316" y2="447" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="288" y="436" text-anchor="middle" class="lk">assina</text>
+  <line x1="490" y1="447" x2="556" y2="447" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="523" y="436" text-anchor="middle" class="lk">Bearer</text>
+  <line x1="820" y1="447" x2="876" y2="447" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="848" y="436" text-anchor="middle" class="lk">válido</text>
+
+  <path d="M150 484 C 150 548, 690 548, 690 494" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#t)"/>
+  <text x="420" y="566" text-anchor="middle" fill="#2A8A9B" style="font: 700 14px Arial, sans-serif">publica a chave pública que o gateway usa na verificação</text>
+</svg>

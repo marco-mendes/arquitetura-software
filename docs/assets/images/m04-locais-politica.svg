@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+  <title id="title">Locais de aplicação de uma política transversal</title>
+  <desc id="desc">Quatro colunas comparam onde a política roda. No gateway, uma única instância na borda atende o portal parceiro e o atendimento presencial e encaminha a Elegibilidade e a Exames. No BFF, cada tipo de cliente tem um gateway próprio na borda, mantido pela equipe desse cliente. No chassi, a política é uma biblioteca dentro do processo de Exames e do processo de Elegibilidade. No sidecar com malha de serviços, cada unidade de implantação tem um proxy ao lado do serviço, os proxies de Exames e de Elegibilidade conversam por mTLS e um plano de controle distribui configuração aos dois. Abaixo de cada coluna aparecem onde o componente roda, quem o mantém e um exemplo no caso hospitalar.</desc>
+  <defs>
+    <style>
+      .h { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .s { fill: #425466; font: 400 13px Arial, sans-serif; }
+      .lbl { fill: #2A8A9B; font: 700 13px Arial, sans-serif; letter-spacing: 0.8px; }
+      .d { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .pill { fill: #FFFFFF; stroke: #425466; stroke-width: 2; }
+      .pol { fill: #2A8A9B; }
+      .area { fill: #F7FBFC; stroke: #D5E3EA; stroke-width: 1.5; }
+      .proc { fill: none; stroke: #5FC0D1; stroke-width: 2; stroke-dasharray: 8 5; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#425466"/></marker>
+  </defs>
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+
+  <!-- ===== Coluna 1: Gateway ===== -->
+  <rect x="20" y="20" width="250" height="44" rx="10" fill="#16243A"/>
+  <text x="145" y="48" text-anchor="middle" class="h">Gateway</text>
+  <rect x="20" y="74" width="250" height="306" rx="10" class="area"/>
+  <rect x="32" y="92" width="108" height="36" rx="18" class="pill"/><text x="86" y="115" text-anchor="middle" class="t">Portal</text>
+  <rect x="150" y="92" width="108" height="36" rx="18" class="pill"/><text x="204" y="115" text-anchor="middle" class="t">Atendimento</text>
+  <line x1="86" y1="128" x2="120" y2="164" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="204" y1="128" x2="170" y2="164" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="45" y="168" width="200" height="58" rx="10" class="pol"/>
+  <text x="145" y="193" text-anchor="middle" class="w">gateway</text>
+  <text x="145" y="213" text-anchor="middle" fill="#FFFFFF" style="font: 400 13px Arial, sans-serif">política comum a todas as rotas</text>
+  <line x1="110" y1="226" x2="88" y2="262" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="180" y1="226" x2="202" y2="262" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="32" y="266" width="112" height="44" rx="8" class="card"/><text x="88" y="293" text-anchor="middle" class="t">Elegibilidade</text>
+  <rect x="150" y="266" width="108" height="44" rx="8" class="card"/><text x="204" y="293" text-anchor="middle" class="t">Exames</text>
+  <text x="145" y="350" text-anchor="middle" class="s">uma instância para várias rotas</text>
+
+  <text x="28" y="414" class="lbl">ONDE RODA</text>
+  <text x="28" y="436" class="d">na borda, em processo</text>
+  <text x="28" y="456" class="d">compartilhado pelas rotas</text>
+  <text x="28" y="492" class="lbl">QUEM MANTÉM</text>
+  <text x="28" y="514" class="d">equipe de plataforma</text>
+  <text x="28" y="550" class="lbl">EXEMPLO</text>
+  <text x="28" y="572" class="d">limite de chamadas e</text>
+  <text x="28" y="592" class="d">correlation ID na borda</text>
+
+  <!-- ===== Coluna 2: BFF ===== -->
+  <rect x="290" y="20" width="250" height="44" rx="10" fill="#16243A"/>
+  <text x="415" y="48" text-anchor="middle" class="h">BFF</text>
+  <rect x="290" y="74" width="250" height="306" rx="10" class="area"/>
+  <rect x="302" y="92" width="108" height="36" rx="18" class="pill"/><text x="356" y="115" text-anchor="middle" class="t">Portal</text>
+  <rect x="420" y="92" width="108" height="36" rx="18" class="pill"/><text x="474" y="115" text-anchor="middle" class="t">Atendimento</text>
+  <line x1="356" y1="128" x2="356" y2="164" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="474" y1="128" x2="474" y2="164" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="302" y="168" width="108" height="58" rx="10" class="pol"/>
+  <text x="356" y="193" text-anchor="middle" class="w">BFF do</text>
+  <text x="356" y="212" text-anchor="middle" class="w">portal</text>
+  <rect x="420" y="168" width="108" height="58" rx="10" class="pol"/>
+  <text x="474" y="193" text-anchor="middle" class="w">BFF do</text>
+  <text x="474" y="212" text-anchor="middle" class="w">atendimento</text>
+  <line x1="356" y1="226" x2="395" y2="262" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="474" y1="226" x2="435" y2="262" stroke="#16243A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="345" y="266" width="140" height="44" rx="8" class="card"/><text x="415" y="293" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="415" y="350" text-anchor="middle" class="s">um gateway por tipo de cliente</text>
+
+  <text x="298" y="414" class="lbl">ONDE RODA</text>
+  <text x="298" y="436" class="d">na borda, em processo</text>
+  <text x="298" y="456" class="d">dedicado a um cliente</text>
+  <text x="298" y="492" class="lbl">QUEM MANTÉM</text>
+  <text x="298" y="514" class="d">equipe do cliente atendido</text>
+  <text x="298" y="550" class="lbl">EXEMPLO</text>
+  <text x="298" y="572" class="d">campos da resposta que</text>
+  <text x="298" y="592" class="d">o portal parceiro exibe</text>
+
+  <!-- ===== Coluna 3: Chassi ===== -->
+  <rect x="560" y="20" width="250" height="44" rx="10" fill="#16243A"/>
+  <text x="685" y="48" text-anchor="middle" class="h">Chassi</text>
+  <rect x="560" y="74" width="250" height="306" rx="10" class="area"/>
+  <rect x="574" y="88" width="222" height="130" rx="10" class="proc"/>
+  <text x="588" y="108" class="s">processo de Exames</text>
+  <rect x="588" y="118" width="194" height="40" rx="8" class="card"/><text x="685" y="143" text-anchor="middle" class="t">regra do pedido</text>
+  <rect x="588" y="166" width="194" height="40" rx="8" class="pol"/><text x="685" y="191" text-anchor="middle" class="w">biblioteca do chassi</text>
+  <rect x="574" y="232" width="222" height="130" rx="10" class="proc"/>
+  <text x="588" y="252" class="s">processo de Elegibilidade</text>
+  <rect x="588" y="262" width="194" height="40" rx="8" class="card"/><text x="685" y="287" text-anchor="middle" class="t">regra da cobertura</text>
+  <rect x="588" y="310" width="194" height="40" rx="8" class="pol"/><text x="685" y="335" text-anchor="middle" class="w">biblioteca do chassi</text>
+
+  <text x="568" y="414" class="lbl">ONDE RODA</text>
+  <text x="568" y="436" class="d">dentro do processo de</text>
+  <text x="568" y="456" class="d">cada serviço</text>
+  <text x="568" y="492" class="lbl">QUEM MANTÉM</text>
+  <text x="568" y="514" class="d">equipe de plataforma</text>
+  <text x="568" y="550" class="lbl">EXEMPLO</text>
+  <text x="568" y="572" class="d">formato comum de logs</text>
+  <text x="568" y="592" class="d">em Exames e Elegibilidade</text>
+
+  <!-- ===== Coluna 4: Sidecar e malha ===== -->
+  <rect x="830" y="20" width="250" height="44" rx="10" fill="#16243A"/>
+  <text x="955" y="48" text-anchor="middle" class="h">Sidecar e malha</text>
+  <rect x="830" y="74" width="250" height="306" rx="10" class="area"/>
+  <rect x="870" y="88" width="170" height="36" rx="8" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="955" y="111" text-anchor="middle" class="t">plano de controle</text>
+
+  <rect x="844" y="146" width="224" height="88" rx="10" class="proc"/>
+  <rect x="854" y="156" width="106" height="42" rx="8" class="card"/><text x="907" y="182" text-anchor="middle" class="t">Exames</text>
+  <rect x="970" y="156" width="88" height="42" rx="8" class="pol"/><text x="1014" y="182" text-anchor="middle" class="w">proxy</text>
+  <text x="856" y="222" class="s">unidade de Exames</text>
+
+  <rect x="844" y="274" width="224" height="92" rx="10" class="proc"/>
+  <rect x="854" y="284" width="88" height="42" rx="8" class="pol"/><text x="898" y="310" text-anchor="middle" class="w">proxy</text>
+  <rect x="950" y="284" width="108" height="42" rx="8" class="card"/><text x="1004" y="310" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="856" y="352" class="s">unidade de Elegibilidade</text>
+
+  <line x1="1014" y1="198" x2="904" y2="280" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="975" y="256" class="t">mTLS</text>
+  <line x1="1012" y1="124" x2="1014" y2="152" stroke="#425466" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <path d="M872 124 C 834 150, 834 280, 850 300" fill="none" stroke="#425466" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#g)"/>
+
+  <text x="838" y="414" class="lbl">ONDE RODA</text>
+  <text x="838" y="436" class="d">em processo próprio ao</text>
+  <text x="838" y="456" class="d">lado de cada instância</text>
+  <text x="838" y="492" class="lbl">QUEM MANTÉM</text>
+  <text x="838" y="514" class="d">equipe de plataforma</text>
+  <text x="838" y="550" class="lbl">EXEMPLO</text>
+  <text x="838" y="572" class="d">mTLS entre Exames e</text>
+  <text x="838" y="592" class="d">Elegibilidade sem mudar código</text>
+
+  <!-- Legenda -->
+  <rect x="20" y="612" width="18" height="14" rx="3" class="pol"/>
+  <text x="46" y="624" class="s">componente onde a política é aplicada</text>
+</svg>

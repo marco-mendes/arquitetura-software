@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomia de um log estruturado de Elegibilidade</title>
+  <desc id="desc">O atendimento presencial chama o gateway, que encaminha a chamada a Elegibilidade com o cabeçalho X-Correlation-ID. Elegibilidade grava na saída do contêiner um registro JSON com seis campos: instante, serviço, modelo da rota, código de resposta, duração e identificador de correlação. Cada campo recebe uma anotação que explica seu papel, e o identificador de correlação repete o valor do cabeçalho. Abaixo, três quadros mostram o que o formato permite: filtrar por campo, agregar por rota e código e seguir uma chamada pelo identificador de correlação.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 15px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 15px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .db { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .j { fill: #FFFFFF; font: 400 15px Arial, sans-serif; }
+      .jk { fill: #9FD9E3; font: 400 15px Arial, sans-serif; }
+      .cid { fill: #2A8A9B; font: 700 15px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+
+  <rect x="20" y="30" width="200" height="52" rx="26" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="120" y="61" text-anchor="middle" class="t">Atendimento presencial</text>
+  <line x1="220" y1="56" x2="296" y2="56" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="300" y="26" width="130" height="60" rx="12" fill="#2A8A9B"/>
+  <text x="365" y="62" text-anchor="middle" class="w">Gateway</text>
+  <line x1="430" y1="56" x2="556" y2="56" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="493" y="46" text-anchor="middle" class="cid" style="font-size:13px">X-Correlation-ID</text>
+  <rect x="560" y="30" width="170" height="52" rx="12" class="card"/>
+  <text x="645" y="61" text-anchor="middle" class="t">Elegibilidade</text>
+  <line x1="730" y1="56" x2="856" y2="56" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="793" y="46" text-anchor="middle" class="d">grava</text>
+  <rect x="860" y="30" width="210" height="52" rx="12" class="card"/>
+  <text x="965" y="61" text-anchor="middle" class="t">Saída do contêiner</text>
+
+  <text x="30" y="124" class="zone">REGISTRO GRAVADO AO FIM DE CADA CHAMADA</text>
+  <rect x="30" y="136" width="480" height="326" rx="10" fill="#16243A"/>
+  <text x="48" y="164" class="j">{</text>
+  <text x="64" y="204" class="jk">"timestamp": <tspan class="j">"2026-05-12T14:03:27Z",</tspan></text>
+  <line x1="510" y1="199" x2="566" y2="199" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="180" width="500" height="36" rx="8" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="584" y="203" class="db">instante<tspan class="d" dx="10" font-weight="400" fill="#425466">quando o evento ocorreu, em formato que se ordena</tspan></text>
+  <text x="64" y="244" class="jk">"service": <tspan class="j">"elegibilidade",</tspan></text>
+  <line x1="510" y1="239" x2="566" y2="239" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="220" width="500" height="36" rx="8" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="584" y="243" class="db">serviço<tspan class="d" dx="10" font-weight="400" fill="#425466">qual componente gravou o registro</tspan></text>
+  <text x="64" y="284" class="jk">"route": <tspan class="j">"/elegibilidades/{id}",</tspan></text>
+  <line x1="510" y1="279" x2="566" y2="279" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="260" width="500" height="36" rx="8" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="584" y="283" class="db">modelo da rota<tspan class="d" dx="10" font-weight="400" fill="#425466">o padrão com {id}, sem o valor de cada chamada</tspan></text>
+  <text x="64" y="324" class="jk">"status_code": <tspan class="j">200,</tspan></text>
+  <line x1="510" y1="319" x2="566" y2="319" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="300" width="500" height="36" rx="8" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="584" y="323" class="db">código de resposta<tspan class="d" dx="10" font-weight="400" fill="#425466">resultado HTTP devolvido ao consumidor</tspan></text>
+  <text x="64" y="364" class="jk">"duration_ms": <tspan class="j">182,</tspan></text>
+  <line x1="510" y1="359" x2="566" y2="359" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="340" width="500" height="36" rx="8" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="584" y="363" class="db">duração<tspan class="d" dx="10" font-weight="400" fill="#425466">tempo da chamada, em milissegundos</tspan></text>
+  <rect x="52" y="383" width="440" height="30" rx="6" fill="#E8F6F8"/>
+  <text x="64" y="404" class="cid">"correlation_id": "7f3c9a2e-51d4-4c8e-9b1a-…"</text>
+  <line x1="510" y1="399" x2="566" y2="399" stroke="#425466" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <rect x="570" y="380" width="500" height="36" rx="8" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="1.5"/>
+  <text x="584" y="403" class="db">identificador de correlação<tspan class="d" dx="10" font-weight="400" fill="#425466">mesmo valor do cabeçalho X-Correlation-ID</tspan></text>
+  <text x="48" y="448" class="j">}</text>
+
+  <line x1="30" y1="486" x2="1070" y2="486" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="514" class="zone">O QUE O FORMATO PERMITE</text>
+  <rect x="30" y="530" width="330" height="100" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="46" y="554" class="t">Filtrar por campo</text>
+  <text x="46" y="578" class="d">buscar status_code igual a 500 reúne as</text>
+  <text x="46" y="598" class="d">falhas sem depender da frase escrita</text>
+  <text x="46" y="618" class="d">pelo programador</text>
+  <rect x="385" y="530" width="330" height="100" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="401" y="554" class="t">Agregar por campo</text>
+  <text x="401" y="578" class="d">contar os registros por route e por</text>
+  <text x="401" y="598" class="d">status_code mostra a proporção de erros</text>
+  <text x="401" y="618" class="d">em cada rota</text>
+  <rect x="740" y="530" width="330" height="100" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="756" y="554" class="t">Seguir uma chamada</text>
+  <text x="756" y="578" class="d">filtrar por correlation_id reúne os</text>
+  <text x="756" y="598" class="d">registros de todos os serviços que</text>
+  <text x="756" y="618" class="d">atenderam a mesma chamada</text>
+</svg>

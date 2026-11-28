@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+  <title id="title">Limite de três chamadas por segundo no gateway</title>
+  <desc id="desc">O portal parceiro envia chamadas ao gateway, que aceita três por segundo de cada origem e as encaminha a Elegibilidade com resposta 200. Numa linha do tempo de uma janela de um segundo, as chamadas 1 a 3 são aceitas e a quarta recebe 429 com o cabeçalho Retry-After. Na janela seguinte o contador volta a zero e a nova chamada é aceita. Como cada réplica do gateway guarda a contagem na própria memória, duas réplicas aceitam juntas até seis chamadas por segundo do mesmo IP.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+
+  <!-- Fluxo -->
+  <rect x="30" y="40" width="190" height="120" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="125" y="94" text-anchor="middle" class="t">Portal</text>
+  <text x="125" y="116" text-anchor="middle" class="t">parceiro</text>
+  <rect x="340" y="30" width="330" height="140" rx="14" fill="#2A8A9B"/>
+  <text x="505" y="62" text-anchor="middle" class="w">Gateway com limite</text>
+  <text x="505" y="84" text-anchor="middle" class="wd">cota: 3 chamadas por segundo de cada origem</text>
+  <rect x="380" y="108" width="70" height="38" rx="8" fill="#FFFFFF"/>
+  <rect x="468" y="108" width="70" height="38" rx="8" fill="#FFFFFF"/>
+  <rect x="556" y="108" width="70" height="38" rx="8" fill="#FFFFFF"/>
+  <text x="415" y="133" text-anchor="middle" class="t">1</text>
+  <text x="503" y="133" text-anchor="middle" class="t">2</text>
+  <text x="591" y="133" text-anchor="middle" class="t">3</text>
+  <rect x="800" y="55" width="260" height="70" rx="12" class="card"/>
+  <text x="930" y="96" text-anchor="middle" class="t">Elegibilidade</text>
+  <line x1="220" y1="80" x2="336" y2="80" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="278" y="70" text-anchor="middle" class="d">GET</text>
+  <line x1="670" y1="90" x2="796" y2="90" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="733" y="78" text-anchor="middle" class="d">200</text>
+  <line x1="336" y1="140" x2="224" y2="140" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="280" y="132" text-anchor="middle" class="no">429</text>
+
+  <!-- Linha do tempo -->
+  <line x1="40" y1="200" x2="1060" y2="200" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="232" class="zone">LINHA DO TEMPO DAS CHAMADAS DE UMA ORIGEM</text>
+  <rect x="80" y="256" width="680" height="170" rx="12" class="bound"/>
+  <text x="98" y="284" class="zone">JANELA DE 1 SEGUNDO</text>
+  <rect x="780" y="256" width="280" height="170" rx="12" fill="#FFFFFF" stroke="#5FC0D1" stroke-width="2" stroke-dasharray="4 5"/>
+  <text x="798" y="284" class="zone">NOVA JANELA</text>
+  <text x="798" y="408" class="d">contador zerado</text>
+
+  <circle cx="180" cy="336" r="17" fill="#2A8A9B"/><text x="180" y="342" text-anchor="middle" class="n">1</text>
+  <text x="180" y="378" text-anchor="middle" class="ok">200</text>
+  <circle cx="330" cy="336" r="17" fill="#2A8A9B"/><text x="330" y="342" text-anchor="middle" class="n">2</text>
+  <text x="330" y="378" text-anchor="middle" class="ok">200</text>
+  <circle cx="480" cy="336" r="17" fill="#2A8A9B"/><text x="480" y="342" text-anchor="middle" class="n">3</text>
+  <text x="480" y="378" text-anchor="middle" class="ok">200</text>
+  <circle cx="630" cy="336" r="17" fill="#B3261E"/><text x="630" y="342" text-anchor="middle" class="n">4</text>
+  <text x="630" y="378" text-anchor="middle" class="no">429</text>
+  <text x="630" y="398" text-anchor="middle" class="no">Retry-After</text>
+  <circle cx="900" cy="336" r="17" fill="#2A8A9B"/><text x="900" y="342" text-anchor="middle" class="n">5</text>
+  <text x="900" y="378" text-anchor="middle" class="ok">200</text>
+  <line x1="652" y1="336" x2="874" y2="336" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#r)"/>
+
+  <!-- Eixo -->
+  <line x1="80" y1="446" x2="1060" y2="446" stroke="#425466" stroke-width="2"/>
+  <line x1="80" y1="438" x2="80" y2="454" stroke="#425466" stroke-width="2"/>
+  <line x1="760" y1="438" x2="760" y2="454" stroke="#425466" stroke-width="2"/>
+  <text x="80" y="474" text-anchor="middle" class="d">0 s</text>
+  <text x="760" y="474" text-anchor="middle" class="d">1 s</text>
+  <text x="420" y="474" text-anchor="middle" class="d">a cota de 3 chamadas se esgota na terceira</text>
+
+  <!-- Réplicas -->
+  <line x1="40" y1="500" x2="1060" y2="500" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="530" class="zone">CONTAGEM NA MEMÓRIA DE CADA RÉPLICA</text>
+  <rect x="40" y="548" width="270" height="70" rx="12" class="card"/>
+  <text x="175" y="578" text-anchor="middle" class="t">Réplica A</text>
+  <text x="175" y="602" text-anchor="middle" class="d">aceita 3 por segundo</text>
+  <rect x="340" y="548" width="270" height="70" rx="12" class="card"/>
+  <text x="475" y="578" text-anchor="middle" class="t">Réplica B</text>
+  <text x="475" y="602" text-anchor="middle" class="d">aceita 3 por segundo</text>
+  <rect x="640" y="548" width="420" height="70" rx="12" fill="#16243A"/>
+  <text x="850" y="578" text-anchor="middle" class="w">até 6 por segundo</text>
+  <text x="850" y="602" text-anchor="middle" class="wd">do mesmo IP, somando as duas réplicas</text>
+  <text x="325" y="590" text-anchor="middle" class="t">+</text>
+</svg>

@@ -1,425 +1,218 @@
 # Conceitos
 
-Os exemplos desta página usam a plataforma de uma rede hospitalar fictícia que atende pacientes de planos de saúde. O serviço **Elegibilidade** decide se o beneficiário, que é o paciente coberto pelo plano, pode usar o plano naquele momento. Os consumidores externos de Elegibilidade são o portal parceiro de uma empresa conveniada e o sistema de atendimento presencial usado pela recepção, enquanto o serviço **Exames** o consulta internamente antes de gravar um pedido.
+Os exemplos desta página usam a plataforma de uma rede hospitalar fictícia, onde a recepção confirma a cobertura do plano de saúde antes de abrir a ficha do paciente. O médico precisa da mesma confirmação antes de pedir um exame durante a consulta.
 
-Nos diagramas desta página, o consumidor aparece como cápsula e o componente de borda como hexágono, enquanto o serviço aparece como retângulo e a infraestrutura de apoio como retângulo de borda dupla. Os dados ficam em cilindros e os documentos, respostas ou estados ficam em paralelogramos.
+O serviço **Elegibilidade** decide se o beneficiário, que é a pessoa coberta pelo plano, pode usá-lo naquele momento com base nos vínculos e na vigência guardados no próprio banco. O portal parceiro de uma empresa conveniada consulta a cobertura dos próprios funcionários, enquanto o atendimento presencial é o sistema que a recepção usa para abrir a ficha. O serviço **Exames** consulta Elegibilidade internamente antes de gravar o pedido de exame feito pelo médico.
+
+Os verbetes definem cada conceito pelo papel do componente, como *gateway* ou coletor de telemetria, sem depender de um produto específico. As ODAs [07](https://aulas-marco.github.io/odas-arquitetura-software/oda-07/) e [08](https://aulas-marco.github.io/odas-arquitetura-software/oda-08/) aplicam os mesmos conceitos com ferramentas concretas.
+
+Nos diagramas de fluxo, o consumidor aparece como cápsula e a borda como hexágono, enquanto o serviço aparece como retângulo e a infraestrutura de apoio como retângulo de borda dupla. Os dados ficam em cilindros e as respostas ou estados ficam em paralelogramos.
 
 ## Governança e política
 
 ### Governança
 
-**Governança** é o conjunto de decisões e responsabilidades que torna explícitas e verificáveis as escolhas repetidas a cada serviço novo, como quem publica uma API e qual tráfego ela suporta. Sam Newman trata a governança na segunda edição de *Building Microservices* como responsabilidade do arquiteto exercida em colaboração com as equipes. Na rede hospitalar, a regra de que toda chamada pública a Elegibilidade passa pelo Kong com limite de chamadas é uma decisão de governança com responsável declarado.
+**Governança** é o conjunto de decisões e responsabilidades que torna explícitas e verificáveis as escolhas repetidas a cada serviço novo, como quem publica uma API e qual tráfego ela suporta. Sam Newman trata a governança na segunda edição de *Building Microservices* como responsabilidade do arquiteto exercida em colaboração com as equipes. Na rede hospitalar, a regra de que toda chamada externa a Elegibilidade passa pelo *gateway* com limite de chamadas é uma decisão de governança com responsável declarado.
 
-```mermaid
-flowchart TB
-    D[/"Decisão registrada<br/>com responsável"/]
-    P(["Portal parceiro"]) --> K{{"Kong"}}
-    A(["Atendimento presencial"]) --> K
-    D -.->|"aplicada em"| K
-    K -->|"rota com limite"| E["Elegibilidade"]
-```
+![Decisão registrada com regra, responsável e condição de revisão. O *gateway* aplica a decisão às chamadas do portal parceiro e do atendimento presencial dentro do limite da rota.](../assets/images/m04-governanca-decisao-gateway.svg)
 
-**Texto alternativo:** uma decisão registrada é aplicada no Kong às chamadas dos dois consumidores.
+*Figura 1 — Decisão de governança aplicada no gateway. Fonte: curso.*
 
-*Figura 1 — Decisão de governança aplicada no Kong. Fonte: curso.*
-
-**Leitura textual:** a decisão registrada com responsável é aplicada no Kong, que encaminha a Elegibilidade as chamadas dos dois consumidores dentro do limite da rota.
+**Leitura textual da figura:** a decisão registrada reúne a regra de que toda chamada externa a Elegibilidade passa pelo *gateway* com limite, o responsável declarado e a condição que obriga a revisão. O *gateway* aplica essa decisão às chamadas do portal parceiro e do atendimento presencial e encaminha a Elegibilidade as chamadas que respeitam o limite da rota.
 
 ### Governança em tempo de projeto e em tempo de execução
 
-O tempo de projeto é chamado em inglês de *design-time* e reúne as decisões tomadas antes da entrega, como o contrato OpenAPI e o registro de decisão arquitetural conhecido pela sigla ADR. O tempo de execução é chamado em inglês de *runtime* e reúne os controles aplicados enquanto o sistema atende chamadas reais, junto com os sinais que eles emitem. Na rede hospitalar, uma resposta `429` reproduzível e um *trace* no Jaeger mostram se o Kong aplica o limite decidido no projeto.
+O tempo de projeto é chamado em inglês de *design-time* e reúne as decisões tomadas antes da entrega, como o contrato OpenAPI e o registro de decisão arquitetural conhecido pela sigla ADR. O tempo de execução é chamado em inglês de *runtime* e reúne os controles aplicados enquanto o sistema atende chamadas reais, junto com os sinais que eles emitem. Na rede hospitalar, uma resposta `429` reproduzível e o *trace* da chamada na ferramenta de rastreamento mostram se o *gateway* aplica o limite decidido no projeto.
 
-```mermaid
-flowchart TB
-    subgraph TP["Tempo de projeto"]
-        C[/"Contrato OpenAPI"/] --> R[/"ADR do limite"/]
-    end
-    subgraph TE["Tempo de execução"]
-        K{{"Kong"}} --> E["Elegibilidade"]
-        K --> O[["Collector"]]
-        E --> O
-        O --> J[["Jaeger"]]
-    end
-    R -->|"configura"| K
-    J -.->|"evidência para revisão"| R
-```
-
-**Texto alternativo:** o contrato e a ADR configuram o Kong, cujos traces chegam ao Jaeger.
+![As decisões do tempo de projeto seguem como configuração versionada até o gateway no tempo de execução, de onde a evidência volta para revisar a decisão.](../assets/images/m04-governanca-projeto-execucao.svg)
 
 *Figura 2 — Tempo de projeto e tempo de execução. Fonte: curso.*
 
-**Leitura textual:** a ADR do limite derivada do contrato configura o Kong, cujos spans chegam ao Jaeger pelo Collector como evidência para revisar a ADR.
+**Leitura textual da figura:** o contrato OpenAPI, o registro de decisão com o limite de três chamadas por segundo e o catálogo com dono e SLO chegam ao *gateway* como configuração versionada. A resposta `429` repetível e o *trace* da chamada voltam ao tempo de projeto como evidência para revisar a política.
 
 ### Política verificável {#politica-como-hipotese-executavel}
 
-Uma **política verificável** é uma regra de governança escrita de modo que o seu cumprimento possa ser conferido por configuração, por teste ou por telemetria. O texto declara a intenção e o responsável, o local de aplicação e a evidência esperada, além da condição que obriga a revisão. Na rede hospitalar, o limite de três chamadas por segundo de cada IP é aplicado pelo *plugin* `rate-limiting` do Kong e conferido por um teste que espera `429`.
+Uma **política verificável** é uma regra de governança escrita de modo que o seu cumprimento possa ser conferido por configuração, por teste ou por telemetria. O texto declara a intenção e o responsável, o local de aplicação e a evidência esperada, além da condição que obriga a revisão. Na rede hospitalar, o limite de três chamadas por segundo de cada IP é aplicado pelo *gateway* e conferido por um teste que espera `429` na quarta chamada do mesmo segundo.
 
-```mermaid
-flowchart TB
-    P[/"Política: 3 chamadas<br/>por segundo por IP"/] --> K{{"Kong com rate-limiting"}}
-    T(["Teste de carga"]) -->|"4 chamadas em 1 s"| K
-    K -->|"3 aceitas"| E["Elegibilidade"]
-    K -->|"a quarta recebe 429"| T
-    K --> M[["Recusas 429"]]
-    M -.->|"revisão do limite"| P
-```
-
-**Texto alternativo:** a política de limite é configurada no Kong e conferida por teste e por métrica.
+![Política de três chamadas por segundo configurada no *gateway*, teste de carga que recebe 429 na quarta chamada e métrica de recusas que orienta a revisão do limite.](../assets/images/m04-politica-verificavel-limite.svg)
 
 *Figura 3 — Política verificável do limite de chamadas. Fonte: curso.*
 
-**Leitura textual:** a política configura o plugin rate-limiting do Kong, o teste recebe 429 na quarta chamada do segundo e a métrica de recusas orienta a revisão.
+**Leitura textual da figura:** a política de três chamadas por segundo por IP é configurada no *gateway* e o teste de carga envia quatro chamadas no mesmo segundo. O *gateway* encaminha as três primeiras a Elegibilidade e devolve `429` ao teste na quarta chamada. Em seguida registra a recusa na métrica, que orienta a revisão do limite e devolve a questão à política. O painel superior lista o que o texto de uma política verificável declara. São a intenção com o responsável e o local de aplicação, além da evidência esperada e da condição de revisão.
 
 ### Catálogo de serviços
 
-Um **catálogo de serviços** é o registro consultável das capacidades publicadas por uma organização, com a equipe responsável, o contrato em vigor e o SLO de cada capacidade. Martin Fowler chamou de *humane registry* o catálogo escrito para leitura por pessoas. O catálogo é diferente do registro de serviços descrito por Chris Richardson, chamado em inglês de *service registry*, que guarda o endereço de cada instância. Na rede hospitalar, o catálogo informa à equipe do portal parceiro o contrato de Elegibilidade, enquanto o registro informa ao Kong os endereços das instâncias a e b.
+Um **catálogo de serviços** é o registro consultável das capacidades publicadas por uma organização, com a equipe responsável, o contrato em vigor e o SLO de cada capacidade. Martin Fowler chamou de *humane registry* o catálogo escrito para leitura por pessoas. O catálogo é diferente do registro de serviços descrito por Chris Richardson, chamado em inglês de *service registry*, que guarda o endereço de cada instância. Na rede hospitalar, o catálogo informa à equipe do portal parceiro o contrato de Elegibilidade, enquanto o registro informa ao *gateway* os endereços das instâncias a e b.
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) -->|"a equipe consulta"| C[["Catálogo: dono,<br/>contrato e SLO"]]
-    K{{"Kong"}} -->|"consulta"| R[["Registro de<br/>endereços"]]
-    R --- A["Elegibilidade a"]
-    R --- B["Elegibilidade b"]
-    C -.->|"descreve"| A
-```
-
-**Texto alternativo:** o catálogo é lido por pessoas e o registro de endereços é lido pelo Kong.
+![Catálogo de serviços consultado pela equipe do portal parceiro e registro de serviços consultado pelo *gateway*, ambos relacionados às instâncias a e b de Elegibilidade.](../assets/images/m04-catalogo-registro-servicos.svg)
 
 *Figura 4 — Catálogo de serviços e registro de serviços. Fonte: curso.*
 
-**Leitura textual:** a equipe do portal parceiro consulta no catálogo o dono e o contrato de Elegibilidade, enquanto o Kong consulta o registro com os endereços das instâncias a e b.
+**Leitura textual da figura:** a equipe do portal parceiro consulta o catálogo escrito para pessoas. Nele encontra o dono, o contrato em vigor e o SLO de Elegibilidade. O *gateway* consulta a cada chamada o registro de serviços, lido por software, que guarda o endereço das instâncias a e b.
 
 ### Ownership
 
 **Propriedade**, chamada em inglês de *ownership*, é a atribuição de uma capacidade a uma equipe com autoridade para priorizar a correção e a evolução dessa capacidade até a sua retirada. Sam Newman distingue em *Building Microservices* a propriedade forte, em que só a equipe dona altera o serviço, da propriedade coletiva entre várias equipes. Na rede hospitalar, a equipe de Elegibilidade aprova qualquer mudança que remova um campo lido pelo portal parceiro e responde pela regra de vigência do plano.
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) --> C
-    subgraph EQ["Equipe de Elegibilidade"]
-        C[/"Contrato da rota"/] --> E["Elegibilidade"]
-        E --> D[("Vínculos e vigência")]
-    end
-    M[/"Pedido de mudança<br/>incompatível"/] -->|"aprovação da equipe"| C
-```
-
-**Texto alternativo:** contrato, serviço e dados de Elegibilidade ficam dentro da fronteira da equipe dona.
+![Contrato da rota, Elegibilidade e dados de vínculos e vigência dentro da fronteira da equipe dona, com o pedido de mudança incompatível dependendo da aprovação dela.](../assets/images/m04-ownership-equipe-dona.svg)
 
 *Figura 5 — Propriedade de Elegibilidade pela equipe dona. Fonte: curso.*
 
-**Leitura textual:** a equipe de Elegibilidade é dona do contrato e dos dados de vigência, de modo que uma mudança incompatível pedida pelo portal parceiro depende da aprovação dela.
+**Leitura textual da figura:** a equipe de Elegibilidade é dona do contrato da rota, do serviço e dos dados de vínculos e vigência. O portal parceiro, fora da fronteira, apenas chama o contrato. Um pedido de mudança incompatível, como a remoção de um campo lido pelo portal, só segue com a aprovação da equipe. Essa equipe prioriza a correção e a evolução e responde pela regra de vigência do plano.
 
 ### Versionamento
 
 **Versionamento** é a prática de identificar cada versão publicada de um contrato e de controlar a passagem dos consumidores de uma versão para a seguinte. Acrescentar um campo opcional é uma mudança compatível, enquanto remover um campo lido por um consumidor exige versão nova e período de descontinuação com data anunciada. O cabeçalho HTTP `Sunset`, definido na RFC 8594, informa ao consumidor a data provável de retirada do recurso. Num versionamento hipotético de Elegibilidade na rede hospitalar, os logs mostram quais consumidores ainda chamam a versão antiga.
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) -->|"já migrou"| K{{"Kong"}}
-    A(["Atendimento presencial"]) -->|"ainda usa a v1"| K
-    K -->|"/v2"| E2["Elegibilidade v2"]
-    K -->|"/v1 com Sunset"| E1["Elegibilidade v1"]
-    E1 -.->|"retirada na data anunciada"| X[/"Fim da v1"/]
-```
-
-**Texto alternativo:** as versões 1 e 2 de Elegibilidade convivem atrás do Kong durante a migração.
+![Portal parceiro chamando a versão 2 de Elegibilidade e atendimento presencial chamando a versão 1, que responde com o cabeçalho Sunset até a data de retirada, com as três fases da migração na parte inferior.](../assets/images/m04-versionamento-v1-v2-sunset.svg)
 
 *Figura 6 — Duas versões do contrato em convivência. Fonte: curso.*
 
-**Leitura textual:** o portal parceiro já usa a versão 2 de Elegibilidade enquanto o atendimento presencial ainda usa a versão 1, que responde com o cabeçalho Sunset até a data de retirada.
+**Leitura textual da figura:** o portal parceiro já migrou e chama pelo *gateway* a rota da versão 2 de Elegibilidade, enquanto o atendimento presencial ainda usa a rota da versão 1. A versão 1 responde com o cabeçalho `Sunset`, que informa a data de retirada. A versão 1 termina na data anunciada. A migração tem três fases, que são publicar a versão 2 com a data anunciada, migrar os consumidores conferindo nos logs quem ainda chama a versão 1 e retirar a versão 1 na data anunciada.
 
 ### Mediação
 
-**Mediação** é a aplicação de uma política comum entre o consumidor e a capacidade por um componente intermediário que não toma a decisão de domínio. Na rede hospitalar, o Kong aplica essas políticas aos dois consumidores, enquanto a decisão sobre a vigência do plano pertence a Elegibilidade.
+**Mediação** é a aplicação de uma política comum entre o consumidor e a capacidade por um componente intermediário que não toma a decisão de domínio. Na rede hospitalar, o *gateway* aplica a rota e a identificação às chamadas dos dois consumidores externos, enquanto a decisão sobre a vigência do plano pertence a Elegibilidade.
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) --> K
-    A(["Atendimento presencial"]) --> K
-    K{{"Kong: rota, identidade,<br/>limite e contexto"}} --> E["Elegibilidade decide<br/>a vigência do plano"]
-    E --> D[("Vínculos e vigência")]
-```
+![O gateway aplica rota, identidade, limite e contexto às chamadas dos dois consumidores. Elegibilidade decide a vigência do plano pelos dados de vínculo.](../assets/images/m04-mediacao-gateway-servico.svg)
 
-**Texto alternativo:** o Kong aplica políticas comuns e Elegibilidade decide sobre o plano.
+*Figura 7 — Mediação no gateway e decisão no serviço. Fonte: curso.*
 
-*Figura 7 — Mediação no Kong e decisão no serviço. Fonte: curso.*
-
-**Leitura textual:** o Kong aplica a política comum às chamadas dos dois consumidores, enquanto Elegibilidade decide a vigência do plano pelos dados de vínculo.
+**Leitura textual da figura:** o portal parceiro e o atendimento presencial chamam o *gateway*. Ele aplica a política comum de rota, identidade, limite de três chamadas por segundo e contexto com o *correlation ID*. O *gateway* não toma a decisão de domínio. A chamada mediada segue para Elegibilidade, que decide a vigência do plano consultando os dados de vínculo.
 
 ## Segurança na borda
 
-A borda é o limite entre a rede interna da organização e os consumidores externos, onde o Kong recebe as chamadas antes de Elegibilidade.
+A borda é o limite entre a rede interna da organização e os consumidores externos, onde o *gateway* recebe as chamadas antes de Elegibilidade.
 
 ### API gateway e agregação de respostas
 
-Um ***API gateway*** é um serviço que recebe as chamadas dos clientes externos, encaminha cada uma ao serviço interno correspondente e aplica controles comuns a várias rotas. A **agregação de respostas**, que Richardson chama de composição de API, monta uma única resposta a partir de vários serviços internos. Na rede hospitalar, uma tela hipotética do atendimento presencial reuniria a cobertura de Elegibilidade e o horário livre de Agendamento, enquanto o Kong do laboratório faz só roteamento.
+Um ***API gateway*** é um serviço que recebe as chamadas dos clientes externos, encaminha cada uma ao serviço interno correspondente e aplica controles comuns a várias rotas. A **agregação de respostas**, que Richardson chama de composição de API, monta uma única resposta a partir de vários serviços internos. Na rede hospitalar, uma tela hipotética do atendimento presencial reuniria a cobertura de Elegibilidade e o horário livre de Agendamento.
 
-```mermaid
-%%{init: {"sequence": {"width": 100, "actorMargin": 20}}}%%
-sequenceDiagram
-    participant A as Atendimento<br/>presencial
-    participant G as API gateway
-    participant E as Elegibilidade
-    participant H as Agendamento
-    A->>G: GET tela do beneficiário
-    G->>E: consulta a cobertura
-    G->>H: consulta o horário livre
-    E-->>G: cobertura
-    H-->>G: horário
-    G-->>A: uma resposta agregada
-```
-
-**Texto alternativo:** o API gateway combina respostas de Elegibilidade e de Agendamento.
+![O atendimento presencial envia uma chamada ao API gateway, que consulta Elegibilidade e Agendamento em paralelo, monta uma resposta agregada com a cobertura e o horário livre e a devolve.](../assets/images/m04-agregacao-respostas-gateway.svg)
 
 *Figura 8 — Agregação de respostas no API gateway. Fonte: curso.*
 
-**Leitura textual:** o API gateway consulta Elegibilidade e Agendamento para o atendimento presencial e devolve uma única resposta com a cobertura e o horário livre.
+**Leitura textual da figura:** o atendimento presencial envia uma única chamada GET ao *API gateway* (passo 1). O *gateway* consulta ao mesmo tempo Elegibilidade e Agendamento (passo 2). Cada serviço devolve a sua parte, que são a cobertura e o horário livre (passo 3). Depois o *gateway* monta uma resposta única e a devolve ao atendimento presencial (passo 4).
 
 ### Backend for frontend
 
 Um ***backend for frontend***, conhecido pela sigla BFF, é um *gateway* dedicado a um único tipo de cliente e mantido pela equipe que desenvolve esse cliente. Sam Newman descreveu o padrão em 2015 com base no uso que observou na REA e na SoundCloud, onde Phil Calçado deu ao padrão o nome *Backend For Frontend*. Na rede hospitalar, o portal parceiro e o atendimento presencial teriam BFFs separados, cada qual com os campos de que o seu cliente precisa.
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) --> BP{{"BFF do portal<br/>equipe do portal"}}
-    A(["Atendimento presencial"]) --> BA{{"BFF do atendimento<br/>equipe do atendimento"}}
-    BP --> E["Elegibilidade"]
-    BA --> E
-```
-
-**Texto alternativo:** cada consumidor tem um BFF mantido pela equipe do próprio cliente.
+![Cada BFF, mantido pela equipe do cliente, atende um canal. O portal parceiro e o atendimento presencial chamam o próprio BFF, que consulta Elegibilidade e devolve a resposta no formato do canal.](../assets/images/m04-backend-for-frontend.svg)
 
 *Figura 9 — Um BFF para cada tipo de cliente. Fonte: curso.*
 
-**Leitura textual:** cada consumidor chama o próprio BFF mantido pela equipe do cliente, que consulta Elegibilidade para montar a resposta do seu canal.
+**Leitura textual da figura:** o portal parceiro chama o BFF do portal, mantido pela equipe do portal (passo 1). O atendimento presencial chama o BFF do atendimento, mantido pela equipe do atendimento (passo 1). Cada BFF consulta Elegibilidade, que é mantida pela equipe do domínio (passo 2). Cada BFF escolhe os campos de que o seu canal precisa (passo 2). Em seguida, devolve ao cliente uma resposta no formato do canal (passo 3).
 
 ### Autenticação e autorização
 
-**Autenticação** é a verificação da identidade de quem faz uma chamada, que pode ser uma pessoa ou um sistema consumidor. **Autorização** é a decisão sobre o que essa identidade pode fazer com um recurso, conforme as regras e o estado desse recurso. Na rede hospitalar, o Kong autentica o portal parceiro pela credencial, enquanto a restrição do portal aos beneficiários da própria carteira fica em Elegibilidade. A RFC 9110 separa a recusa por falta de identidade da recusa por falta de permissão, enquanto a RFC 6585 define a recusa por excesso de chamadas.
+**Autenticação** é a verificação da identidade de quem faz uma chamada, que pode ser uma pessoa ou um sistema consumidor. **Autorização** é a decisão sobre o que essa identidade pode fazer com um recurso, conforme as regras e o estado desse recurso. Na rede hospitalar, o *gateway* autentica o portal parceiro pela credencial, enquanto a restrição do portal aos beneficiários da própria carteira fica em Elegibilidade.
 
 | Código | Significado e definição | Exemplo no caso hospitalar |
 | --- | --- | --- |
 | `401 Unauthorized` | Falta credencial válida, conforme a RFC 9110 | O portal parceiro chama a rota sem credencial |
 | `403 Forbidden` | Identidade reconhecida sem permissão, conforme a RFC 9110 | O *token* é válido sem o escopo de consulta de elegibilidade |
-| `429 Too Many Requests` | Limite de chamadas excedido, conforme a RFC 6585 | A quarta chamada no mesmo segundo é recusada pelo Kong |
+| `429 Too Many Requests` | Limite de chamadas excedido, conforme a RFC 6585 | A quarta chamada no mesmo segundo é recusada pelo *gateway* |
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) -->|"credencial"| K{{"Kong autentica"}}
-    K -->|"sem credencial válida"| R1[/"401"/]
-    K -->|"identidade confirmada"| E["Elegibilidade autoriza"]
-    E -->|"fora da carteira"| R2[/"403"/]
-    E -->|"beneficiário da carteira"| R3[/"200 com cobertura"/]
-```
+![O gateway verifica credencial, escopo e limite antes de Elegibilidade, que recusa com 403 o beneficiário fora da carteira do portal.](../assets/images/m04-cadeia-verificacoes-borda.svg)
 
-**Texto alternativo:** o Kong autentica o portal parceiro e Elegibilidade decide a autorização.
+*Figura 10 — Cadeia de verificações na borda e no serviço. Fonte: curso.*
 
-*Figura 10 — Autenticação na borda e autorização no serviço. Fonte: curso.*
-
-**Leitura textual:** o Kong recusa com 401 a chamada sem credencial válida, enquanto Elegibilidade recusa com 403 a consulta a beneficiário fora da carteira do portal parceiro.
+**Leitura textual da figura:** o *gateway* recusa com `401` a chamada sem credencial válida, com `403` o *token* sem o escopo da rota e com `429` a chamada acima de três por segundo. A chamada aprovada chega a Elegibilidade, que recusa com `403` o beneficiário fora da carteira ou devolve `200` com a cobertura.
 
 ### API key
 
-Uma ***API key*** é um identificador secreto atribuído a um sistema consumidor e enviado em cada chamada, em geral num cabeçalho HTTP. A chave identifica a aplicação e não carrega validade nem permissões, de modo que o servidor consulta um cadastro para saber a quem ela pertence. Na ODA 08, o *plugin* `key-auth` do Kong identifica o portal parceiro e o atendimento presencial por chaves próprias e recusa com `401` a chamada sem chave.
+Uma ***API key*** é um identificador secreto atribuído a um sistema consumidor e enviado em cada chamada, em geral num cabeçalho HTTP. A chave identifica a aplicação e não carrega validade nem permissões, de modo que o servidor consulta um cadastro para saber a quem ela pertence. Na rede hospitalar, o *gateway* identifica o portal parceiro e o atendimento presencial por chaves próprias e recusa com `401` a chamada sem chave.
 
-```mermaid
-%%{init: {"sequence": {"width": 100, "actorMargin": 20}}}%%
-sequenceDiagram
-    participant P as Portal<br/>parceiro
-    participant K as Kong key-auth
-    participant C as Cadastro de<br/>consumidores
-    participant E as Elegibilidade
-    P->>K: GET com a chave do portal
-    K->>C: a quem pertence a chave
-    C-->>K: portal parceiro
-    K->>E: chamada encaminhada
-    E-->>K: 200
-    K-->>P: 200 com cobertura
-    P->>K: GET sem chave
-    K-->>P: 401
-```
-
-**Texto alternativo:** o Kong identifica o portal parceiro pela chave enviada na chamada.
+![O gateway identifica o portal parceiro pela chave enviada na chamada, consultando o cadastro de consumidores. Ele recusa com 401 a chamada sem chave.](../assets/images/m04-api-key.svg)
 
 *Figura 11 — Identificação do consumidor por API key. Fonte: curso.*
 
-**Leitura textual:** o Kong identifica no cadastro de consumidores a chave do portal parceiro antes de encaminhar a chamada e recusa com 401 a chamada sem chave.
+**Leitura textual da figura:** na chamada com chave, o portal parceiro envia GET com a chave no cabeçalho (passo 1). O *gateway* pergunta ao cadastro de consumidores a quem a chave pertence (passo 2) e o cadastro responde que é o portal parceiro (passo 3). O *gateway* encaminha a chamada a Elegibilidade (passo 4). Elegibilidade responde 200 e o *gateway* devolve 200 com a cobertura ao portal (passo 5). Na chamada sem chave, o *gateway* recusa com 401 Unauthorized.
 
 ### OAuth 2.0 e token de acesso
 
-O **OAuth 2.0** é o *framework* de autorização delegada definido pela RFC 6749, que permite a um cliente obter acesso limitado a um recurso sem receber a senha do proprietário. Um ***token* de acesso** é a credencial com escopo e validade emitida pelo servidor de autorização e enviada no cabeçalho `Authorization: Bearer`, conforme a RFC 6750. Na rede hospitalar, o atendimento presencial é o cliente e o provedor de identidade é o servidor de autorização, enquanto Elegibilidade é o servidor de recursos.
+O **OAuth 2.0** é o *framework* de autorização delegada definido pela RFC 6749, que permite a um cliente obter acesso limitado a um recurso sem receber a senha do proprietário. Um ***token* de acesso** é a credencial com escopo e validade emitida pelo servidor de autorização e enviada no cabeçalho `Authorization: Bearer`, conforme a RFC 6750. Na rede hospitalar, o atendimento presencial é o cliente e o provedor de identidade é o servidor de autorização, enquanto Elegibilidade é o servidor de recursos protegido pelo *gateway*. No fluxo de credenciais do cliente da seção 4.4 da RFC, a rede hospitalar é a proprietária do recurso.
 
-```mermaid
-%%{init: {"sequence": {"width": 100, "actorMargin": 20}}}%%
-sequenceDiagram
-    participant A as Atendimento<br/>presencial
-    participant I as Provedor de<br/>identidade
-    participant K as Kong
-    participant E as Elegibilidade
-    A->>I: credenciais do cliente
-    I-->>A: token com escopo e validade
-    A->>K: GET com Authorization Bearer
-    K->>K: verifica o token
-    K->>E: chamada encaminhada
-    E-->>K: elegibilidade
-    K-->>A: elegibilidade
-```
+![O atendimento presencial obtém um token de acesso no provedor de identidade e o envia ao gateway que protege Elegibilidade.](../assets/images/m04-oauth-papeis.svg)
 
-**Texto alternativo:** o atendimento presencial obtém um token no provedor de identidade e o usa no Kong.
+*Figura 12 — Papéis do OAuth 2.0 no uso de um token de acesso. Fonte: curso.*
 
-*Figura 12 — Obtenção e uso de um token de acesso. Fonte: curso.*
-
-**Leitura textual:** o atendimento presencial troca as credenciais do cliente por um token no provedor de identidade, que o Kong verifica antes de encaminhar a chamada a Elegibilidade.
+**Leitura textual da figura:** o cliente apresenta `client_id` e segredo ao servidor de autorização e recebe um *token* com escopo e validade. O cliente envia o *token* no cabeçalho `Authorization: Bearer` ao *gateway*, que verifica assinatura, validade e escopo antes de encaminhar a chamada a Elegibilidade.
 
 ### JWT e assinatura
 
 Um **JWT** é o *JSON Web Token* definido pela RFC 7519, formato compacto que transporta afirmações sobre um sujeito chamadas em inglês de *claims*, como `iss` para o emissor e `exp` para o fim da validade. A **assinatura** definida pela RFC 7515 permite ao *gateway* conferir com a chave pública do emissor que o conteúdo não foi alterado. Qualquer pessoa com o *token* lê o conteúdo, por isso um *token* da rede hospitalar não carrega dado clínico e tem validade medida em minutos.
 
-```mermaid
-flowchart TB
-    I[["Provedor de identidade"]] -->|"assina com a chave privada"| T[/"JWT<br/>cabeçalho.claims.assinatura"/]
-    T --> P(["Portal parceiro"])
-    P -->|"Authorization Bearer"| K{{"Kong"}}
-    I -.->|"publica a chave pública"| K
-    K -->|"assinatura e exp válidas"| E["Elegibilidade"]
-```
+![Um JWT aparece dividido em cabeçalho, carga e assinatura, com a verificação da assinatura pelo gateway com a chave pública.](../assets/images/m04-jwt-estrutura.svg)
 
-**Texto alternativo:** um JWT é assinado pelo provedor de identidade e verificado pelo Kong.
+*Figura 13 — Estrutura de um JWT e verificação da assinatura. Fonte: curso.*
 
-*Figura 13 — Assinatura e verificação de um JWT. Fonte: curso.*
-
-**Leitura textual:** o Kong verifica com a chave pública do provedor de identidade a assinatura feita com a chave privada antes de chamar Elegibilidade.
+**Leitura textual da figura:** o cabeçalho declara o algoritmo `RS256` e a carga traz o emissor, o sujeito e o escopo com a validade em `exp`. O provedor de identidade assina com a chave privada e publica a chave pública que o *gateway* usa na verificação.
 
 ### Escopo
 
-Um **escopo** é o rótulo que delimita o que um *token* de acesso permite ao cliente fazer. A seção 3.3 da RFC 6749 define o escopo como uma lista de cadeias separadas por espaço, com significado definido pelo servidor de autorização. Na rede hospitalar, o Kong pode recusar com `403` um *token* sem o escopo hipotético `elegibilidade:consultar`, enquanto as regras sobre cada beneficiário continuam em Elegibilidade.
+Um **escopo** é o rótulo que delimita o que um *token* de acesso permite ao cliente fazer. A seção 3.3 da RFC 6749 define o escopo como uma lista de cadeias separadas por espaço, com significado definido pelo servidor de autorização. Na rede hospitalar, o *gateway* pode recusar com `403` um *token* sem o escopo hipotético `elegibilidade:consultar`, enquanto as regras sobre cada beneficiário continuam em Elegibilidade.
 
-```mermaid
-%%{init: {"sequence": {"width": 100, "actorMargin": 20}}}%%
-sequenceDiagram
-    participant P as Portal<br/>parceiro
-    participant A as Atendimento<br/>presencial
-    participant K as Kong
-    participant E as Elegibilidade
-    P->>K: token com o escopo
-    K->>E: chamada encaminhada
-    E-->>K: 200
-    K-->>P: 200 com cobertura
-    A->>K: token válido sem o escopo
-    K-->>A: 403 Forbidden
-```
+![O gateway encaminha a chamada do portal parceiro, cujo token traz o escopo elegibilidade:consultar. Ele recusa com 403 o token do atendimento presencial que não traz esse escopo.](../assets/images/m04-escopo-token.svg)
 
-**Texto alternativo:** o Kong aceita o token com escopo e recusa o token sem escopo.
+*Figura 14 — Escopo verificado no gateway. Fonte: curso.*
 
-*Figura 14 — Escopo verificado no Kong. Fonte: curso.*
-
-**Leitura textual:** o Kong encaminha a chamada do portal parceiro com o escopo de consulta e devolve 403 ao token do atendimento presencial que não traz esse escopo.
+**Leitura textual da figura:** o *gateway* compara o escopo do *token* com o escopo exigido pela rota, que é `elegibilidade:consultar`. O *token* do portal parceiro traz o escopo e a chamada segue a Elegibilidade, que responde 200 com a cobertura. O *token* do atendimento presencial é válido porém não traz o escopo, de modo que o *gateway* devolve 403 Forbidden sem chamar o serviço. As regras sobre cada beneficiário continuam em Elegibilidade.
 
 ### mTLS
 
 O **TLS mútuo**, conhecido pela sigla mTLS, é a variante do TLS em que cliente e servidor verificam os certificados um do outro ao abrir a conexão. A RFC 8705 define o uso do mTLS para autenticar clientes no OAuth 2.0 e para vincular o *token* ao certificado do cliente. Na rede hospitalar, o mTLS permitiria a Elegibilidade confirmar pelo certificado que a chamada interna veio do serviço Exames.
 
-```mermaid
-flowchart TB
-    C[["Autoridade certificadora"]] -->|"emite certificado"| X["Exames"]
-    C -->|"emite certificado"| E["Elegibilidade"]
-    X <-->|"cada lado verifica<br/>o certificado do outro"| E
-```
-
-**Texto alternativo:** Exames e Elegibilidade verificam os certificados um do outro na conexão.
+![A autoridade certificadora emite um certificado para Exames e outro para Elegibilidade. Cada serviço verifica o certificado do outro ao abrir a conexão.](../assets/images/m04-mtls-certificados.svg)
 
 *Figura 15 — Verificação mútua de certificados. Fonte: curso.*
 
-**Leitura textual:** cada serviço verifica ao abrir a conexão o certificado que a autoridade certificadora emitiu para o outro.
+**Leitura textual da figura:** a autoridade certificadora emite um certificado para cada serviço antes de qualquer chamada (passo 1). Ao abrir a conexão, Exames e Elegibilidade apresentam o seu certificado um ao outro (passo 2) e cada um verifica o certificado do outro (passo 3). A chamada interna de Exames a Elegibilidade só segue depois dessa verificação mútua dos passos 2 e 3.
 
 ## Resiliência na borda
 
+A [ODA 08](https://aulas-marco.github.io/odas-arquitetura-software/oda-08/) mostra as políticas de resiliência na borda aplicadas por um *gateway* concreto, o Kong.
+
 ### Limitação de taxa
 
-A **limitação de taxa** é chamada em inglês de *rate limiting* e controla o número de chamadas que uma origem pode fazer numa janela de tempo, com recusa pelo código `429 Too Many Requests` da RFC 6585. No laboratório, o *plugin* `rate-limiting` do Kong aceita três chamadas por segundo de cada IP com a política `local`, que guarda a contagem na memória de cada réplica do Kong.
+A **limitação de taxa** é chamada em inglês de *rate limiting* e controla o número de chamadas que uma origem pode fazer numa janela de tempo, com recusa pelo código `429 Too Many Requests` da RFC 6585. Na rede hospitalar, o *gateway* aceita três chamadas por segundo de cada IP e guarda a contagem na memória de cada réplica, de modo que duas réplicas aceitam juntas até seis chamadas por segundo do mesmo IP.
 
-```mermaid
-sequenceDiagram
-    participant P as Portal<br/>parceiro
-    participant K as Kong rate-limiting
-    participant E as Elegibilidade
-    loop 3 chamadas no mesmo segundo
-        P->>K: GET
-        K->>E: chamada encaminhada
-        E-->>K: 200
-        K-->>P: 200
-    end
-    P->>K: quarta chamada no mesmo segundo
-    K-->>P: 429 com Retry-After
-```
+![O gateway aceita três chamadas do portal parceiro no mesmo segundo, recusa a quarta com 429 e Retry-After e volta a aceitar chamadas na janela seguinte.](../assets/images/m04-limitacao-taxa.svg)
 
-**Texto alternativo:** o Kong aceita três chamadas no mesmo segundo e recusa a quarta.
+*Figura 16 — Limite de três chamadas por segundo no gateway. Fonte: curso.*
 
-*Figura 16 — Limite de três chamadas por segundo no Kong. Fonte: curso.*
-
-**Leitura textual:** as três primeiras chamadas do portal parceiro no mesmo segundo chegam a Elegibilidade, enquanto a quarta recebe do Kong o status 429 com o cabeçalho Retry-After.
+**Leitura textual da figura:** as três primeiras chamadas do portal parceiro na janela de um segundo chegam a Elegibilidade com resposta 200. A quarta recebe do *gateway* o status 429 com o cabeçalho `Retry-After` e a chamada feita na janela seguinte é aceita, porque o contador volta a zero. Como cada réplica guarda a contagem na própria memória, duas réplicas aceitam juntas até seis chamadas por segundo do mesmo IP.
 
 ### Disjuntor na borda
 
 O **disjuntor** é chamado em inglês de *circuit breaker* e interrompe as chamadas a uma dependência quando as falhas recentes atingem um limite. Michael Nygard descreveu o padrão no livro *Release It!* de 2007 e Martin Fowler o detalhou no artigo *CircuitBreaker* de 2014. Na rede hospitalar, a resposta alternativa chamada em inglês de *fallback* é o `503` com o código `dependencia_indisponivel` descrito no [Módulo 3](../modulo-3-servicos/conceitos.md#chamadas-sincronas-e-falhas-parciais).
 
-```mermaid
-flowchart TB
-    A(["Atendimento presencial"]) --> K{{"Kong com disjuntor"}}
-    K --> F[/"Fechado"/]
-    F -->|"chamadas seguem"| E["Elegibilidade"]
-    F -->|"limite de falhas"| AB[/"Aberto"/]
-    AB -->|"recusa sem rede"| R[/"503 dependencia_indisponivel"/]
-    AB -->|"fim do tempo de abertura"| S[/"Semiaberto"/]
-    S -->|"teste responde"| F
-```
+![O disjuntor passa de fechado a aberto quando as falhas atingem o limite e volta ao fechado pelo semiaberto quando a chamada de teste responde.](../assets/images/m04-estados-disjuntor.svg)
 
-**Texto alternativo:** o disjuntor no Kong passa pelos estados fechado, aberto e semiaberto.
+*Figura 17 — Estados do disjuntor aplicado no gateway. Fonte: curso.*
 
-*Figura 17 — Estados do disjuntor aplicado no Kong. Fonte: curso.*
-
-**Leitura textual:** o disjuntor fechado deixa as chamadas seguirem até o limite de falhas, quando abre e devolve 503 sem usar a rede até o teste do estado semiaberto responder.
+**Leitura textual da figura:** no estado fechado, as chamadas seguem a Elegibilidade e as falhas recentes são contadas. No estado aberto, o *gateway* recusa cada chamada com `503 dependencia_indisponivel` sem usar a rede. No estado semiaberto, uma chamada de teste devolve o disjuntor ao estado fechado quando responde e ao estado aberto quando falha.
 
 ### Cache no gateway
 
 Um **cache no *gateway*** guarda respostas na borda para responder a chamadas repetidas sem chamar o serviço interno. O **tempo de vida** é conhecido pela sigla TTL de *time to live* e define por quanto tempo a resposta guardada é entregue, conforme a diretiva `max-age` do cabeçalho `Cache-Control` da RFC 9111. Na rede hospitalar, guardar a resposta de Elegibilidade aceita que um plano cancelado dentro do TTL apareça como vigente, escolha tratada em [Padrões e decisões](padroes-e-decisoes.md).
 
-```mermaid
-sequenceDiagram
-    participant A as Atendimento<br/>presencial
-    participant K as Kong com cache
-    participant E as Elegibilidade
-    A->>K: GET beneficiário X
-    K->>E: cache vazio
-    E-->>K: 200 com max-age
-    K-->>A: 200
-    A->>K: GET X dentro do TTL
-    K-->>A: 200 do cache
-```
+![Na primeira consulta o cache do gateway está vazio e Elegibilidade é consultada. Na segunda, dentro do TTL, o gateway responde a partir do cache sem chamar o serviço.](../assets/images/m04-cache-gateway.svg)
 
-**Texto alternativo:** a segunda consulta é respondida pelo cache do Kong.
+*Figura 18 — Resposta servida pelo cache do gateway. Fonte: curso.*
 
-*Figura 18 — Resposta servida pelo cache do Kong. Fonte: curso.*
-
-**Leitura textual:** a primeira consulta passa por Elegibilidade e fica guardada no Kong, que responde à segunda consulta dentro do TTL sem chamar o serviço.
+**Leitura textual da figura:** na primeira consulta do beneficiário X o cache está vazio. O *gateway* consulta Elegibilidade nos passos 1 a 3, guarda a resposta com o `max-age` recebido e a devolve ao atendimento presencial (passo 4). Na segunda consulta, dentro do tempo de vida, o *gateway* responde 200 a partir do cache e não chama o serviço nos passos 5 e 6. Dentro do tempo de vida, um plano cancelado ainda aparece como vigente. Depois do fim do `max-age` a resposta expira e a consulta seguinte volta a ser uma falta no cache.
 
 ### Balanceamento de carga
 
-O **balanceamento de carga** distribui as chamadas entre várias instâncias de um mesmo serviço. O balanceador de camada 4 decide pelo IP e pela porta, enquanto o de camada 7 decide pelo conteúdo da chamada HTTP. A **verificação de saúde**, chamada em inglês de *health check*, retira do balanceamento a instância com problema. Na rede hospitalar, o Kong distribui a rota de Elegibilidade entre as instâncias a e b e retira b depois de três falhas, como mostra [Padrões e decisões](padroes-e-decisoes.md).
+O **balanceamento de carga** distribui as chamadas entre várias instâncias de um mesmo serviço. O balanceador de camada 4 decide pelo IP e pela porta, enquanto o de camada 7 decide pelo conteúdo da chamada HTTP. A **verificação de saúde**, chamada em inglês de *health check*, retira do balanceamento a instância com problema. Na rede hospitalar, o balanceador do *gateway* distribui a rota de Elegibilidade entre as instâncias a e b e retira b depois de três falhas, como mostra [Padrões e decisões](padroes-e-decisoes.md).
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) --> K{{"Kong na camada 7"}}
-    A(["Atendimento presencial"]) --> K
-    K -->|"chamadas com 200"| EA["Elegibilidade a"]
-    K -.->|"retirada após 3 falhas"| EB["Elegibilidade b"]
-```
+![O balanceador do gateway envia as chamadas à instância a e retirou a instância b depois de três respostas 500.](../assets/images/m04-balanceamento-verificacao-saude.svg)
 
-**Texto alternativo:** o Kong distribui as chamadas entre as instâncias a e b de Elegibilidade.
+*Figura 19 — Balanceamento com verificação de saúde ativa e passiva. Fonte: curso.*
 
-*Figura 19 — Balanceamento entre as instâncias a e b. Fonte: curso.*
-
-**Leitura textual:** o Kong distribui as chamadas dos dois consumidores entre as instâncias de Elegibilidade e passa a usar só a instância a depois de três falhas da instância b.
+**Leitura textual da figura:** a verificação passiva retirou a instância b depois de três respostas `500` a chamadas reais, de modo que só a instância a recebe tráfego. A verificação ativa sonda o endereço de saúde das duas instâncias e detecta a falha mesmo sem tráfego real.
 
 ## Locais da política
 
@@ -427,132 +220,65 @@ flowchart TB
 
 Um **aspecto transversal** é chamado em inglês de *cross-cutting concern* e é uma necessidade presente em muitos serviços sem pertencer à regra de negócio de nenhum deles, como logs e rastreamento. O termo vem da programação orientada a aspectos proposta por Gregor Kiczales e colegas em 1997. Na rede hospitalar, Exames e Elegibilidade emitem logs com o *correlation ID* da chamada, embora nenhum dos dois tenha regra de negócio sobre logs.
 
-```mermaid
-flowchart TB
-    X["Exames<br/>regra do pedido"] -->|"consulta"| E["Elegibilidade<br/>regra da cobertura"]
-    X -->|"log com correlation ID"| L[["Saída de logs"]]
-    E -->|"log com correlation ID"| L
-    X -->|"spans"| C[["Collector"]]
-    E -->|"spans"| C
-```
-
-**Texto alternativo:** Exames e Elegibilidade emitem os mesmos tipos de log e de span.
+![Exames consulta Elegibilidade. Duas faixas horizontais, de log com correlation ID e de span de trace, cruzam os dois serviços e levam à saída de logs e ao coletor de telemetria. Há um exemplo de registro de log e de span.](../assets/images/m04-aspecto-transversal.svg)
 
 *Figura 20 — Logs e spans como aspecto transversal. Fonte: curso.*
 
-**Leitura textual:** Exames e Elegibilidade têm regras de negócio próprias e emitem os mesmos logs com correlation ID e os mesmos spans enviados ao Collector.
+**Leitura textual da figura:** Exames e Elegibilidade têm regras de negócio próprias, a do pedido e a da cobertura. As duas faixas que cruzam os serviços mostram o que eles têm em comum. O log com *correlation ID* segue para a saída de logs e o *span* de *trace* segue para o coletor de telemetria. Os dois quadros inferiores mostram que os registros têm os mesmos campos nos dois serviços, com variação apenas no valor de `service`, no nome do *span* e na duração.
 
 ### Chassi de microsserviços
 
-Um **chassi de microsserviços** é chamado em inglês de *microservice chassis* e é um *framework* ou conjunto de bibliotecas que implementa os aspectos transversais dentro do processo de cada serviço. Chris Richardson descreve o padrão no microservices.io e cita o Spring Boot com o Spring Cloud em Java e o Go kit em Go. Na rede hospitalar, uma biblioteca comum a Exames e Elegibilidade poderia padronizar o formato dos logs e a propagação do contexto de *trace*.
+Um **chassi de microsserviços** é chamado em inglês de *microservice chassis* e é um *framework* ou conjunto de bibliotecas que implementa os aspectos transversais dentro do processo de cada serviço. Chris Richardson descreve o padrão no microservices.io como a base que poupa a equipe de reescrever esses aspectos a cada serviço novo. Na rede hospitalar, uma biblioteca comum a Exames e Elegibilidade poderia padronizar o formato dos logs e a propagação do contexto de *trace*.
 
-```mermaid
-flowchart TB
-    subgraph PX["Processo de Exames"]
-        X["Regra do pedido"] --> CX[["Chassi: logs,<br/>trace e configuração"]]
-    end
-    subgraph PE["Processo de Elegibilidade"]
-        E["Regra da cobertura"] --> CE[["Chassi: logs,<br/>trace e configuração"]]
-    end
-    CX -->|"spans"| C[["Collector"]]
-    CE -->|"spans"| C
-```
+![A biblioteca do chassi é incluída no processo de Exames na versão 2.1 e no processo de Elegibilidade na versão 2.0, cada processo com a própria regra de negócio. Os dois processos enviam spans ao coletor de telemetria.](../assets/images/m04-chassi-microsservicos.svg)
 
-**Texto alternativo:** a mesma biblioteca de chassi roda dentro do processo de cada serviço.
+*Figura 21 — Chassi dentro do processo de cada serviço, em duas versões. Fonte: curso.*
 
-*Figura 21 — Chassi dentro do processo de cada serviço. Fonte: curso.*
-
-**Leitura textual:** os processos de Exames e de Elegibilidade contêm a própria regra de negócio e uma cópia do mesmo chassi, que envia os spans ao Collector.
+**Leitura textual da figura:** os processos de Exames e de Elegibilidade contêm a própria regra de negócio e uma cópia do chassi. O chassi traz logs com *correlation ID*, propagação do *trace* e configuração externalizada. A cópia de cada serviço envia os *spans* ao coletor de telemetria. A vantagem é implementar esses aspectos uma só vez e reaproveitá-los em cada serviço novo. O custo é que trocar de versão exige recompilar e reimplantar cada serviço, de modo que as versões 2.1 e 2.0 do exemplo podem coexistir.
 
 ### Sidecar
 
-Um ***sidecar*** é um processo ou contêiner auxiliar que roda ao lado de cada instância de serviço e implementa aspectos transversais fora do processo da aplicação. Chris Richardson registra o padrão no microservices.io, que Brendan Burns e David Oppenheimer descreveram em 2016 entre os padrões para sistemas baseados em contêineres. Na rede hospitalar, um Envoy no mesmo *pod* do Kubernetes que Elegibilidade receberia as conexões vindas de Exames.
+Um ***sidecar*** é um processo ou contêiner auxiliar que roda ao lado de cada instância de serviço e implementa aspectos transversais fora do processo da aplicação. Chris Richardson registra o padrão no microservices.io, que Brendan Burns e David Oppenheimer descreveram em 2016 entre os padrões para sistemas baseados em contêineres. Na rede hospitalar, um *proxy* implantado na mesma unidade de implantação que Elegibilidade receberia as conexões vindas de Exames.
 
-```mermaid
-flowchart TB
-    subgraph POD["Pod de Elegibilidade"]
-        S[["Sidecar Envoy"]] -->|"rede local"| E["Elegibilidade"]
-    end
-    X["Exames"] -->|"conexão de rede"| S
-    S -->|"telemetria"| C[["Collector"]]
-```
+![Exames abre uma conexão de rede com o proxy sidecar, que roda na unidade de implantação de Elegibilidade, entrega a chamada ao serviço pela rede local e envia telemetria ao coletor.](../assets/images/m04-sidecar-unidade.svg)
 
-**Texto alternativo:** o sidecar Envoy e Elegibilidade rodam no mesmo pod do Kubernetes.
+*Figura 22 — Sidecar na mesma unidade de implantação da instância. Fonte: curso.*
 
-*Figura 22 — Sidecar no mesmo pod da instância. Fonte: curso.*
-
-**Leitura textual:** a conexão de Exames chega ao sidecar Envoy no pod de Elegibilidade, que entrega a chamada ao serviço pela rede local e envia telemetria ao Collector.
+**Leitura textual da figura:** a conexão de Exames chega ao *proxy sidecar* na unidade de implantação de Elegibilidade. Esse *proxy* entrega a chamada ao serviço pela rede local e envia telemetria ao coletor de telemetria. O *proxy* assume o mTLS, o limite de chamadas, o log de acesso e o *trace*. Não compartilha o processo, o código nem a linguagem de programação. Ele compartilha com a instância a rede local, o ciclo de vida e os recursos da unidade.
 
 ### Service mesh
 
-Uma ***service mesh*** é uma camada de infraestrutura que controla a comunicação entre serviços por *proxies* configurados por um plano de controle central, em geral na forma de *sidecars*. A documentação do Istio divide a malha num plano de dados formado pelos *proxies* Envoy e num plano de controle chamado istiod, que distribui configuração e certificados. Na rede hospitalar, a malha estabeleceria o mTLS entre Exames e Elegibilidade sem alteração no código dos dois serviços.
+Uma ***service mesh*** é uma camada de infraestrutura que controla a comunicação entre serviços por *proxies* configurados por um plano de controle central, em geral na forma de *sidecars*. A documentação do Istio, implementação de *service mesh* que usa o Envoy como *proxy*, divide a malha num plano de dados formado pelos *proxies* e num plano de controle que distribui configuração e certificados. Na rede hospitalar, a malha estabeleceria o mTLS entre Exames e Elegibilidade sem alteração no código dos dois serviços.
 
-```mermaid
-flowchart TB
-    I[["istiod<br/>plano de controle"]]
-    subgraph P1["Pod de Exames"]
-        X["Exames"] --> SX[["Envoy"]]
-    end
-    subgraph P2["Pod de Elegibilidade"]
-        SE[["Envoy"]] --> E["Elegibilidade"]
-    end
-    SX -->|"mTLS"| SE
-    I -.->|"configuração e certificados"| SX
-    I -.-> SE
-```
-
-**Texto alternativo:** o istiod configura os Envoy de dois pods que conversam por mTLS.
+![O plano de controle envia configuração, certificados e regras de tráfego aos proxies das unidades de Exames e de Elegibilidade, que formam o plano de dados e conversam por mTLS.](../assets/images/m04-service-mesh-planos.svg)
 
 *Figura 23 — Plano de controle e plano de dados da malha. Fonte: curso.*
 
-**Leitura textual:** o istiod envia configuração e certificados aos Envoy dos dois pods, enquanto a chamada de Exames chega por mTLS ao Envoy do pod de Elegibilidade.
+**Leitura textual da figura:** o plano de controle distribui configuração, certificados e regras de tráfego aos *proxies* das duas unidades e não recebe as chamadas. No plano de dados, a chamada de Exames passa pelo *proxy* da própria unidade, chega por mTLS ao *proxy* da unidade de Elegibilidade e segue ao serviço. O código dos dois serviços permanece o mesmo, porque o mTLS passa a ser responsabilidade dos *proxies*.
 
 ### Configuração externalizada e segredo
 
-A **configuração externalizada** fornece ao serviço na execução os valores que mudam entre ambientes, de modo que a mesma imagem de contêiner roda em teste e em produção. Um **segredo** é um valor de configuração cuja divulgação compromete a segurança, como uma senha de banco guardada num cofre com controle de acesso como o HashiCorp Vault. No laboratório, Elegibilidade recebe a variável `DATABASE_URL` com uma credencial didática gravada no arquivo do Docker Compose, que não serve de modelo para produção.
+A **configuração externalizada** fornece ao serviço na execução os valores que mudam entre ambientes, de modo que a mesma imagem de contêiner roda em teste e em produção. Um **segredo** é um valor de configuração cuja divulgação compromete a segurança, como uma senha de banco guardada num cofre de segredos com controle de acesso. No laboratório do módulo, Elegibilidade recebe a variável `DATABASE_URL` com uma credencial didática gravada no arquivo de composição dos contêineres, que não serve de modelo para produção.
 
-```mermaid
-flowchart TB
-    I[/"Imagem única de Elegibilidade"/] --> T["Elegibilidade em teste"]
-    I --> PR["Elegibilidade em produção"]
-    VT[/"Compose: DATABASE_URL"/] -->|"variável"| T
-    V[["Cofre de segredos"]] -->|"credencial do banco"| PR
-    T --> DT[("Banco de teste")]
-    PR --> DP[("Banco de produção")]
-```
+![Uma única imagem de Elegibilidade alimenta dois ambientes. O ambiente de teste recebe DATABASE_URL de um arquivo do ambiente. O ambiente de produção recebe a credencial do banco do cofre de segredos.](../assets/images/m04-configuracao-externalizada.svg)
 
-**Texto alternativo:** a mesma imagem de Elegibilidade recebe configuração de fora em cada ambiente.
+*Figura 24 — Mesma imagem com a configuração de cada ambiente. Fonte: curso.*
 
-*Figura 24 — Mesma imagem com configuração de cada ambiente. Fonte: curso.*
-
-**Leitura textual:** a mesma imagem de Elegibilidade recebe DATABASE_URL do Compose em teste e recebe a credencial do banco do cofre de segredos em produção.
+**Leitura textual da figura:** a mesma imagem de Elegibilidade, sem valores de ambiente gravados, recebe `DATABASE_URL` do arquivo do ambiente em teste e a credencial do banco do cofre de segredos em produção. Cada instância acessa o banco do próprio ambiente. No laboratório do módulo, a credencial didática fica gravada no arquivo de composição dos contêineres, prática restrita ao ensino que não deve ser copiada para produção.
 
 ### Comparação dos locais de aplicação da política
 
-A tabela compara os locais de um aspecto transversal pelo lugar onde o componente roda e pela equipe que o mantém.
+A Figura 25 compara os locais de um aspecto transversal pelo lugar onde o componente roda e pela equipe que o mantém.
 
-| Local | Onde roda | Quem mantém | Exemplo no caso hospitalar |
-| --- | --- | --- | --- |
-| *API gateway* | Na borda, em processo compartilhado por várias rotas | Equipe de plataforma | O Kong limita as chamadas e atribui o *correlation ID* |
-| BFF | Na borda, em processo dedicado a um tipo de cliente | Equipe do cliente atendido | O BFF hipotético do portal parceiro |
-| Chassi de microsserviços | Dentro do processo de cada serviço | Equipe de plataforma | Uma biblioteca comum de logs de Exames e Elegibilidade |
-| *Sidecar* | Em processo próprio ao lado de cada instância | Equipe de plataforma | O Envoy que estabelece mTLS entre Exames e Elegibilidade |
+![Colunas lado a lado mostram onde a política é aplicada no gateway, no BFF, no chassi e no sidecar com malha de serviços.](../assets/images/m04-locais-politica.svg)
 
-```mermaid
-flowchart TB
-    P(["Portal parceiro"]) --> B{{"BFF do portal<br/>formato da resposta"}}
-    B --> K{{"Kong<br/>autenticação, limite, correlação"}}
-    K --> S[["Sidecar<br/>mTLS e telemetria"]]
-    S --> E["Elegibilidade com chassi<br/>regra da cobertura"]
-```
+*Figura 25 — Locais de aplicação da política lado a lado. Fonte: curso.*
 
-**Texto alternativo:** uma chamada passa pelo BFF, pelo Kong e pelo sidecar até o serviço.
-
-*Figura 25 — Locais de aplicação da política no percurso de uma chamada. Fonte: curso.*
-
-**Leitura textual:** a chamada do portal parceiro atravessa o BFF do portal e o Kong antes do sidecar de Elegibilidade, onde o chassi convive com a regra da cobertura.
+**Leitura textual da figura:** o *gateway* roda na borda em processo compartilhado pelas rotas, enquanto o BFF roda na borda em processo dedicado ao portal parceiro e é mantido pela equipe desse cliente. O chassi roda dentro do processo de cada serviço e o *sidecar* roda em processo próprio ao lado de cada instância, ambos mantidos pela equipe de plataforma como o *gateway*.
 
 ## Evidência em execução
+
+A ODA 08 coleta os sinais de execução com o OpenTelemetry Collector e os consulta no Jaeger.
 
 ![Uma requisição atravessa o gateway com política e recebe um identificador de correlação antes de chegar ao serviço, que produz logs estruturados, traces e uma medida de limite.](../assets/images/m04-governanca-observavel.png)
 
@@ -562,100 +288,57 @@ flowchart TB
 
 ### Rastreabilidade
 
-**Rastreabilidade** é a capacidade de reconstituir uma operação a partir do contrato e da configuração em vigor, junto com o *correlation ID* e os logs e *traces* que ela produziu. Na rede hospitalar, a investigação de uma consulta lenta começa pelo `X-Correlation-ID` devolvido ao atendimento presencial e termina no *trace* consultado no Jaeger.
+**Rastreabilidade** é a capacidade de reconstituir uma operação a partir do contrato e da configuração em vigor, junto com o *correlation ID* e os logs e *traces* que ela produziu. Na rede hospitalar, a investigação de uma consulta lenta começa pelo `X-Correlation-ID` devolvido ao atendimento presencial e termina no *trace* consultado na ferramenta de rastreamento.
 
-```mermaid
-flowchart TB
-    A(["Atendimento presencial"]) -->|"informa o X-Correlation-ID"| Q[/"Investigação"/]
-    Q -->|"filtra por correlation_id"| L[["Logs de Elegibilidade"]]
-    Q -->|"busca pela tag correlation.id"| J[["Jaeger"]]
-    J --> S[/"Spans do Kong e de<br/>Elegibilidade com duração"/]
-```
+![Os cabeçalhos X-Correlation-ID e traceparent ligam o log de Elegibilidade ao trace da chamada, enquanto a métrica conta respostas por rota e status.](../assets/images/m04-evidencia-correlacao-trace.svg)
 
-**Texto alternativo:** o identificador de correlação leva aos logs e ao trace da operação.
+*Figura 27 — Logs, trace e métrica ligados pelo correlation ID e pelo traceparent. Fonte: curso.*
 
-*Figura 27 — Reconstituição de uma operação pelo identificador de correlação. Fonte: curso.*
-
-**Leitura textual:** o X-Correlation-ID informado pelo atendimento presencial filtra os logs de Elegibilidade e localiza no Jaeger os spans da operação com a duração de cada um.
+**Leitura textual da figura:** o log de Elegibilidade grava o `X-Correlation-ID` no campo `correlation_id` e o *trace* identificado pelo `traceparent` carrega o mesmo valor como atributo. A métrica não tem identificador de operação e mostra se a lentidão é geral na rota.
 
 ### Logs
 
-Um **log** estruturado é o registro de um evento com o instante e cada informação num campo nomeado, o que permite filtrar falhas sem depender da frase escrita pelo programador. No laboratório, Elegibilidade grava ao fim de cada chamada um registro JSON com o serviço e o modelo da rota, além do código de resposta e do `correlation_id`.
+Um **log** estruturado é o registro de um evento com o instante e cada informação num campo nomeado, o que permite filtrar falhas sem depender da frase escrita pelo programador. Na rede hospitalar, Elegibilidade grava ao fim de cada chamada um registro JSON com o serviço e o modelo da rota, além do código de resposta e do `correlation_id`.
 
-```mermaid
-flowchart TB
-    A(["Atendimento presencial"]) --> K{{"Kong"}}
-    K -->|"X-Correlation-ID"| E["Elegibilidade"]
-    E --> L[/"Log JSON: service, route,<br/>status_code, correlation_id"/]
-    L --> S[["Saída do contêiner"]]
-```
+![Elegibilidade recebe o cabeçalho X-Correlation-ID do gateway e grava na saída do contêiner um registro JSON com seis campos, cada um anotado com seu papel.](../assets/images/m04-log-estruturado-anatomia.svg)
 
-**Texto alternativo:** Elegibilidade grava um log JSON com o identificador recebido do Kong.
+*Figura 28 — Anatomia de um log estruturado de Elegibilidade. Fonte: curso.*
 
-*Figura 28 — Log estruturado de Elegibilidade. Fonte: curso.*
-
-**Leitura textual:** Elegibilidade recebe do Kong o cabeçalho X-Correlation-ID e grava na saída do contêiner um log JSON com os campos service, route, status_code e correlation_id.
+**Leitura textual da figura:** Nos valores ilustrativos do exemplo, Elegibilidade recebe do *gateway* o cabeçalho `X-Correlation-ID` e grava na saída do contêiner um registro JSON ao fim de cada chamada. O registro traz o instante e o serviço, o modelo da rota e o código de resposta, a duração e o `correlation_id`. Como cada informação ocupa um campo nomeado, é possível filtrar por `status_code`, agregar por rota e seguir uma chamada pelo `correlation_id` sem depender da frase escrita pelo programador.
 
 ### Métricas
 
-Uma **métrica** é uma medida numérica agregada ao longo do tempo, como a contagem de respostas `429` ou a distribuição da duração das chamadas. Um rótulo de métrica com valores ilimitados, como o identificador do paciente, multiplica as séries armazenadas e expõe dado pessoal. Na rede hospitalar, a contagem de recusas `429` mostra se o limite do Kong recusa tráfego legítimo do atendimento presencial.
+Uma **métrica** é uma medida numérica agregada ao longo do tempo, como a contagem de respostas `429` ou a distribuição da duração das chamadas. Um rótulo de métrica com valores ilimitados, como o identificador do paciente, multiplica as séries armazenadas e expõe dado pessoal. Na rede hospitalar, a contagem de recusas `429` mostra se o limite do *gateway* recusa tráfego legítimo do atendimento presencial.
 
-```mermaid
-flowchart TB
-    K{{"Kong"}} -->|"cada resposta"| M[["Contador de respostas"]]
-    M --> R1[/"rota elegibilidades<br/>status 200"/]
-    M --> R2[/"rota elegibilidades<br/>status 429"/]
-    M -.->|"rótulo evitado"| X[/"identificador do paciente"/]
-```
-
-**Texto alternativo:** um contador do Kong separa as séries por rota e status, sem rótulo de paciente.
+![Cada resposta do gateway incrementa um contador separado por rota e status, com 1.248 respostas 200 e 37 respostas 429. O identificador do paciente aparece como rótulo evitado.](../assets/images/m04-metrica-rotulos-estaveis.svg)
 
 *Figura 29 — Métrica com rótulos estáveis. Fonte: curso.*
 
-**Leitura textual:** cada resposta do Kong incrementa um contador separado pelos rótulos de rota e de status, sem usar o identificador do paciente como rótulo.
+**Leitura textual da figura:** cada resposta do *gateway* incrementa um contador separado pelos rótulos de rota e de status. As séries ilustrativas do exemplo somam 1.248 respostas `200` e 37 respostas `429` em 5 minutos, o que dá cerca de 2,9% de recusas. A métrica indica se o limite recusa tráfego legítimo. A identificação da chamada recusada cabe aos logs e aos *traces*. O identificador do paciente é o rótulo evitado porque teria valores ilimitados, criaria uma série por paciente e exporia dado pessoal.
 
 ### Traces e contexto de rastreamento
 
-Um ***trace*** é o registro do percurso de uma operação pelos componentes de um sistema distribuído, com a duração de cada etapa, chamada em inglês de *span*. A recomendação W3C Trace Context define o cabeçalho `traceparent`, que leva os identificadores do *trace* e do *span* pai de um componente para o seguinte. No laboratório, o Kong extrai e injeta esse contexto no formato W3C, enquanto o *correlation ID* serve de identificador de busca legível por pessoas.
+Um ***trace*** é o registro do percurso de uma operação pelos componentes de um sistema distribuído, com a duração de cada etapa, chamada em inglês de *span*. A recomendação W3C Trace Context define o cabeçalho `traceparent`, que leva os identificadores do *trace* e do *span* pai de um componente para o seguinte. Na rede hospitalar, o *gateway* extrai e injeta esse contexto no formato W3C, enquanto o *correlation ID* serve de identificador de busca legível por pessoas.
 
 | Característica | *Correlation ID* | `traceparent` |
 | --- | --- | --- |
 | Definição | Convenção de cada organização, sem norma única | Recomendação W3C Trace Context |
-| Cabeçalho no laboratório | `X-Correlation-ID`, gerado pelo Kong como UUID quando ausente | `traceparent`, extraído e injetado pelo Kong no formato W3C |
-| Uso principal | Buscar nos logs a operação relatada pelo consumidor | Montar a árvore de *spans* no Jaeger |
-| Devolvido ao consumidor | Sim, o Kong ecoa o cabeçalho na resposta | Não é devolvido na configuração do laboratório |
+| Cabeçalho no exemplo | `X-Correlation-ID`, gerado pelo *gateway* como UUID quando ausente | `traceparent`, extraído e injetado pelo *gateway* no formato W3C |
+| Uso principal | Buscar nos logs a operação relatada pelo consumidor | Montar a árvore de *spans* na ferramenta de rastreamento |
+| Devolvido ao consumidor | Sim, o *gateway* ecoa o cabeçalho na resposta | Não é devolvido na configuração do exemplo |
 
-```mermaid
-flowchart TB
-    A(["Atendimento presencial"]) --> K{{"Kong"}}
-    K -->|"traceparent"| E["Elegibilidade"]
-    K -->|"span pai"| C[["Collector"]]
-    E -->|"span filho"| C
-    C -->|"trace com os dois spans"| J[["Jaeger"]]
-```
+![O cabeçalho traceparent é dividido em versão, trace ID, ID do span pai e flags. Uma linha do tempo mostra o span pai do gateway contendo o span filho de Elegibilidade até a ferramenta de rastreamento.](../assets/images/m04-traceparent-spans.svg)
 
-**Texto alternativo:** o Kong propaga o traceparent e os spans chegam ao Jaeger pelo Collector.
+*Figura 30 — Campos do traceparent e spans pai e filho no trace. Fonte: curso.*
 
-*Figura 30 — Propagação do contexto e montagem do trace. Fonte: curso.*
-
-**Leitura textual:** o Kong propaga o traceparent a Elegibilidade, enquanto os spans dos dois componentes chegam ao Jaeger pelo Collector e formam um único trace.
+**Leitura textual da figura:** o `traceparent` reúne a versão, o *trace ID* e o ID do *span* pai, além das *flags*. O *gateway* o propaga a Elegibilidade. Na linha do tempo do exemplo ilustrativo, o *span* pai do *gateway* dura cerca de 195 ms. Ele contém o *span* filho de Elegibilidade, de 182 ms, que guarda o ID do *span* pai. Os dois *spans* chegam à ferramenta de rastreamento pelo coletor de telemetria. A ferramenta os monta num único *trace* pelo *trace ID* e pelo *span* pai.
 
 ### SLO e orçamento de erro
 
 Um **SLO** é o *Service Level Objective* que define a meta de qualidade sobre um indicador medido numa janela de tempo. O livro *Site Reliability Engineering* publicado pelo Google em 2016 chama esse indicador de SLI e distingue o SLO do SLA, que é o acordo contratual com consequência quando a meta não é cumprida. O **orçamento de erro** é chamado em inglês de *error budget* e corresponde às falhas que o SLO admite, de modo que a meta de 999 sucessos em cada mil chamadas deixa uma falha por mil como orçamento. Na rede hospitalar, um SLI possível é a proporção de consultas a Elegibilidade concluídas abaixo de 300 milissegundos em 30 dias.
 
-```mermaid
-flowchart TB
-    A(["Atendimento presencial"]) -->|"consultas"| E["Elegibilidade"]
-    E -->|"spans com duração"| C[["Collector"]]
-    C --> I[/"SLI: proporção<br/>abaixo de 300 ms"/]
-    I --> O[/"SLO: meta em 30 dias"/]
-    O --> B[/"Orçamento de erro restante"/]
-    B -->|"esgotado"| D[/"Prioridade para<br/>confiabilidade"/]
-```
-
-**Texto alternativo:** a duração das consultas a Elegibilidade alimenta o SLI e o SLO.
+![O SLI de consultas abaixo de 300 ms alimenta o SLO de 99,9% em 30 dias e o orçamento de erro, mostrado numa barra de consumo.](../assets/images/m04-slo-orcamento-erro.svg)
 
 *Figura 31 — Do SLI ao orçamento de erro de Elegibilidade. Fonte: curso.*
 
-**Leitura textual:** os spans das consultas a Elegibilidade formam o SLI avaliado pelo SLO de 30 dias, cujo orçamento de erro esgotado leva a equipe a priorizar a confiabilidade.
+**Leitura textual da figura:** no exemplo ilustrativo, 1.200.000 consultas em 30 dias com SLO de 99,9% deixam um orçamento de 1.200 consultas lentas ou com falha. Até o dia 18 foram consumidas 780 dessas consultas e restam 420. Com o orçamento esgotado, a equipe prioriza correções de confiabilidade até a janela voltar a ter margem.

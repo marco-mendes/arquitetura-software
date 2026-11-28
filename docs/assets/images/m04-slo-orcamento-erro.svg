@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" role="img" aria-labelledby="title desc">
+  <title id="title">Do SLI ao orçamento de erro de Elegibilidade</title>
+  <desc id="desc">Na parte de cima, o SLI é a proporção de consultas a Elegibilidade concluídas abaixo de 300 milissegundos. O SLO fixa a meta de 99,9 por cento dessas consultas em 30 dias. O orçamento de erro é a parcela de 0,1 por cento que pode ficar acima de 300 milissegundos ou falhar. No exemplo ilustrativo, a janela tem 1.200.000 consultas e o orçamento é de 1.200 consultas. Até o dia 18, 780 consultas consumiram 65 por cento do orçamento e restam 420. Na parte de baixo, com orçamento restante a equipe mantém o ritmo de entregas e com orçamento esgotado prioriza a confiabilidade.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .k { fill: #FFFFFF; font: 700 13px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 17px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .big { fill: #16243A; font: 700 28px Arial, sans-serif; }
+      .bl { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="580" fill="#FFFFFF"/>
+
+  <!-- Cadeia SLI, SLO, orçamento -->
+  <rect x="30" y="24" width="310" height="150" rx="12" class="card"/>
+  <rect x="30" y="24" width="310" height="34" rx="12" fill="#16243A"/><rect x="30" y="44" width="310" height="14" fill="#16243A"/>
+  <text x="50" y="47" class="k">SLI · INDICADOR MEDIDO</text>
+  <text x="50" y="90" class="t">Consultas abaixo de 300 ms</text>
+  <text x="50" y="116" class="d">proporção das consultas válidas a</text>
+  <text x="50" y="138" class="d">Elegibilidade, medida pela duração</text>
+  <text x="50" y="160" class="d">dos spans de cada chamada</text>
+
+  <rect x="395" y="24" width="310" height="150" rx="12" class="card"/>
+  <rect x="395" y="24" width="310" height="34" rx="12" fill="#2A8A9B"/><rect x="395" y="44" width="310" height="14" fill="#2A8A9B"/>
+  <text x="415" y="47" class="k">SLO · META</text>
+  <text x="415" y="90" class="t">99,9% em 30 dias</text>
+  <text x="415" y="116" class="d">meta interna da equipe dona</text>
+  <text x="415" y="138" class="d">sobre o SLI, numa janela móvel</text>
+  <text x="415" y="160" class="d">de 30 dias</text>
+
+  <rect x="760" y="24" width="310" height="150" rx="12" class="card"/>
+  <rect x="760" y="24" width="310" height="34" rx="12" fill="#425466"/><rect x="760" y="44" width="310" height="14" fill="#425466"/>
+  <text x="780" y="47" class="k">ORÇAMENTO DE ERRO</text>
+  <text x="780" y="90" class="t">0,1% da janela</text>
+  <text x="780" y="116" class="d">consultas que podem ficar acima</text>
+  <text x="780" y="138" class="d">de 300 ms ou falhar sem que</text>
+  <text x="780" y="160" class="d">a meta seja descumprida</text>
+
+  <line x1="340" y1="99" x2="391" y2="99" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="705" y1="99" x2="756" y2="99" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Exemplo numérico -->
+  <line x1="30" y1="204" x2="1070" y2="204" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="236" class="zone">EXEMPLO ILUSTRATIVO DE UMA JANELA DE 30 DIAS</text>
+
+  <rect x="30" y="252" width="320" height="82" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="50" y="290" class="big">1.200.000</text>
+  <text x="50" y="318" class="d">consultas válidas na janela</text>
+  <rect x="390" y="252" width="320" height="82" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="410" y="290" class="big">1.200</text>
+  <text x="410" y="318" class="d">consultas de orçamento (0,1%)</text>
+  <rect x="750" y="252" width="320" height="82" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="770" y="290" class="big">780</text>
+  <text x="770" y="318" class="d">consumidas até o dia 18 (65%)</text>
+
+  <!-- Barra do orçamento -->
+  <rect x="30" y="360" width="1040" height="40" rx="8" fill="#5FC0D1"/>
+  <rect x="30" y="360" width="676" height="40" rx="8" fill="#425466"/>
+  <rect x="690" y="360" width="16" height="40" fill="#425466"/>
+  <text x="50" y="386" class="bl">consumido: 780 consultas</text>
+  <text x="1050" y="386" text-anchor="end" fill="#16243A" style="font: 700 14px Arial, sans-serif">restante: 420</text>
+  <line x1="706" y1="352" x2="706" y2="408" stroke="#16243A" stroke-width="2"/>
+  <text x="706" y="426" text-anchor="middle" class="d">dia 18</text>
+  <text x="30" y="426" class="d">0</text>
+  <text x="1070" y="426" text-anchor="end" class="d">1.200</text>
+
+  <!-- Regra de decisão -->
+  <rect x="30" y="450" width="510" height="104" rx="12" fill="#FFFFFF" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="50" y="480" class="zone">ORÇAMENTO RESTANTE</text>
+  <text x="50" y="508" class="d">A equipe mantém o ritmo planejado de entregas</text>
+  <text x="50" y="530" class="d">e acompanha o consumo a cada semana.</text>
+
+  <rect x="560" y="450" width="510" height="104" rx="12" fill="#FDF1F0" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="580" y="480" fill="#B3261E" style="font: 700 14px Arial, sans-serif; letter-spacing: 0.8px">ORÇAMENTO ESGOTADO</text>
+  <text x="580" y="508" class="d">A equipe prioriza correções de confiabilidade</text>
+  <text x="580" y="530" class="d">até a janela voltar a ter margem.</text>
+</svg>

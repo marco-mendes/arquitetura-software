@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Escopo verificado no gateway</title>
+  <desc id="desc">O portal parceiro envia um token com o escopo elegibilidade:consultar. O gateway compara o escopo do token com o escopo exigido pela rota, encaminha a chamada a Elegibilidade e devolve 200 com a cobertura. O atendimento presencial envia um token válido que não traz esse escopo. O gateway recusa a chamada com 403 Forbidden sem chamar Elegibilidade. As regras sobre cada beneficiário continuam em Elegibilidade.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #B3261E; font: 700 18px Arial, sans-serif; }
+      .step { fill: #16243A; font: 400 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .resp { fill: #FFFFFF; stroke: #B3261E; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+
+  <text x="30" y="34" class="zone">TOKEN COM O ESCOPO</text>
+  <text x="30" y="254" class="zone">TOKEN SEM O ESCOPO</text>
+
+  <!-- Portal -->
+  <rect x="30" y="50" width="220" height="50" rx="25" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="140" y="81" text-anchor="middle" class="t">Portal parceiro</text>
+  <rect x="30" y="112" width="220" height="76" rx="10" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2"/>
+  <text x="46" y="136" class="t">token de acesso</text>
+  <rect x="44" y="148" width="192" height="28" rx="14" fill="#2A8A9B"/>
+  <text x="140" y="167" text-anchor="middle" class="n">elegibilidade:consultar</text>
+
+  <!-- Atendimento -->
+  <rect x="30" y="270" width="220" height="50" rx="25" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="140" y="301" text-anchor="middle" class="t">Atendimento presencial</text>
+  <rect x="30" y="332" width="220" height="76" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="46" y="356" class="t">token válido</text>
+  <rect x="44" y="368" width="192" height="28" rx="14" fill="#FFFFFF" stroke="#B3261E" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="140" y="387" text-anchor="middle" class="no">sem o escopo da rota</text>
+
+  <!-- Gateway -->
+  <rect x="400" y="50" width="250" height="360" rx="16" fill="#2A8A9B"/>
+  <text x="525" y="90" text-anchor="middle" class="w">Gateway</text>
+  <text x="525" y="114" text-anchor="middle" class="wd">verifica o escopo da rota</text>
+  <rect x="425" y="150" width="200" height="100" rx="12" fill="#FFFFFF"/>
+  <text x="525" y="176" text-anchor="middle" class="d">a rota exige</text>
+  <rect x="437" y="188" width="176" height="28" rx="14" fill="#16243A"/>
+  <text x="525" y="207" text-anchor="middle" class="n">elegibilidade:consultar</text>
+  <text x="525" y="238" text-anchor="middle" class="d">o token traz esse escopo?</text>
+  <text x="525" y="296" text-anchor="middle" class="wd">escopo presente: encaminha</text>
+  <text x="525" y="320" text-anchor="middle" class="wd">escopo ausente: recusa</text>
+  <text x="525" y="344" text-anchor="middle" class="wd">sem chamar o serviço</text>
+
+  <!-- Elegibilidade -->
+  <rect x="800" y="50" width="270" height="138" rx="12" class="card"/>
+  <text x="935" y="96" text-anchor="middle" class="t">Elegibilidade</text>
+  <text x="935" y="124" text-anchor="middle" class="d">regras sobre cada</text>
+  <text x="935" y="144" text-anchor="middle" class="d">beneficiário continuam aqui</text>
+  <text x="935" y="172" text-anchor="middle" class="ok">200 com cobertura</text>
+
+  <!-- 403 -->
+  <rect x="800" y="290" width="270" height="86" rx="10" class="resp"/>
+  <text x="935" y="326" text-anchor="middle" class="code">403</text>
+  <text x="935" y="352" text-anchor="middle" class="no">Forbidden</text>
+
+  <!-- Setas -->
+  <line x1="250" y1="130" x2="396" y2="130" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="323" cy="130" r="13" fill="#16243A"/><text x="323" y="135" text-anchor="middle" class="n">1</text>
+  <line x1="650" y1="110" x2="796" y2="110" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="723" cy="110" r="13" fill="#16243A"/><text x="723" y="115" text-anchor="middle" class="n">2</text>
+  <line x1="796" y1="160" x2="654" y2="160" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="396" y1="190" x2="254" y2="190" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <text x="323" y="182" text-anchor="middle" class="ok">200</text>
+
+  <line x1="250" y1="350" x2="396" y2="350" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="323" cy="350" r="13" fill="#16243A"/><text x="323" y="355" text-anchor="middle" class="n">1</text>
+  <line x1="650" y1="333" x2="796" y2="333" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <circle cx="723" cy="333" r="13" fill="#B3261E"/><text x="723" y="338" text-anchor="middle" class="n">2</text>
+  <text x="723" y="366" text-anchor="middle" class="no">recusa</text>
+
+  <!-- Explicação -->
+  <line x1="40" y1="440" x2="1060" y2="440" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="472" class="zone">LEITURA DO ESCOPO</text>
+  <circle cx="54" cy="500" r="12" fill="#16243A"/><text x="54" y="505" text-anchor="middle" class="n">1</text>
+  <text x="76" y="505" class="step">O cliente envia o token de acesso com os escopos que o provedor emitiu.</text>
+  <circle cx="54" cy="530" r="12" fill="#16243A"/><text x="54" y="535" text-anchor="middle" class="n">2</text>
+  <text x="76" y="535" class="step">O gateway compara o escopo do token com o da rota e decide sem consultar o serviço.</text>
+  <text x="780" y="505" class="d">RFC 6749, seção 3.3: lista de cadeias</text>
+  <text x="780" y="527" class="d">com significado definido pelo servidor</text>
+  <text x="780" y="549" class="d">de autorização.</text>
+</svg>
