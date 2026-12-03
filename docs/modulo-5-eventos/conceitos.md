@@ -96,6 +96,61 @@ O campo `event_id` identifica a ocorrência enquanto o campo `exam_id` identific
 
 **Leitura textual da figura:** o painel escuro lista os cinco campos do contrato com um valor de exemplo em cada linha. O campo `event_id` com `evt-001` identifica esta ocorrência e o campo `occurred_at` registra o momento do fato em vez do momento da entrega. O campo `exam_id` com `E-101` identifica o exame enquanto `patient_id` com `P-01` serve de chave de partição no Kafka. O campo `result_reference` com `/resultados/E-101` aponta o laudo sem carregá-lo. Na faixa inferior, duas entregas trazem o mesmo `event_id` e o identificador repetido revela a duplicata ao consumidor.
 
+### Primeiro evento publicado e consumido {#primeiro-evento-publicado-e-consumido}
+
+O exemplo mais simples de mensageria no caso hospitalar tem um produtor, um tópico e um consumidor, sem partições extras nem grupos concorrentes. O programa `alo_mundo.py` da ODA 09 reproduz em Python o modelo de um tópico do Kafka com uma única partição, guardada numa lista na memória. Resultados publica o evento do exame E-101 enquanto Faturamento lê o evento, registra a cobrança e confirma a leitura com o *commit*.
+
+```python
+# codigo/oda-09/alo_mundo.py, linhas 14 a 29
+    print("1. Resultados publica um evento")
+    evento = novo_evento(1, "E-101", "P-01")
+    registro = topico.publicar(evento["patient_id"], evento)
+    for campo, valor in evento.items():
+        print(f"   {campo:<17} {valor}")
+    print(f"   gravado no tópico {topico.nome}, offset {registro.offset}")
+    print(f"   eventos que Faturamento ainda não leu: {topico.atraso('faturamento')}")
+
+    print("\n2. Faturamento lê o evento")
+    for r in topico.ler("faturamento", 0):
+        validar(r.valor)
+        print(f"   recebeu o exame {r.valor['exam_id']} do paciente {r.valor['patient_id']} no offset {r.offset}")
+        print(f"   registra a cobrança do exame {r.valor['exam_id']}")
+        topico.confirmar("faturamento", r)
+        print(f"   confirma a leitura do offset {r.offset} (commit)")
+    print(f"   eventos que Faturamento ainda não leu: {topico.atraso('faturamento')}")
+```
+
+O trecho está no arquivo [`alo_mundo.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/e85a437/codigo/oda-09/alo_mundo.py#L14-L29) do repositório das ODAs, na versão do commit `e85a437`. A saída abaixo é de `python alo_mundo.py`, executado em 03/12/2026 sem nenhuma biblioteca além da biblioteca padrão do Python.
+
+```text
+1. Resultados publica um evento
+   event_id          evt-001
+   occurred_at       2026-12-07T19:01:00-03:00
+   exam_id           E-101
+   patient_id        P-01
+   result_reference  /resultados/E-101
+   gravado no tópico hospital.resultados.v1, offset 0
+   eventos que Faturamento ainda não leu: 1
+
+2. Faturamento lê o evento
+   recebeu o exame E-101 do paciente P-01 no offset 0
+   registra a cobrança do exame E-101
+   confirma a leitura do offset 0 (commit)
+   eventos que Faturamento ainda não leu: 0
+
+3. O evento continua no tópico
+   registros gravados no tópico: 1
+   eventos novos para Faturamento numa segunda leitura: 0
+```
+
+Antes da leitura, Faturamento tinha um evento pendente no tópico `hospital.resultados.v1`. Depois do *commit* do offset 0, o número de eventos pendentes caiu para zero enquanto o tópico continuou com o registro gravado, porque no Kafka ler não apaga o registro. As seções seguintes acrescentam a esse exemplo o broker e as filas, além das partições e dos grupos de consumidores usados nas ODAs 09 e 10.
+
+![Resultados publica o evento do exame E-101 no tópico, Faturamento lê o evento e faz o commit do offset 0. Depois do commit, nenhum evento fica pendente e o registro continua no tópico.](../assets/images/m05-alo-mundo.svg)
+
+*Figura 9 — Alô mundo do Kafka no caso hospitalar. Fonte: curso.*
+
+**Leitura textual da figura:** Resultados atua como produtor e publica o evento do exame E-101 no tópico `hospital.resultados.v1`, que o grava no offset 0. Faturamento atua como consumidor, lê o evento e registra a cobrança do exame antes de fazer o *commit* do offset 0. A faixa inferior mostra o estado depois do *commit*, em que os eventos pendentes para Faturamento passam de 1 para 0 enquanto o tópico continua com 1 registro. Uma segunda leitura do mesmo grupo de Faturamento recebe 0 eventos novos.
+
 ## Broker e mediator
 
 ### Broker
@@ -106,7 +161,7 @@ O broker roteia a mensagem, guarda a mensagem até a entrega e confirma o que en
 
 ![O broker roteia, guarda e confirma a entrega de Resultados para Faturamento e recusa decidir regra e ordenar etapas.](../assets/images/m05-broker-papel.svg)
 
-*Figura 9 — O que o broker faz e o que recusa. Fonte: curso.*
+*Figura 10 — O que o broker faz e o que recusa. Fonte: curso.*
 
 **Leitura textual da figura:** Resultados conhece só o canal e publica no broker, que roteia para as filas, guarda a mensagem até a entrega e confirma o que entregou. Faturamento recebe a mensagem entregue pelo broker. A faixa inferior mostra as duas responsabilidades que o broker recusa, que são decidir a regra de cobrança e ordenar as etapas do processo.
 
@@ -118,7 +173,7 @@ O diagrama de sequência a seguir acompanha o exame desde a solicitação no Ate
 
 ![Diagrama de sequência em que Atendimento, Coleta, Laboratório e Resultados publicam fatos adiante com cópia para Notificação.](../assets/images/m05-broker-coreografia.svg)
 
-*Figura 10 — Cadeia de reações sob um broker no ciclo do exame. Fonte: curso.*
+*Figura 11 — Cadeia de reações sob um broker no ciclo do exame. Fonte: curso.*
 
 **Leitura textual da figura:** Atendimento publica `SolicitacaoDeExameRegistrada` e Coleta reage ao fato publicado pelo Atendimento. Coleta publica `AmostraColetada` e o Laboratório reage, depois o Laboratório publica `AnaliseConcluida` e Resultados reage. Resultados publica `ResultadoLaboratorialDisponibilizado` e Notificação avisa o paciente. Coleta, Laboratório e Resultados também publicam uma cópia do próprio fato para Notificação, desenhada com setas tracejadas que seguem adiante como todas as outras.
 
@@ -130,7 +185,7 @@ Na rede hospitalar, um resultado que não respeita o contrato segue para a fila 
 
 ![Um resultado laboratorial disponível é publicado no broker, entregue ao consumidor de Faturamento, verificado por idempotência e enviado à DLQ se inválido.](../assets/images/m05-fluxo-eventos.png)
 
-*Figura 11 — Publicação, consumo, idempotência e fila de erros. Fonte: curso.*
+*Figura 12 — Publicação, consumo, idempotência e fila de erros. Fonte: curso.*
 
 **Leitura textual da figura:** o laboratório publica o fato do resultado disponível no broker, que entrega uma cópia ao consumidor de Faturamento. Antes de produzir efeito, o consumidor consulta o registro de idempotência para impedir uma cobrança duplicada do mesmo exame. Uma mensagem inválida ou que não possa ser processada segue para a DLQ, onde fica visível para diagnóstico e reprocessamento controlado.
 
@@ -152,7 +207,7 @@ A concentração deixa o processo escrito num único lugar, legível e auditáve
 
 ![Diagrama de sequência em que o Coordenador pede cada etapa do exame, espera a resposta e por fim manda Notificação avisar.](../assets/images/m05-mediator-orquestracao.svg)
 
-*Figura 12 — Ciclo do exame sob um mediator. Fonte: curso.*
+*Figura 13 — Ciclo do exame sob um mediator. Fonte: curso.*
 
 **Leitura textual da figura:** Atendimento envia a solicitação ao Coordenador, que pede a Coleta que colete a amostra e espera a resposta de amostra coletada. Em seguida o Coordenador pede ao Laboratório que analise e espera a resposta de análise concluída. Depois pede a Resultados que libere o resultado e espera a confirmação antes de mandar Notificação avisar o paciente. Cada seta de ida tem uma seta tracejada de volta, porque o Coordenador só passa à etapa seguinte depois da resposta da etapa atual.
 
@@ -165,13 +220,13 @@ As ferramentas a seguir exercem o papel de mediator, cada uma com o próprio mod
 
 ### Comparação dos dois padrões
 
-A diferença entre os padrões aparece quando uma etapa falha. Sob o broker da Figura 10, se o Laboratório cair, a fila do Laboratório cresce sem que nenhum serviço decida o que fazer até um alerta disparar. Sob o mediator da Figura 12, o Coordenador espera a resposta da análise e decide entre nova tentativa, nova coleta ou cancelamento quando o prazo vence.
+A diferença entre os padrões aparece quando uma etapa falha. Sob o broker da Figura 11, se o Laboratório cair, a fila do Laboratório cresce sem que nenhum serviço decida o que fazer até um alerta disparar. Sob o mediator da Figura 13, o Coordenador espera a resposta da análise e decide entre nova tentativa, nova coleta ou cancelamento quando o prazo vence.
 
-Depois do resultado disponibilizado, Faturamento e Notificação reagem de forma independente sem que uma reação comande a outra, de modo que o broker atende bem a esse caso. O cancelamento de um exame já coletado exige estornar a cobrança, descartar a amostra e registrar a justificativa numa ordem com compensação. Esse cancelamento pede a coordenação central do mediator da Figura 12.
+Depois do resultado disponibilizado, Faturamento e Notificação reagem de forma independente sem que uma reação comande a outra, de modo que o broker atende bem a esse caso. O cancelamento de um exame já coletado exige estornar a cobrança, descartar a amostra e registrar a justificativa numa ordem com compensação. Esse cancelamento pede a coordenação central do mediator da Figura 13.
 
 ![Sob o broker, a fila do Laboratório cresce sem decisão. Sob o mediator, o Coordenador escolhe entre tentar de novo, nova coleta e cancelar.](../assets/images/m05-broker-mediator-falha.svg)
 
-*Figura 13 — Falha do Laboratório sob broker e sob mediator. Fonte: curso.*
+*Figura 14 — Falha do Laboratório sob broker e sob mediator. Fonte: curso.*
 
 **Leitura textual da figura:** na faixa do broker, Coleta publicou o fato e seguiu adiante enquanto a fila do Laboratório cresce com o Laboratório fora do ar. Nenhum serviço decide nada até um alerta disparar para a equipe responsável. Na faixa do mediator, o Coordenador pede a análise ao Laboratório fora do ar, espera e vê o prazo vencer. Três caixas mostram que o Coordenador pode tentar de novo, pedir nova coleta ou cancelar o exame.
 
@@ -187,7 +242,7 @@ A confirmação ocorre depois da validação e da gravação da cobrança no ban
 
 ![Resultados publica na fila billing.resultados.v1 e duas réplicas de Faturamento repartem os exames.](../assets/images/m05-fila-trabalho.svg)
 
-*Figura 14 — Fila de trabalho de Faturamento. Fonte: curso.*
+*Figura 15 — Fila de trabalho de Faturamento. Fonte: curso.*
 
 **Leitura textual da figura:** Resultados publica na fila `billing.resultados.v1`, que guarda os exames E-101 a E-104 à espera de processamento. Duas réplicas de Faturamento repartem o trabalho, de modo que a réplica 1 recebe E-101 e a réplica 2 recebe E-102. A faixa inferior mostra a sequência em que a réplica recebe a mensagem, grava a cobrança, confirma e a mensagem sai da fila. A nota final registra que uma queda entre gravar e confirmar provoca nova entrega da mesma mensagem.
 
@@ -199,7 +254,7 @@ O tópico não transforma os consumidores numa única equipe nem lhes dá o mesm
 
 ![Resultados publica uma vez na exchange hospital.events, que copia a mensagem para as filas de Faturamento, Notificação e Auditoria.](../assets/images/m05-topico-copias.svg)
 
-*Figura 15 — Tópico que copia a publicação para várias filas. Fonte: curso.*
+*Figura 16 — Tópico que copia a publicação para várias filas. Fonte: curso.*
 
 **Leitura textual da figura:** Resultados publica uma vez na *exchange* do tipo *topic* chamada `hospital.events`, que copia a mensagem para três filas. A fila `billing.resultados.v1` entrega a Faturamento enquanto a fila de Notificação entrega a Notificação e a fila de Auditoria entrega a Auditoria. A frase final registra que cada fila recebe a própria cópia e que cada consumidor confirma a sua.
 
@@ -211,7 +266,7 @@ Além de permitir que dois grupos leiam a mesma sequência em ritmos diferentes,
 
 ![Uma partição com offsets 0 a 9. Os dois primeiros foram descartados. Faturamento lê o offset 7 e Auditoria relê a partir do offset 2.](../assets/images/m05-log-distribuido.svg)
 
-*Figura 16 — Log distribuído com posições de leitura próprias. Fonte: curso.*
+*Figura 17 — Log distribuído com posições de leitura próprias. Fonte: curso.*
 
 **Leitura textual da figura:** uma partição do log `hospital.resultados.v1` tem registros numerados do offset 0 ao 9. Os offsets 0 e 1 passaram do prazo de guarda e foram descartados. Faturamento lê o offset 7 enquanto Auditoria relê a partir do offset 2. Novos registros entram no fim do log a cada publicação de Resultados. A faixa inferior resume que a leitura não apaga o registro, que cada grupo guarda a própria posição e que o recuo da posição permite reprocessar.
 
@@ -221,7 +276,7 @@ A fila reparte trabalho entre réplicas e remove a mensagem confirmada, enquanto
 
 ![Três colunas comparam fila, tópico e log distribuído pela cópia, pela confirmação e pelo momento em que a mensagem sai.](../assets/images/m05-fila-topico-log.svg)
 
-*Figura 17 — Comparação entre fila, tópico e log distribuído. Fonte: curso.*
+*Figura 18 — Comparação entre fila, tópico e log distribuído. Fonte: curso.*
 
 **Leitura textual da figura:** a coluna da fila mostra que ela reparte o trabalho com uma cópia por mensagem disputada pelas réplicas e removida ao confirmar. A coluna do tópico mostra que ele copia para filas com uma cópia por assinante e que cada fila remove a sua cópia depois da confirmação. A coluna do log mostra que ele guarda em sequência um registro para todos os grupos com um offset por grupo e descarta pelo prazo.
 
@@ -237,7 +292,7 @@ No caso hospitalar, Resultados publica com a chave `patient_id` e os resultados 
 
 ![Seis eventos de três pacientes distribuídos em três partições pelo CRC32 do patient_id.](../assets/images/m05-particao-por-chave.svg)
 
-*Figura 18 — Partição escolhida pela chave patient_id. Fonte: curso.*
+*Figura 19 — Partição escolhida pela chave patient_id. Fonte: curso.*
 
 **Leitura textual da figura:** Resultados publica seis eventos com a chave `patient_id` na ordem E-101 de P-01 seguido de E-102 de P-02 e E-103 de P-01. Os três últimos são E-104 de P-03 seguido de E-105 de P-02 e E-106 de P-01. O CRC32 de P-01 módulo 3 resulta na partição 0, que recebe E-101 no offset 0 seguido de E-103 no offset 1 e E-106 no offset 2. P-03 vai para a partição 1 com E-104 no offset 0 enquanto P-02 vai para a partição 2 com E-102 e E-105 nos offsets 0 e 1. Os números vêm da execução do programa `demo_chave_e_grupos.py` da ODA 09.
 
@@ -249,7 +304,7 @@ O número de partições limita o paralelismo do grupo, porque num tópico com t
 
 ![O grupo faturamento divide as três partições entre dois membros. O grupo notificacao lê as três partições com um membro.](../assets/images/m05-grupos-de-consumidores.svg)
 
-*Figura 19 — Dois grupos de consumidores no mesmo tópico. Fonte: curso.*
+*Figura 20 — Dois grupos de consumidores no mesmo tópico. Fonte: curso.*
 
 **Leitura textual da figura:** o tópico `hospital.resultados.v1` aparece ao centro com três partições ligadas aos dois grupos. À esquerda, no grupo `faturamento`, o membro `faturamento-1` lê as partições 0 e 1 e o membro `faturamento-2` lê a partição 2. À direita, no grupo `notificacao`, o membro `notificacao-1` lê as três partições com offsets próprios. A faixa inferior mostra um quarto membro do grupo de Faturamento que ficaria sem partição para ler.
 
@@ -259,7 +314,7 @@ Sempre que um membro entra no grupo ou sai dele, o coordenador do grupo refaz a 
 
 ![Três etapas do grupo faturamento-escala na ODA 10. Com um membro, m1 lê as três partições. Com três membros, cada um lê uma partição.](../assets/images/m05-rebalanceamento.svg)
 
-*Figura 20 — Rebalanceamento de um para três membros. Fonte: curso.*
+*Figura 21 — Rebalanceamento de um para três membros. Fonte: curso.*
 
 **Leitura textual da figura:** a figura reproduz a captura da ODA 10 para o grupo `faturamento-escala`, em que m1 entra primeiro e recebe as partições 0, 1 e 2. Quando m2 entra, m1 fica com as partições 0 e 1 e m2 fica com a partição 2. Quando m3 entra, m1 fica com a partição 1 enquanto m2 fica com a 2 e m3 com a 0. A nota final registra que uma segunda execução terminou com outra divisão, porque a atribuição das partições não é fixa.
 
@@ -269,7 +324,7 @@ O consumidor declara que terminou um registro ao **confirmar o offset**, operaç
 
 ![Na primeira execução, E-102 é cobrado e o processo cai antes de confirmar. Na segunda, E-102 é entregue de novo.](../assets/images/m05-commit-e-reentrega.svg)
 
-*Figura 21 — Confirmação do offset e reentrega. Fonte: curso.*
+*Figura 22 — Confirmação do offset e reentrega. Fonte: curso.*
 
 **Leitura textual da figura:** na execução 1 do grupo de Faturamento, o offset 0 com E-101 é cobrado e confirmado antes de o consumidor ler o offset 1. O offset 1 com E-102 é cobrado e o processo cai antes de confirmar, de modo que o offset 2 com E-103 não chega a ser lido. O último registro confirmado é o do offset 0 e o próximo a ler é o do offset 1. Na execução 2, no mesmo grupo, E-102 é entregue de novo e E-103 é cobrado e confirmado. O consumidor ingênuo termina com duas cobranças de E-102 enquanto o idempotente termina com uma.
 
@@ -281,7 +336,7 @@ No caso hospitalar, o atraso do grupo de Faturamento informa quantos resultados 
 
 ![Três partições com um registro pendente em cada uma. O atraso total do grupo faturamento é 3.](../assets/images/m05-atraso-do-grupo.svg)
 
-*Figura 22 — Atraso do grupo por partição. Fonte: curso.*
+*Figura 23 — Atraso do grupo por partição. Fonte: curso.*
 
 **Leitura textual da figura:** a figura reproduz a captura da ODA 10 depois de três publicações novas no tópico `hospital.resultados.v1`. A partição 0 tem fim do log em 4 e offset confirmado em 3, enquanto a partição 1 tem fim em 2 e confirmado em 1. A partição 2 tem fim em 3 e confirmado em 2, de modo que cada partição tem um registro pendente marcado em vermelho e o atraso total do grupo de Faturamento é 3.
 
@@ -297,7 +352,7 @@ A vazão de cada tecnologia depende do tamanho da mensagem e da política de con
 
 ![Quatro colunas com as características de RabbitMQ, Apache Kafka, ActiveMQ e serviços gerenciados.](../assets/images/m05-tecnologias-mensageria.svg)
 
-*Figura 23 — Quatro famílias de tecnologia de mensageria. Fonte: curso.*
+*Figura 24 — Quatro famílias de tecnologia de mensageria. Fonte: curso.*
 
 **Leitura textual da figura:** a coluna do RabbitMQ lista roteamento por *exchange*, filas de trabalho, saída da mensagem ao confirmar e fila de erros nativa. A coluna do Apache Kafka lista log com retenção, partições e grupos, leitura que não apaga e releitura por offset. A coluna do ActiveMQ lista filas e tópicos, padrão JMS, protocolos variados e uso em Java corporativo. A coluna dos serviços gerenciados lista SNS com filas SQS, EventBridge e Pub/Sub, operação pelo provedor e dependência do provedor. A frase final registra que o caso hospitalar usou RabbitMQ na fila de Faturamento e Kafka nas ODAs 09 e 10.
 
@@ -311,7 +366,7 @@ A consistência eventual não dispensa o tratamento de erro, porque a equipe dec
 
 ![Linha do tempo de um resultado. A cobrança fica pendente entre 19:01 e 19:03 e os estados convergem às 19:04.](../assets/images/m05-consistencia-eventual.svg)
 
-*Figura 24 — Consistência eventual na linha do tempo de um resultado. Fonte: curso.*
+*Figura 25 — Consistência eventual na linha do tempo de um resultado. Fonte: curso.*
 
 **Leitura textual da figura:** às 19:01 Resultados publica e o médico vê o resultado enquanto a cobrança fica pendente até 19:03. Às 19:03 Faturamento registra a cobrança e às 19:04 Notificação avisa o paciente, quando os estados convergem. A faixa inferior lista as três decisões da equipe sobre a tela do pendente, o atraso aceitável e a investigação da fila parada.
 
@@ -323,7 +378,7 @@ A hora de recebimento não serve de verdade histórica, porque uma projeção qu
 
 ![A versão 2 de um resultado chega a Auditoria antes da versão 1. Abaixo, três regras protegem a projeção.](../assets/images/m05-tempo-e-ordem.svg)
 
-*Figura 25 — Ordem do fato e ordem de chegada. Fonte: curso.*
+*Figura 26 — Ordem do fato e ordem de chegada. Fonte: curso.*
 
 **Leitura textual da figura:** a versão 1 de um resultado ocorreu às 19:01 e a versão 2, com laudo retificado, ocorreu às 19:20. A versão 2 chega antes a Auditoria e a versão 1 chega depois, marcada como atrasada. A faixa inferior mostra as três regras que protegem a projeção, que são versão por exame, sequência por chave e precedência declarada. A frase final registra que a hora de recebimento não serve de verdade histórica para Auditoria.
 
@@ -333,6 +388,6 @@ A revisão de uma integração orientada por eventos parte de sete perguntas que
 
 ![Sete quadros com as perguntas de revisão e a resposta de cada uma no caso hospitalar.](../assets/images/m05-perguntas-de-revisao.svg)
 
-*Figura 26 — Perguntas de revisão de uma integração por eventos. Fonte: curso.*
+*Figura 27 — Perguntas de revisão de uma integração por eventos. Fonte: curso.*
 
 **Leitura textual da figura:** sete quadros numerados trazem a pergunta de revisão e a resposta correspondente no caso hospitalar. O fato é um evento em vez de um comando e o dono do contrato é Resultados. O efeito de negócio é a cobrança única e a chave da ordem é `patient_id`. A duplicação é possível entre gravar e confirmar. O dado que circula é a referência ao laudo em vez do laudo. A falha aparece no atraso do grupo, na rejeição pelo contrato e na DLQ de Faturamento.

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 425" role="img" aria-labelledby="title desc">
+  <title id="title">Alô mundo do Kafka no caso hospitalar</title>
+  <desc id="desc">Resultados, no papel de produtor, publica o evento do exame E-101 no tópico hospital.resultados.v1, que o grava no offset 0. Faturamento, no papel de consumidor, lê o evento e registra a cobrança. Em seguida faz o commit do offset 0. Depois do commit, os eventos pendentes para Faturamento passam de 1 para 0, o tópico continua com 1 registro e uma segunda leitura do grupo não recebe eventos novos.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="425" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">ALÔ MUNDO · UM EVENTO PUBLICADO E CONSUMIDO</text>
+  <rect x="40" y="70" width="200" height="90" rx="12" fill="#2A8A9B"/>
+  <text x="140.0" y="110.0" text-anchor="middle" class="w">Resultados</text>
+  <text x="140.0" y="132.0" text-anchor="middle" class="wd">produtor</text>
+  <line x1="240" y1="115" x2="316" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="278.0" y="105.0" text-anchor="middle" class="d">1 · publica</text>
+  <rect x="320" y="60" width="380" height="110" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="510" y="86" text-anchor="middle" class="m">hospital.resultados.v1</text>
+  <rect x="340" y="100" width="160" height="52" rx="6" fill="#2A8A9B"/>
+  <text x="420.0" y="131.0" text-anchor="middle" class="n">offset 0 · E-101</text>
+  <rect x="516" y="100" width="164" height="52" rx="6" fill="#FFFFFF" stroke="#5FC0D1" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="598.0" y="131.0" text-anchor="middle" class="d">próximo registro</text>
+  <line x1="700" y1="115" x2="776" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="738.0" y="105.0" text-anchor="middle" class="d">2 · lê</text>
+  <rect x="780" y="70" width="280" height="90" rx="12" class="card"/>
+  <text x="920.0" y="110.0" text-anchor="middle" class="t">Faturamento</text>
+  <text x="920.0" y="132.0" text-anchor="middle" class="d">consumidor · registra a cobrança</text>
+  <path d="M920 160 L920 210 L420 210 L420 156" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="670" y="232" text-anchor="middle" class="ok">3 · commit do offset 0</text>
+  <line x1="40" y1="270" x2="1060" y2="270" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="304" text-anchor="start" class="zone">DEPOIS DO COMMIT</text>
+  <rect x="40" y="324" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="202.5" y="357.0" text-anchor="middle" class="t">pendentes para Faturamento</text>
+  <text x="202.5" y="379.0" text-anchor="middle" class="d">1 antes e 0 depois</text>
+  <rect x="385" y="324" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="547.5" y="357.0" text-anchor="middle" class="t">registros no tópico</text>
+  <text x="547.5" y="379.0" text-anchor="middle" class="d">continua 1</text>
+  <rect x="730" y="324" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="892.5" y="357.0" text-anchor="middle" class="t">segunda leitura do grupo</text>
+  <text x="892.5" y="379.0" text-anchor="middle" class="d">0 eventos novos</text>
+</svg>

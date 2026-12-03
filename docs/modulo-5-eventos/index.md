@@ -16,7 +16,7 @@ Ao final, você será capaz de distinguir evento, comando e mensagem pela inten�
 
 ## Percurso de aprendizagem
 
-1. Em [Conceitos](conceitos.md), partimos do estilo e do vocabulário: evento, comando, mensagem, broker, mediator, fila, tópico e log distribuído, com partição, grupo de consumidores e atraso do grupo usados nas ODAs 09 e 10.
+1. Em [Conceitos](conceitos.md), partimos do estilo e do vocabulário: evento, comando, mensagem, broker, mediator, fila, tópico e log distribuído, com um primeiro evento publicado e consumido em código e com partição, grupo de consumidores e atraso do grupo usados nas ODAs 09 e 10.
 2. Em [Padrões e decisões](padroes-e-decisoes.md), tratamos entrega, idempotência, ordenação, contrato e o que fazer com a mensagem que falha, com o código e a saída das ODAs 09 e 10.
 3. Em [Exemplo arquitetural](exemplo-arquitetural.md), acompanhamos um resultado de exame gerar uma única cobrança, com o código que sustenta isso.
 4. Em [Estudo de caso](estudo-de-caso.md), avaliamos a migração de uma cadeia síncrona para mensageria e dois incidentes que vieram depois.

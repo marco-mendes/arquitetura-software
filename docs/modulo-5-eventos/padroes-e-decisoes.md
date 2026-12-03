@@ -2,7 +2,7 @@
 
 Os exemplos desta página usam o caso do módulo, a plataforma de uma rede hospitalar fictícia. Quando o resultado de um exame fica disponível, o serviço Resultados publica o evento `ResultadoLaboratorialDisponibilizado.v1`. Faturamento reage a esse evento registrando a cobrança administrativa do exame. Notificação reage ao mesmo evento preparando o aviso ao paciente sem depender de Faturamento.
 
-Os programas citados estão nas pastas `codigo/oda-09` e `codigo/oda-10` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software), na versão do commit `8e8890b`. A pasta `codigo/oda-09` usa apenas a biblioteca padrão do Python e reproduz um tópico particionado em memória. As saídas desses programas vêm de execução local com Python 3.13 em 03/12/2026. A pasta `codigo/oda-10` inicia com Docker Compose um broker Apache Kafka 4.2.2 e um contêiner cliente com a biblioteca `confluent-kafka` 2.16.0. As saídas dessa pasta vêm da subpasta `capturas`, gravada numa execução real com Docker em 03/12/2026.
+Os programas citados estão nas pastas `codigo/oda-09` e `codigo/oda-10` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software), na versão do commit `e85a437`. A pasta `codigo/oda-09` usa apenas a biblioteca padrão do Python e reproduz um tópico particionado em memória. As saídas desses programas vêm de execução local com Python 3.13 em 03/12/2026. A pasta `codigo/oda-10` inicia com Docker Compose um broker Apache Kafka 4.2.2 e um contêiner cliente com a biblioteca `confluent-kafka` 2.16.0. As saídas dessa pasta vêm da subpasta `capturas`, gravada numa execução real com Docker em 03/12/2026.
 
 ## Entrega pelo menos uma vez e idempotência
 
@@ -37,7 +37,7 @@ class FaturamentoIdempotente(FaturamentoIngenuo):
         return "cobrança registrada"
 ```
 
-O trecho está no arquivo [`faturamento.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/8e8890b/codigo/oda-09/faturamento.py#L33-L41). A saída abaixo é de `python demo_reentrega.py`, primeiro com o consumidor ingênuo e depois com o idempotente.
+O trecho está no arquivo [`faturamento.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/e85a437/codigo/oda-09/faturamento.py#L33-L41). A saída abaixo é de `python demo_reentrega.py`, primeiro com o consumidor ingênuo e depois com o idempotente.
 
 ```text
 FaturamentoIngenuo
@@ -117,7 +117,7 @@ A [partição](conceitos.md#particao-grupo-de-consumidores-e-atraso) de um regis
         return registro
 ```
 
-O trecho está no arquivo [`log_particionado.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/8e8890b/codigo/oda-09/log_particionado.py#L33-L40). A saída abaixo reproduz as seções [2] a [4] da execução de `verificar_kafka.py` no broker Kafka, com seis resultados de três pacientes publicados num tópico de três partições.
+O trecho está no arquivo [`log_particionado.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/e85a437/codigo/oda-09/log_particionado.py#L33-L40). A saída abaixo reproduz as seções [2] a [4] da execução de `verificar_kafka.py` no broker Kafka, com seis resultados de três pacientes publicados num tópico de três partições.
 
 ```text
 [2] Roteamento por chave, chave = patient_id

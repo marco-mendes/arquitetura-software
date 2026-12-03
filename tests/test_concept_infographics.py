@@ -20,7 +20,7 @@ class ConceptInfographicsTest(unittest.TestCase):
             ("modulo-3-servicos/conceitos.md", "../assets/images/m03-propriedade-dados.png", 4),
             ("modulo-4-governanca/conceitos.md", "../assets/images/m04-governanca-observavel.png", 27),
             ("modulo-5-eventos/conceitos.md", "../assets/images/m05-caso-resultado-laboratorial.svg", 1),
-            ("modulo-5-eventos/conceitos.md", "../assets/images/m05-fluxo-eventos.png", 11),
+            ("modulo-5-eventos/conceitos.md", "../assets/images/m05-fluxo-eventos.png", 12),
             ("modulo-6-nuvem/exemplo-arquitetural.md", "../assets/images/m06-resiliencia-nuvem.png", 7),
         )
         for page_name, reference, number in figures:
