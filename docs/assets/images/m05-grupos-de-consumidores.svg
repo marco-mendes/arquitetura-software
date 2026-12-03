@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 510" role="img" aria-labelledby="title desc">
+  <title id="title">Dois grupos de consumidores no mesmo tópico</title>
+  <desc id="desc">O tópico hospital.resultados.v1 tem três partições. No grupo faturamento, faturamento-1 lê as partições 0 e 1 e faturamento-2 lê a partição 2. No grupo notificacao, notificacao-1 lê as três partições. Cada grupo lê o tópico inteiro com offsets próprios. Um quarto membro do grupo faturamento ficaria sem partição, porque o número de partições limita o paralelismo e cada partição tem um único leitor por vez dentro do grupo.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="510" fill="#FFFFFF"/>
+  <text x="550" y="40" text-anchor="middle" class="zone">TÓPICO HOSPITAL.RESULTADOS.V1</text>
+  <rect x="450" y="64" width="200" height="64" rx="12" fill="#2A8A9B"/>
+  <text x="550.0" y="101.0" text-anchor="middle" class="w">partição 0</text>
+  <rect x="450" y="154" width="200" height="64" rx="12" fill="#2A8A9B"/>
+  <text x="550.0" y="191.0" text-anchor="middle" class="w">partição 1</text>
+  <rect x="450" y="244" width="200" height="64" rx="12" fill="#2A8A9B"/>
+  <text x="550.0" y="281.0" text-anchor="middle" class="w">partição 2</text>
+  <rect x="40" y="40" width="330" height="300" rx="12" class="bound"/>
+  <text x="60" y="66" text-anchor="start" class="zone">GRUPO FATURAMENTO</text>
+  <rect x="80" y="90" width="250" height="70" rx="12" class="card"/>
+  <text x="205.0" y="120.0" text-anchor="middle" class="t">faturamento-1</text>
+  <text x="205.0" y="142.0" text-anchor="middle" class="d">partições 0 e 1</text>
+  <rect x="80" y="230" width="250" height="70" rx="12" class="card"/>
+  <text x="205.0" y="260.0" text-anchor="middle" class="t">faturamento-2</text>
+  <text x="205.0" y="282.0" text-anchor="middle" class="d">partição 2</text>
+  <rect x="730" y="40" width="330" height="300" rx="12" class="bound"/>
+  <text x="750" y="66" text-anchor="start" class="zone">GRUPO NOTIFICACAO</text>
+  <rect x="770" y="151" width="250" height="70" rx="12" class="card"/>
+  <text x="895.0" y="181.0" text-anchor="middle" class="t">notificacao-1</text>
+  <text x="895.0" y="203.0" text-anchor="middle" class="d">partições 0, 1 e 2</text>
+  <path d="M450 96 L334 118" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M450 186 L334 132" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M450 276 L334 265" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M650 96 L766 166" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <path d="M650 186 L766 176" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <path d="M650 276 L766 186" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="550" y="372" text-anchor="middle" class="t">Cada grupo lê o tópico inteiro com offsets próprios.</text>
+  <line x1="40" y1="400" x2="1060" y2="400" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="40" y="420" width="360" height="64" rx="12" class="bound"/>
+  <text x="220.0" y="447.0" text-anchor="middle" class="t">faturamento-3, um quarto membro</text>
+  <text x="220.0" y="469.0" text-anchor="middle" class="d">ficaria sem partição</text>
+  <text x="430" y="448" text-anchor="start" class="t">O número de partições limita o paralelismo do grupo.</text>
+  <text x="430" y="472" text-anchor="start" class="d">Dentro do grupo, cada partição tem um único leitor por vez.</text>
+</svg>

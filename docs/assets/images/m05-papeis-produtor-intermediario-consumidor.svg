@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" role="img" aria-labelledby="title desc">
+  <title id="title">Produtor, intermediário e consumidores</title>
+  <desc id="desc">Resultados, no papel de produtor, afirma o fato e publica no intermediário, que pode ser um broker ou um mediator. O intermediário faz a mensagem chegar a Faturamento e a Notificação. Uma caixa tracejada indica que pode haver nenhum, um ou vários consumidores. O produtor não sabe quantos consumidores existem nem quais são.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="340" fill="#FFFFFF"/>
+  <rect x="40" y="80" width="260" height="140" rx="12" fill="#2A8A9B"/>
+  <text x="170.0" y="135.0" text-anchor="middle" class="w">Produtor</text>
+  <text x="170.0" y="157.0" text-anchor="middle" class="wd">Resultados</text>
+  <text x="170.0" y="177.0" text-anchor="middle" class="wd">afirma o fato e encerra</text>
+  <line x1="300" y1="150" x2="396" y2="150" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="348.0" y="140.0" text-anchor="middle" class="d">publica</text>
+  <rect x="400" y="80" width="300" height="140" rx="12" fill="#16243A"/>
+  <text x="550.0" y="135.0" text-anchor="middle" class="w">Intermediário</text>
+  <text x="550.0" y="157.0" text-anchor="middle" class="wd">broker ou mediator</text>
+  <text x="550.0" y="177.0" text-anchor="middle" class="wd">faz a mensagem chegar</text>
+  <rect x="800" y="50" width="260" height="56" rx="12" class="card"/>
+  <text x="930.0" y="83.0" text-anchor="middle" class="t">Faturamento</text>
+  <path d="M700 150 L750 150 L750 78 L796 78" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="800" y="120" width="260" height="56" rx="12" class="card"/>
+  <text x="930.0" y="153.0" text-anchor="middle" class="t">Notificação</text>
+  <path d="M700 150 L750 150 L750 148 L796 148" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="800" y="190" width="260" height="56" rx="12" class="bound"/>
+  <text x="930.0" y="223.0" text-anchor="middle" class="t">nenhum, um ou vários</text>
+  <path d="M700 150 L750 150 L750 218 L796 218" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="800" y="36" text-anchor="start" class="zone">CONSUMIDORES</text>
+  <line x1="40" y1="270" x2="1060" y2="270" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="550" y="306" text-anchor="middle" class="t">O produtor não sabe quantos consumidores existem nem quais são.</text>
+</svg>

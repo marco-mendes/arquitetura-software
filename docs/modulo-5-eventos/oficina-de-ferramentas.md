@@ -17,7 +17,7 @@ O laboratório usa apenas dados inventados e nada sai da sua máquina. Kafka nã
 
 ![Entrega duplicada tratada com idempotência e mensagem inválida encaminhada à DLQ](../assets/images/m05-oficina-idempotencia-dlq.png)
 
-*Figura 17 — Entrega duplicada com uma única cobrança e mensagem inválida visível na fila de erros. Fonte: curso.*
+*Figura 1 — Entrega duplicada com uma única cobrança e mensagem inválida visível na fila de erros. Fonte: curso.*
 
 **Leitura textual da figura:** `publicador.py` publica o evento e origina três caminhos. Nos dois primeiros, a mesma mensagem `ResultadoLaboratorialDisponibilizadoV1` com `event_id: A42` é entregue duas vezes e percorre `hospital.events`, depois `billing.resultados.v1`, até o consumidor. O banco `processed-events.sqlite3` registra duas tentativas e um único efeito, que é a idempotência funcionando. No terceiro caminho, uma mensagem fora do contrato é barrada na validação, nunca entra em `hospital.events` e segue para `hospital.events.dlx` e `billing.resultados.v1.dlq`, onde fica disponível para inspeção.
 
@@ -50,7 +50,7 @@ flowchart TB
 
 **Texto alternativo:** o publicador envia à exchange, que entrega à fila, e o consumidor decide em dois passos: primeiro se o schema é válido, encaminhando o inválido à fila de erros, e depois se o identificador do evento já foi processado, gravando efeito apenas na primeira vez.
 
-*Figura 18 — As duas decisões do consumidor, na ordem em que ele as toma. Fonte: curso.*
+*Figura 2 — As duas decisões do consumidor, na ordem em que ele as toma. Fonte: curso.*
 
 **Leitura textual:** o publicador afirma um fato e o entrega à exchange, que o roteia para a fila de trabalho. O consumidor então decide duas coisas, em ordem. A primeira é se a mensagem cumpre o schema. Quando não cumpre, ela segue para a dead-letter exchange e daí para a fila de erros, onde fica disponível para inspeção em vez de desaparecer ou voltar em laço. Quando cumpre, vem a segunda decisão: se aquele identificador de evento já foi processado antes. Na primeira vez, o consumidor grava a tentativa e o efeito de negócio, e imprime processado com uma tentativa. Na repetição, ele grava apenas a tentativa, e imprime não processado com duas tentativas. A ordem importa: validar antes de consultar o registro de idempotência evita gravar identificador de mensagem que nunca deveria ter entrado.
 
@@ -221,7 +221,7 @@ if __name__ == "__main__":
     main()
 ```
 
-O `consumidor.py` é o arquivo central da oficina, e é nele que as duas decisões da Figura 18 estão escritas.
+O `consumidor.py` é o arquivo central da oficina, e é nele que as duas decisões da Figura 2 estão escritas.
 
 [`src/hospital/eventos/consumidor.py`](https://github.com/marco-mendes/arquitetura-software/blob/main/oficinas/modulo-5/src/hospital/eventos/consumidor.py)
 

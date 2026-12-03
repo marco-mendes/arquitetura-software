@@ -308,9 +308,9 @@ Qual é a diferença entre um evento e um comando?
 Qual é a forma correta de nomear um evento, segundo o módulo?
 
 - (a) GerarCobranca, com verbo no infinitivo.
-- (b) ProcessarPedidoAgora, com verbo no imperativo.
-- (c) PedidoRealizado.v1, com verbo no particípio e linguagem do domínio.
-- (d) PedidoService.publish, com o nome da classe que publica.
+- (b) ProcessarResultadoAgora, com verbo no imperativo.
+- (c) ResultadoLaboratorialDisponibilizado.v1, com verbo no particípio e linguagem do domínio.
+- (d) ResultadoService.publish, com o nome da classe que publica.
 
 #### Questão 3 [Simples]
 
@@ -397,16 +397,16 @@ O evento de resultado de exame carrega apenas result_reference, sem incluir o la
 
 #### Questão 12 [Média]
 
-Depois do evento de pedido, Crédito pode aprovar um limite e Notificação pode preparar um aviso, sem que uma reação dependa da outra. Qual padrão é adequado?
+Depois do evento de resultado disponibilizado, Faturamento pode registrar a cobrança e Notificação pode preparar o aviso ao paciente, sem que uma reação dependa da outra. Qual padrão é adequado?
 
 - (a) Mediator, porque toda reação precisa de coordenação central.
 - (b) Chamada síncrona em cadeia, para garantir a ordem.
-- (c) Transação distribuída entre Crédito e Notificação.
+- (c) Transação distribuída entre Faturamento e Notificação.
 - (d) Broker, porque nenhuma reação precisa comandar a outra e cada serviço reage de forma independente.
 
 #### Questão 13 [Média]
 
-Após o pedido ser publicado, a tela de status mostra confirmação enquanto Faturamento ainda não criou a cobrança. Como o módulo chama essa situação, e o que ela exige da equipe?
+Após o resultado ser publicado, a tela do médico mostra o resultado enquanto Faturamento ainda não criou a cobrança. Como o módulo chama essa situação, e o que ela exige da equipe?
 
 - (a) Inconsistência permanente, corrigida por rollback.
 - (b) Consistência eventual, que exige decidir como informar o estado pendente, quanto tempo é aceitável, como reprocessar e quem investiga atrasos.
@@ -435,7 +435,7 @@ Um evento chega com um campo obrigatório ausente. O que o consumidor deve fazer
 
 #### Questão 16 [Difícil]
 
-Um serviço grava o pedido no banco e, em seguida, publica o evento no broker. Qual problema essa sequência cria, e qual padrão o módulo recomenda?
+Resultados grava o resultado no banco e, em seguida, publica o evento no broker. Qual problema essa sequência cria, e qual padrão o módulo recomenda?
 
 - (a) Problema de ordenação, resolvido com uma partição única.
 - (b) Problema de latência, resolvido com payload completo.
@@ -444,12 +444,12 @@ Um serviço grava o pedido no banco e, em seguida, publica o evento no broker. Q
 
 #### Questão 17 [Difícil]
 
-No Kafka, a equipe escolheu pedido_id como chave de partição. O que essa escolha garante e o que ela não garante?
+No Kafka, a equipe escolheu patient_id como chave de partição. O que essa escolha garante e o que ela não garante?
 
-- (a) Garante a ordem global de todos os eventos da loja.
+- (a) Garante a ordem global de todos os eventos do hospital.
 - (b) Garante entrega exatamente uma vez, mas não garante ordem.
-- (c) Garante a ordem dos eventos do mesmo pedido em uma partição, mas não ordena eventos de pedidos diferentes.
-- (d) Garante que cada pedido seja processado por um único consumidor para sempre, mas não garante retenção.
+- (c) Garante a ordem dos resultados do mesmo paciente em uma partição, mas não ordena resultados de pacientes diferentes.
+- (d) Garante que cada paciente seja processado por um único consumidor para sempre, mas não garante retenção.
 
 #### Questão 18 [Difícil]
 

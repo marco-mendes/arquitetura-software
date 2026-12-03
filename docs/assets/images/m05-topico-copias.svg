@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">Tópico que copia a publicação para várias filas</title>
+  <desc id="desc">Resultados publica uma vez na exchange do tipo topic hospital.events. A exchange copia a mensagem para três filas. billing.resultados.v1 entrega a Faturamento, a fila de Notificação entrega a Notificação e a fila de Auditoria entrega a Auditoria. Cada fila recebe a própria cópia e cada consumidor confirma a sua.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="420" fill="#FFFFFF"/>
+  <rect x="40" y="140" width="150" height="80" rx="12" fill="#2A8A9B"/>
+  <text x="115.0" y="185.0" text-anchor="middle" class="w">Resultados</text>
+  <line x1="190" y1="180" x2="296" y2="180" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="243.0" y="170.0" text-anchor="middle" class="d">publica uma vez</text>
+  <rect x="300" y="120" width="260" height="120" rx="12" fill="#16243A"/>
+  <text x="430.0" y="175.0" text-anchor="middle" class="w">Exchange topic</text>
+  <text x="430.0" y="197.0" text-anchor="middle" class="wm">hospital.events</text>
+  <rect x="640" y="50" width="230" height="64" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="755" y="88" text-anchor="middle" class="m">billing.resultados.v1</text>
+  <path d="M560 180 L600 180 L600 82 L636 82" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="870" y1="82" x2="906" y2="82" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="910" y="50" width="150" height="64" rx="12" class="card"/>
+  <text x="985.0" y="87.0" text-anchor="middle" class="t">Faturamento</text>
+  <rect x="640" y="160" width="230" height="64" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="755" y="198" text-anchor="middle" class="d">fila de Notificação</text>
+  <path d="M560 180 L600 180 L600 192 L636 192" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="870" y1="192" x2="906" y2="192" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="910" y="160" width="150" height="64" rx="12" class="card"/>
+  <text x="985.0" y="197.0" text-anchor="middle" class="t">Notificação</text>
+  <rect x="640" y="270" width="230" height="64" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="755" y="308" text-anchor="middle" class="d">fila de Auditoria</text>
+  <path d="M560 180 L600 180 L600 302 L636 302" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="870" y1="302" x2="906" y2="302" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="910" y="270" width="150" height="64" rx="12" class="card"/>
+  <text x="985.0" y="307.0" text-anchor="middle" class="t">Auditoria</text>
+  <text x="600" y="400" text-anchor="middle" class="t">Cada fila recebe a própria cópia e cada consumidor confirma a sua.</text>
+</svg>

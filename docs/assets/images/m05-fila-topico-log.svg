@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" role="img" aria-labelledby="title desc">
+  <title id="title">Comparação entre fila, tópico e log distribuído</title>
+  <desc id="desc">Três colunas. A fila reparte o trabalho, entrega uma cópia por mensagem, faz as réplicas disputarem e remove a mensagem ao confirmar. O tópico copia para filas, entrega uma cópia por assinante, cada fila confirma e a mensagem sai de cada fila. O log distribuído guarda em sequência, mantém um registro para todos, um offset por grupo e descarta pelo prazo. A pergunta é o que acontece com a mensagem depois de entregue.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="400" fill="#FFFFFF"/>
+  <rect x="40" y="40" width="325" height="300" rx="12" class="card"/>
+  <rect x="40" y="40" width="325" height="60" rx="12" fill="#2A8A9B"/>
+  <rect x="40" y="86" width="325" height="14" fill="#2A8A9B"/>
+  <text x="202" y="78" text-anchor="middle" class="w">Fila</text>
+  <text x="202" y="136" text-anchor="middle" class="t">reparte o trabalho</text>
+  <text x="202" y="186" text-anchor="middle" class="d">uma cópia por mensagem</text>
+  <line x1="70" y1="204" x2="335" y2="204" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="202" y="230" text-anchor="middle" class="d">réplicas disputam</text>
+  <line x1="70" y1="248" x2="335" y2="248" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="202" y="274" text-anchor="middle" class="d">sai ao confirmar</text>
+  <line x1="70" y1="292" x2="335" y2="292" stroke="#D5E3EA" stroke-width="1"/>
+  <rect x="385" y="40" width="325" height="300" rx="12" class="card"/>
+  <rect x="385" y="40" width="325" height="60" rx="12" fill="#2A8A9B"/>
+  <rect x="385" y="86" width="325" height="14" fill="#2A8A9B"/>
+  <text x="547" y="78" text-anchor="middle" class="w">Tópico</text>
+  <text x="547" y="136" text-anchor="middle" class="t">copia para filas</text>
+  <text x="547" y="186" text-anchor="middle" class="d">uma cópia por assinante</text>
+  <line x1="415" y1="204" x2="680" y2="204" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="547" y="230" text-anchor="middle" class="d">cada fila confirma</text>
+  <line x1="415" y1="248" x2="680" y2="248" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="547" y="274" text-anchor="middle" class="d">sai de cada fila</text>
+  <line x1="415" y1="292" x2="680" y2="292" stroke="#D5E3EA" stroke-width="1"/>
+  <rect x="730" y="40" width="325" height="300" rx="12" class="card"/>
+  <rect x="730" y="40" width="325" height="60" rx="12" fill="#16243A"/>
+  <rect x="730" y="86" width="325" height="14" fill="#16243A"/>
+  <text x="892" y="78" text-anchor="middle" class="w">Log distribuído</text>
+  <text x="892" y="136" text-anchor="middle" class="t">guarda em sequência</text>
+  <text x="892" y="186" text-anchor="middle" class="d">um registro para todos</text>
+  <line x1="760" y1="204" x2="1025" y2="204" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="892" y="230" text-anchor="middle" class="d">offset por grupo</text>
+  <line x1="760" y1="248" x2="1025" y2="248" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="892" y="274" text-anchor="middle" class="d">sai pelo prazo</text>
+  <line x1="760" y1="292" x2="1025" y2="292" stroke="#D5E3EA" stroke-width="1"/>
+  <text x="550" y="380" text-anchor="middle" class="t">A pergunta é o que acontece com a mensagem depois de entregue.</text>
+</svg>

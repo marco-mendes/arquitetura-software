@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 450" role="img" aria-labelledby="title desc">
+  <title id="title">Ordem do fato e ordem de chegada</title>
+  <desc id="desc">A versão 1 de um resultado ocorreu às 19:01 e a versão 2, com laudo retificado, às 19:20. A versão 2 chega antes a Auditoria e a versão 1 chega depois, atrasada. Três regras protegem a projeção: versão por exame, sequência por chave e precedência declarada. A hora de recebimento não serve de verdade histórica.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="450" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">ORDEM DO FATO E ORDEM DE CHEGADA</text>
+  <rect x="40" y="64" width="320" height="80" rx="12" fill="#2A8A9B"/>
+  <text x="200.0" y="99.0" text-anchor="middle" class="w">versão 1 do resultado</text>
+  <text x="200.0" y="121.0" text-anchor="middle" class="wd">occurred_at 19:01</text>
+  <rect x="40" y="164" width="320" height="80" rx="12" fill="#2A8A9B"/>
+  <text x="200.0" y="199.0" text-anchor="middle" class="w">versão 2, laudo retificado</text>
+  <text x="200.0" y="221.0" text-anchor="middle" class="wd">occurred_at 19:20</text>
+  <line x1="360" y1="104" x2="676" y2="204" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <line x1="360" y1="204" x2="676" y2="104" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="600" y="112" text-anchor="middle" class="d">chega antes</text>
+  <text x="600" y="214" text-anchor="middle" class="no">chega depois</text>
+  <rect x="680" y="64" width="380" height="80" rx="12" class="card"/>
+  <text x="870.0" y="99.0" text-anchor="middle" class="t">Auditoria recebe a versão 2</text>
+  <text x="870.0" y="121.0" text-anchor="middle" class="d">primeiro</text>
+  <rect x="680" y="164" width="380" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="870.0" y="199.0" text-anchor="middle" class="no">Auditoria recebe a versão 1</text>
+  <text x="870.0" y="221.0" text-anchor="middle" class="d">depois, atrasada</text>
+  <line x1="40" y1="280" x2="1060" y2="280" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="314" text-anchor="start" class="zone">REGRAS QUE PROTEGEM A PROJEÇÃO</text>
+  <rect x="40" y="334" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="202.5" y="367.0" text-anchor="middle" class="t">versão por exame</text>
+  <rect x="385" y="334" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="547.5" y="367.0" text-anchor="middle" class="t">sequência por chave</text>
+  <rect x="730" y="334" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="892.5" y="367.0" text-anchor="middle" class="t">precedência declarada</text>
+  <text x="550" y="430" text-anchor="middle" class="no">A hora de recebimento não serve de verdade histórica.</text>
+</svg>

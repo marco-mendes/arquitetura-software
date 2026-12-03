@@ -1,208 +1,338 @@
-# Conceitos: fatos, canais e responsabilidade
+# Conceitos
 
-![Arquitetura orientada por eventos numa loja virtual: o Cliente faz um pedido, o Serviço de Pedidos publica o fato na central de eventos, e Estoque, Pagamentos e Notificações reagem de forma independente, cada um com sua própria fila e seus próprios dados.](../assets/images/m05-eda-loja-virtual.png)
+Os exemplos desta página usam a plataforma de uma rede hospitalar fictícia em que o Laboratório conclui a análise de uma amostra e o serviço **Resultados** registra que o resultado do exame está disponível para consulta. Esse fato interessa a outras capacidades da plataforma que não pertencem à equipe de Resultados.
 
-*Figura 6 — Reações independentes de três serviços a um pedido. Fonte: curso.*
+**Faturamento** registra a cobrança administrativa do exame enquanto **Notificação** avisa o paciente de que o resultado está pronto para consulta. **Auditoria** guarda o histórico dos fatos para os relatórios enviados aos convênios que pagam os exames. Cada uma dessas capacidades tem equipe e banco próprios e reage ao mesmo fato sem que Resultados precise conhecê-las.
 
-**Leitura textual da figura:** o Cliente faz um pedido na loja virtual. O Serviço de Pedidos, no papel de produtor, registra o pedido nos seus próprios dados e publica o evento “Pedido realizado”, que carrega o identificador do pedido. A central de eventos recebe essa publicação e entrega uma cópia para a fila de cada assinante. Estoque reserva os produtos, Pagamentos inicia o faturamento e Notificações avisa o cliente, cada consumidor com sua fila própria e seu banco de dados próprio, sem que o Serviço de Pedidos conheça qualquer um deles. Três propriedades sustentam o desenho: o evento informa um fato já ocorrido; o processamento é assíncrono, então Pedidos não espera as reações terminarem; e a consistência é eventual, porque as atualizações de cada consumidor podem ocorrer em momentos diferentes.
+Os verbetes definem cada conceito pelo papel que ele cumpre na integração, sem depender de um produto específico. As ODAs [09](https://aulas-marco.github.io/odas-arquitetura-software/oda-09/) e [10](https://aulas-marco.github.io/odas-arquitetura-software/oda-10/) aplicam os mesmos conceitos num tópico particionado escrito em Python e num broker Apache Kafka.
 
-Qualquer sistema distribuído precisa decidir como suas partes colaboram, e essa decisão é arquitetural antes de ser tecnológica. Numa integração síncrona, quem chama espera a resposta de quem foi chamado, e essa espera cria uma dependência de tempo entre os dois: o desempenho e a disponibilidade de quem responde passam a limitar quem chamou. A arquitetura orientada por eventos parte de outra premissa. Um componente publica o que aconteceu no seu domínio e encerra o próprio trabalho ali; quem tiver interesse reage depois, no ritmo que conseguir sustentar.
+![Resultados publica o evento do resultado laboratorial no broker. Faturamento, Notificação e Auditoria reagem com fila e banco próprios. Na faixa inferior, a página Conceitos leva às ODAs 09 e 10.](../assets/images/m05-caso-resultado-laboratorial.svg)
 
-A figura acima mostra esse estilo em uma loja virtual. Ao longo desta página o elenco de serviços varia conforme o que cada exemplo precisa ilustrar, e essa variação é proposital: quem publica não decide quantos consumidores existem nem quais são.
+*Figura 1 — Caso da rede hospitalar usado nos exemplos da página. Fonte: curso.*
 
-## O estilo: arquitetura orientada por eventos
+**Leitura textual da figura:** o Laboratório conclui a análise e Resultados publica o evento `ResultadoLaboratorialDisponibilizado.v1` no broker, que funciona como central de eventos da plataforma. Faturamento registra a cobrança enquanto Notificação avisa o paciente e Auditoria guarda o histórico, cada consumidor com fila e banco próprios. A faixa inferior mostra que a página Conceitos define o vocabulário do estilo que a ODA 09 aplica em Python e que a ODA 10 aplica no Apache Kafka executado com Docker.
 
-A **arquitetura orientada por eventos** (*event-driven architecture*, EDA) formaliza essa premissa como estilo arquitetural: componentes desacoplados colaboram reagindo a fatos publicados, em vez de chamarem uns aos outros diretamente. Ela aparece em microsserviços, em plataformas de IoT e em processamento de dados em tempo real, contextos em que muitos participantes precisam reagir ao mesmo acontecimento sem que a origem os conheça.
+Numa integração síncrona, quem chama espera a resposta de quem foi chamado, de modo que o desempenho e a disponibilidade de quem responde passam a limitar quem chamou. Antes da mudança descrita no estudo de caso do módulo, Resultados chamava Faturamento e Faturamento chamava Notificações dentro da mesma requisição HTTP. Uma queda do provedor de SMS de Notificações fazia Resultados parecer indisponível mesmo com o resultado já gravado no banco de Resultados.
 
-Três papéis compõem o estilo, e o vocabulário deste módulo inteiro se organiza em torno deles:
+![Na cadeia síncrona, a falha de Notificações volta até Resultados. Na publicação de evento, Resultados publica no broker e encerra o trabalho.](../assets/images/m05-sincrono-ou-evento.svg)
 
-- O **produtor** gera e publica um evento quando algo acontece no seu domínio. Ele afirma o fato e encerra seu trabalho.
-- O **consumidor** recebe o evento e decide o que fazer com ele. Pode haver nenhum, um ou vários, e o produtor não precisa saber quantos são.
-- O **intermediário** fica entre os dois, recebendo a publicação e fazendo-a chegar a quem interessa. Broker e mediator, definidos adiante, são as duas formas que esse papel assume.
+*Figura 2 — Cadeia síncrona e publicação de evento. Fonte: curso.*
 
-Trocar chamadas diretas por essa tríade traz quatro propriedades, cada uma com um custo tratado nas seções seguintes:
+**Leitura textual da figura:** na faixa superior, Resultados chama Faturamento e espera a resposta enquanto Faturamento chama Notificações e também espera a resposta antes de devolver a própria. Quando o provedor de SMS de Notificações está fora do ar, a falha volta pela cadeia inteira até Resultados. Na faixa inferior, Resultados publica o fato no broker e encerra o trabalho enquanto Faturamento reage no próprio ritmo. Notificações está indisponível e a mensagem destinada a ela aguarda na fila sem que Resultados perceba a falha.
 
-- **Desacoplamento** — o produtor não conhece os consumidores. *Custo:* perde-se a resposta imediata que uma chamada direta daria.
-- **Escalabilidade** — picos de carga podem ser absorvidos pelo canal em vez de derrubarem a origem. *Custo:* operar esse canal.
-- **Flexibilidade** — um consumidor novo se inscreve sem exigir mudança no produtor. *Custo:* o contrato do evento precisa ter sido pensado para isso.
-- **Resiliência** — a falha de um consumidor não impede que o fato tenha ocorrido nem que os outros reajam. *Custo:* alguém precisa perceber que aquele consumidor parou.
+## Estilo orientado por eventos
 
-O restante desta página constrói o vocabulário necessário para projetar sob esse estilo sem tratar suas promessas como garantias automáticas, na ordem em que as perguntas aparecem durante um projeto: o que se publica, quem entrega, como o canal se comporta depois da entrega, e o que fazer com o tempo que passa entre publicar e reagir. Começa pelo que se publica.
+### Produtor, consumidor e intermediário
+
+A **arquitetura orientada por eventos** é o estilo arquitetural em que componentes desacoplados colaboram reagindo a fatos publicados por outros componentes. O nome em inglês é *event-driven architecture* e a sigla usual é EDA. O estilo aparece em microsserviços, em plataformas de IoT e em processamento de dados em tempo real.
+
+Três papéis compõem o estilo e organizam o vocabulário do módulo inteiro. O **produtor** publica um evento quando algo acontece no seu domínio e encerra o próprio trabalho logo depois da publicação. O **consumidor** recebe o evento e decide a própria reação sem consultar o produtor. O **intermediário** recebe a publicação e a faz chegar a quem tem interesse nela. Na rede hospitalar, Resultados é o produtor enquanto Faturamento e Notificação são consumidores e o broker é o intermediário.
+
+![Resultados publica no intermediário, que entrega a Faturamento, a Notificação e a quantos consumidores existirem.](../assets/images/m05-papeis-produtor-intermediario-consumidor.svg)
+
+*Figura 3 — Produtor, intermediário e consumidores. Fonte: curso.*
+
+**Leitura textual da figura:** Resultados afirma o fato e publica no intermediário, que pode ser um broker ou um mediator conforme o desenho da integração. O intermediário faz a mensagem chegar a Faturamento e a Notificação. Uma caixa tracejada indica que pode haver nenhum, um ou vários consumidores. A frase final registra que o produtor não sabe quantos consumidores existem nem quais são.
+
+### Propriedades e custos do estilo
+
+Trocar chamadas diretas por publicação de eventos traz quatro propriedades com um custo associado a cada uma. Cada uma delas tem um custo que a equipe passa a assumir. O **desacoplamento** dispensa o produtor de conhecer os consumidores e retira a resposta imediata que uma chamada direta daria. A **escalabilidade** permite que o canal absorva um pico de publicações e obriga alguém a operar esse canal com monitoramento e capacidade.
+
+A **flexibilidade** permite que um consumidor novo se inscreva sem mudar o produtor, desde que o contrato do evento tenha sido pensado para isso. A **resiliência** faz a queda de um consumidor não impedir a reação dos outros consumidores do mesmo fato. Esse ganho depende de alguém perceber que o consumidor parado acumula mensagens na própria fila.
+
+![Quatro quadros com ganho e custo do desacoplamento, da escalabilidade, da flexibilidade e da resiliência no caso hospitalar.](../assets/images/m05-propriedades-e-custos.svg)
+
+*Figura 4 — Quatro propriedades do estilo e o custo de cada uma. Fonte: curso.*
+
+**Leitura textual da figura:** o quadro de desacoplamento mostra que Resultados não conhece os consumidores ao custo de perder a resposta imediata. O quadro de escalabilidade mostra o pico de resultados retido no canal ao custo de alguém operar esse canal. O quadro de flexibilidade mostra Auditoria entrando sem mudança em Resultados desde que o contrato preveja essa entrada. O quadro de resiliência mostra Notificação fora do ar enquanto Faturamento segue, desde que alguém perceba a fila parada.
 
 ## Evento, comando e mensagem
 
-Um **evento** descreve um fato de domínio no passado. “Pedido realizado” é uma afirmação: pode ter ocorrido às 10h, tem uma identidade e não pede autorização a cada interessado para ter acontecido. Um bom nome tende a usar verbo no particípio e linguagem do domínio. O publicador é responsável por afirmar apenas o que sabe; quem recebe é responsável pela sua própria reação. Se Crédito estiver indisponível, o fato não deixa de ser verdadeiro.
+### Evento
 
-Um **comando** expressa intenção dirigida. “Gerar cobrança do pedido” solicita uma ação a um destinatário que pode aceitar, rejeitar ou devolver uma falha. Ele carrega autoridade, pré-condições e, frequentemente, uma resposta. Publicar `GerarCobranca` em um tópico pode ser apropriado em alguns fluxos, mas a semântica não muda: não é um fato aberto a qualquer interpretação. Confundir comando e evento cria consumidores que tomam uma ordem como informação histórica ou publicadores que passam a conhecer regras dos destinatários.
+Um **evento** descreve um fato de domínio que já aconteceu. O nome do evento costuma usar verbo no particípio e a linguagem do domínio. `ResultadoLaboratorialDisponibilizado.v1` afirma que o resultado de um exame ficou disponível num momento determinado, sem pedir autorização a nenhum interessado. O produtor responde por afirmar apenas o que sabe enquanto cada consumidor responde pela própria reação ao fato.
 
-**Mensagem** é o termo de transporte: os bytes que trafegam, os cabeçalhos que os acompanham, a chave usada para roteamento, o tipo de conteúdo declarado e a confirmação de entrega. Ela pode carregar evento, comando, documento ou sinal técnico. Ao investigar por que uma entrega falhou, a equipe olha para a mensagem; ao decidir quem é responsável por um contrato, olha para evento ou comando. Esta separação impede que a escolha de AMQP, HTTP ou um cliente Kafka determine o vocabulário do domínio.
+Se Faturamento estiver fora do ar quando o evento for publicado, o resultado continua disponível para o médico e o fato continua verdadeiro. A cobrança do exame E-101 acontece quando Faturamento voltar a consumir a própria fila.
 
-Numa loja on-line, `PedidoRealizado.v1` tem `event_id`, `occurred_at`, `pedido_id`, `cliente_id` e `pedido_reference`. O contrato afirma que um pedido foi registrado; não inclui os itens do carrinho nem uma instrução de cobrança completa. `event_id` identifica a ocorrência, enquanto `pedido_id` identifica o pedido: duas tentativas de transportar a mesma ocorrência preservam o primeiro e podem compartilhar o segundo. `occurred_at` registra o momento em que o fato ocorreu, e esse valor independe do horário em que cada consumidor recebe uma cópia.
+![Resultados afirma o evento do resultado disponibilizado. Faturamento decide cobrar e Notificação decide avisar.](../assets/images/m05-evento-fato.svg)
 
-Decidido que `PedidoRealizado.v1` é um evento, falta responder quem entrega essa notícia aos interessados. É aqui que broker e mediator se separam.
+*Figura 5 — Evento como fato no passado. Fonte: curso.*
+
+**Leitura textual da figura:** Resultados conhece o fato e afirma `ResultadoLaboratorialDisponibilizado.v1`, com nome no particípio e na linguagem do domínio hospitalar. Faturamento decide cobrar e Notificação decide avisar. Uma terceira caixa mostra Faturamento fora do ar com a anotação de que o fato continua verdadeiro. A frase final registra que cada consumidor responde pela própria reação ao fato publicado por Resultados.
+
+### Comando
+
+Um **comando** expressa uma intenção dirigida a um destinatário que pode aceitar, recusar por pré-condição ou devolver uma falha. `GerarCobrancaDoExame` pede a Faturamento uma ação determinada e carrega a autoridade de quem a emitiu. Na rede hospitalar, quem tem autoridade para emitir esse comando é um processo que decide quando cobrar, como o coordenador de alta do paciente.
+
+Publicar um comando num canal de mensageria pode ser apropriado em alguns fluxos, porém a semântica continua a de uma ordem com destinatário único. Confundir comando e evento produz consumidores que tratam uma ordem como informação histórica e produtores que passam a conhecer as regras dos destinatários. Essa confusão desloca para Resultados uma regra de cobrança que pertence à equipe de Faturamento.
+
+![O coordenador de alta ordena GerarCobrancaDoExame a Faturamento, que pode aceitar, recusar ou devolver falha.](../assets/images/m05-comando-intencao.svg)
+
+*Figura 6 — Comando como intenção dirigida. Fonte: curso.*
+
+**Leitura textual da figura:** o coordenador de alta tem autoridade e ordena `GerarCobrancaDoExame`, um nome no imperativo com um único destinatário. Faturamento recebe o comando como destinatário único da ordem. A faixa inferior mostra as três respostas possíveis de Faturamento, que aceita e executa, recusa por pré-condição ou devolve uma falha.
+
+### Mensagem
+
+**Mensagem** é o termo de transporte que reúne os bytes que trafegam, os cabeçalhos, a chave usada no roteamento e a confirmação de entrega. Uma mensagem pode carregar um evento, um comando, um documento ou um sinal técnico. A separação entre os termos impede que a escolha de AMQP, de HTTP ou de um cliente Kafka determine o vocabulário do domínio.
+
+Ao investigar por que uma entrega falhou, a equipe examina a mensagem com os seus cabeçalhos e a sua chave. Ao decidir quem responde por um contrato, a equipe examina o evento ou o comando que a mensagem carrega. Na rede hospitalar, a mensagem do resultado leva o tipo do evento no cabeçalho, o paciente P-01 como chave e o conteúdo do evento no corpo.
+
+![Envelope com cabeçalhos de tipo e conteúdo, chave P-01 e corpo JSON do evento, ao lado dos quatro conteúdos possíveis de uma mensagem.](../assets/images/m05-mensagem-envelope.svg)
+
+*Figura 7 — Mensagem como envelope de transporte. Fonte: curso.*
+
+**Leitura textual da figura:** o envelope tem três partes. Os cabeçalhos trazem o tipo `ResultadoLaboratorialDisponibilizado.v1` e o tipo de conteúdo JSON. A chave é `P-01` e o corpo traz o JSON do evento com `event_id` igual a `evt-001` e `exam_id` igual a `E-101`. Ao lado, uma lista numerada indica que a mensagem pode carregar um evento ou um comando e também um documento ou um sinal técnico. A anotação final distingue quem investiga a entrega pela mensagem de quem responde pelo contrato do evento.
+
+### Contrato do evento
+
+O **contrato do evento** declara os campos que o produtor se compromete a publicar e o significado de cada um. O contrato de `ResultadoLaboratorialDisponibilizado.v1` tem cinco campos obrigatórios e não inclui o laudo. O campo `result_reference` aponta para o recurso que Resultados controla e cuja leitura exige autorização.
+
+O campo `event_id` identifica a ocorrência enquanto o campo `exam_id` identifica o exame. Duas entregas da mesma ocorrência trazem o mesmo `event_id`, que é o campo usado pelo consumidor para reconhecer a duplicata. O campo `occurred_at` registra o momento do fato, que independe do horário em que cada consumidor recebe a sua cópia.
+
+![Os cinco campos do contrato com exemplo e papel de cada um. Abaixo, duas entregas com o mesmo event_id revelam a duplicata.](../assets/images/m05-contrato-evento.svg)
+
+*Figura 8 — Anatomia do contrato do resultado laboratorial. Fonte: curso.*
+
+**Leitura textual da figura:** o painel escuro lista os cinco campos do contrato com um valor de exemplo em cada linha. O campo `event_id` com `evt-001` identifica esta ocorrência e o campo `occurred_at` registra o momento do fato em vez do momento da entrega. O campo `exam_id` com `E-101` identifica o exame enquanto `patient_id` com `P-01` serve de chave de partição no Kafka. O campo `result_reference` com `/resultados/E-101` aponta o laudo sem carregá-lo. Na faixa inferior, duas entregas trazem o mesmo `event_id` e o identificador repetido revela a duplicata ao consumidor.
 
 ## Broker e mediator
 
 ### Broker
 
-Um **broker** é um intermediário que recebe uma mensagem de quem publica e a faz chegar a quem deve recebê-la. Ele resolve um problema de conhecimento: sem broker, quem publica precisa saber quem são os destinatários, quantos são e onde estão. Com broker, quem publica conhece apenas o canal.
+Um **broker** é um intermediário que recebe a mensagem de quem publica e a faz chegar a quem deve recebê-la. Ele resolve um problema de conhecimento, porque sem broker quem publica precisa saber quem são os destinatários e onde estão. Com broker, Resultados conhece apenas o canal em que publica o resultado disponibilizado.
 
-O que define o papel é tão importante quanto o que ele recusa. Um broker roteia, guarda a mensagem até a entrega e confirma o que foi entregue. Um broker não decide regra de negócio nem a ordem em que as etapas de um processo devem acontecer. Se a decisão de aprovar um pedido migrar para dentro da configuração do broker, a regra passa a viver na infraestrutura, longe do domínio a que pertence e de quem responde por ela.
+O broker roteia a mensagem, guarda a mensagem até a entrega e confirma o que entregou. Ele não decide regra de negócio nem a ordem das etapas de um processo. Se a regra de cobrança de um exame migrar para a configuração do broker, ela passa a viver na infraestrutura e longe da equipe de Faturamento que responde por ela.
 
-No fluxo de um pedido, o broker produz uma cadeia descentralizada: cada serviço termina seu trabalho publicando um fato, e o serviço seguinte reage a esse fato. Nenhum serviço chama outro diretamente nem espera resposta. Um diagrama de sequência torna essa característica visível de um jeito que um fluxograma de caixas não consegue: repare que nenhuma seta abaixo volta para quem a enviou. A última seta chega ao Cliente como um aviso novo emitido por Notificação.
+![O broker roteia, guarda e confirma a entrega de Resultados para Faturamento e recusa decidir regra e ordenar etapas.](../assets/images/m05-broker-papel.svg)
 
-```mermaid
-sequenceDiagram
-    participant CL as Cliente
-    participant SC as Compras
-    participant SCr as Crédito
-    participant SE as Estoque
-    participant SD as Despacho
-    participant SN as Notificação
+*Figura 9 — O que o broker faz e o que recusa. Fonte: curso.*
 
-    CL->>SC: publica na Fila de Pedidos
-    SC->>SCr: publica na Fila de Crédito
-    SC->>SN: publica na Fila de Notificações
-    SCr->>SE: publica na Fila de Estoque
-    SCr->>SN: publica na Fila de Notificações
-    SE->>SD: publica na Fila de Despacho
-    SE->>SN: publica na Fila de Notificações
-    SD->>SN: publica na Fila de Notificações
-    SN->>CL: avisa
-```
+**Leitura textual da figura:** Resultados conhece só o canal e publica no broker, que roteia para as filas, guarda a mensagem até a entrega e confirma o que entregou. Faturamento recebe a mensagem entregue pelo broker. A faixa inferior mostra as duas responsabilidades que o broker recusa, que são decidir a regra de cobrança e ordenar as etapas do processo.
 
-**Texto alternativo:** Diagrama de sequência em que o Cliente publica um pedido e cada serviço, ao concluir sua etapa, publica um evento para o próximo e também para Notificação, e todas as setas seguem adiante, sem nenhuma resposta de volta para quem a originou.
+### Cadeia de reações sob um broker
 
-*Figura 7 — Padrão broker: cada serviço publica adiante, sem esperar resposta. Fonte: curso, adaptado de material do curso sobre o padrão broker.*
+No ciclo de um exame, o broker produz uma cadeia descentralizada em que cada serviço termina o próprio trabalho publicando um fato. O serviço seguinte reage a esse fato sem que nenhum serviço chame outro diretamente ou espere resposta. A literatura de arquitetura de software chama esse arranjo de coreografia, termo que o Módulo 5 usa daqui em diante.
 
-**Leitura textual:** O Cliente publica o pedido, que chega a Compras. Compras publica para Crédito e, em paralelo, para Notificação. Crédito, ao aprovar, publica para Estoque e também para Notificação. Estoque publica para Despacho e para Notificação. Despacho publica para Notificação. Por fim, Notificação avisa o Cliente. Repare que cada seta é de mão única: nenhum serviço aguarda confirmação de quem recebeu antes de seguir em frente, e nenhum deles sabe se alguém está do outro lado lendo a fila.
+O diagrama de sequência a seguir acompanha o exame desde a solicitação no Atendimento até o aviso ao paciente. Nenhuma seta volta para quem a enviou porque cada serviço publica também uma cópia do seu fato para Notificação acompanhar o andamento do exame.
 
-Um broker faz mais do que encaminhar. Ele também precisa responder o que fazer quando a entrega não pode ser concluída: a mensagem chega corrompida, o consumidor a rejeita, o formato não corresponde ao contrato esperado. A figura a seguir mostra esse caminho completo, já no caso hospitalar que as páginas seguintes do módulo detalham. Ela introduz a **fila de erros**, conhecida no jargão da área como *dead-letter queue* (DLQ): a fila que recebe uma mensagem rejeitada e a mantém visível para inspeção, em vez de descartá-la em silêncio ou reentregá-la indefinidamente.
+![Diagrama de sequência em que Atendimento, Coleta, Laboratório e Resultados publicam fatos adiante com cópia para Notificação.](../assets/images/m05-broker-coreografia.svg)
 
-![Fluxo de eventos: um resultado laboratorial disponível é publicado em um broker, entregue a um consumidor de faturamento, verificado por idempotência e enviado à DLQ se inválido.](../assets/images/m05-fluxo-eventos.png)
+*Figura 10 — Cadeia de reações sob um broker no ciclo do exame. Fonte: curso.*
 
-*Figura 8 — Publicação, consumo, idempotência e fila de erros. Fonte: curso.*
+**Leitura textual da figura:** Atendimento publica `SolicitacaoDeExameRegistrada` e Coleta reage ao fato publicado pelo Atendimento. Coleta publica `AmostraColetada` e o Laboratório reage, depois o Laboratório publica `AnaliseConcluida` e Resultados reage. Resultados publica `ResultadoLaboratorialDisponibilizado` e Notificação avisa o paciente. Coleta, Laboratório e Resultados também publicam uma cópia do próprio fato para Notificação, desenhada com setas tracejadas que seguem adiante como todas as outras.
 
-**Leitura textual da figura:** o laboratório publica o fato “resultado disponível” no broker. O broker entrega uma cópia ao consumidor de Faturamento. Antes de produzir efeito, o consumidor consulta o registro de idempotência para impedir uma cobrança duplicada. Uma mensagem inválida ou que não possa ser processada segue para a DLQ, onde fica visível para diagnóstico e reprocessamento controlado, sem desaparecer silenciosamente.
+### Fila de erros
 
-**Ferramentas que exercem o papel de broker.** As diferenças entre elas aparecem em [Padrões e decisões](padroes-e-decisoes.md#escolher-entre-rabbitmq-kafka-activemq-e-servicos-gerenciados); por ora, basta reconhecer que o mesmo papel arquitetural tem muitas implementações.
+Um broker também responde pelo destino da mensagem que não pode ser entregue, seja por chegar corrompida, por ser rejeitada ou por não corresponder ao contrato. A **fila de erros** recebe a mensagem rejeitada e a mantém visível para inspeção em vez de descartá-la. O nome em inglês é *dead-letter queue* e a sigla usual é DLQ.
 
-- [RabbitMQ](https://www.rabbitmq.com/) — roteamento flexível por regras de assinatura, com confirmação de entrega.
-- [Apache Kafka](https://kafka.apache.org/) — log distribuído com retenção, que permite reler o histórico.
-- [Apache ActiveMQ](https://activemq.apache.org/) — mensageria interoperável, comum onde já existe Java corporativo.
-- [Apache Pulsar](https://pulsar.apache.org/) — separa armazenamento de processamento e replica entre regiões geográficas.
-- [NATS](https://nats.io/) — leve e de baixa latência, frequente em IoT.
-- [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/) — registro de eventos sobre uma base Redis que a equipe já opera.
-- [Amazon SQS](https://aws.amazon.com/sqs/), [Amazon EventBridge](https://aws.amazon.com/eventbridge/), [Google Pub/Sub](https://cloud.google.com/pubsub) e [Azure Service Bus](https://learn.microsoft.com/azure/service-bus-messaging/) — serviços gerenciados, em que o provedor assume a operação.
+Na rede hospitalar, um resultado que não respeita o contrato segue para a fila de erros de Faturamento sem ser reentregue indefinidamente. O consumidor de Faturamento consulta antes um registro de idempotência para impedir que uma reentrega gere a segunda cobrança do mesmo exame.
+
+![Um resultado laboratorial disponível é publicado no broker, entregue ao consumidor de Faturamento, verificado por idempotência e enviado à DLQ se inválido.](../assets/images/m05-fluxo-eventos.png)
+
+*Figura 11 — Publicação, consumo, idempotência e fila de erros. Fonte: curso.*
+
+**Leitura textual da figura:** o laboratório publica o fato do resultado disponível no broker, que entrega uma cópia ao consumidor de Faturamento. Antes de produzir efeito, o consumidor consulta o registro de idempotência para impedir uma cobrança duplicada do mesmo exame. Uma mensagem inválida ou que não possa ser processada segue para a DLQ, onde fica visível para diagnóstico e reprocessamento controlado.
+
+As ferramentas a seguir exercem o papel de broker. As diferenças entre elas aparecem em [Padrões e decisões](padroes-e-decisoes.md#escolher-entre-rabbitmq-kafka-activemq-e-servicos-gerenciados).
+
+- [RabbitMQ](https://www.rabbitmq.com/) faz roteamento flexível por regras de assinatura com confirmação de entrega.
+- [Apache Kafka](https://kafka.apache.org/) mantém um log distribuído com retenção que permite reler o histórico.
+- [Apache ActiveMQ](https://activemq.apache.org/) oferece mensageria interoperável e é comum onde já existe Java corporativo.
+- [Apache Pulsar](https://pulsar.apache.org/) separa armazenamento de processamento e replica entre regiões geográficas.
+- [NATS](https://nats.io/) é leve e de baixa latência e aparece com frequência em IoT.
+- [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/) registra eventos sobre uma base Redis que a equipe já opera.
+- [Amazon SQS](https://aws.amazon.com/sqs/), [Amazon EventBridge](https://aws.amazon.com/eventbridge/), [Google Pub/Sub](https://cloud.google.com/pubsub) e [Azure Service Bus](https://learn.microsoft.com/azure/service-bus-messaging/) são serviços gerenciados em que o provedor assume a operação.
 
 ### Mediator
 
-Um **mediator** também fica entre os participantes, mas assume o que o broker recusa: ele conhece o processo e decide a ordem das etapas. Enquanto o broker entrega e sai de cena, o mediator solicita uma etapa, espera a resposta, avalia o resultado e decide qual é o próximo passo, inclusive o que fazer quando uma etapa falha.
+Um **mediator** também fica entre os participantes e assume o que o broker recusa, porque conhece o processo e decide a ordem das etapas. Ele solicita uma etapa e espera a resposta antes de avaliar o resultado e decidir o próximo passo. A decisão inclui o tratamento de uma etapa que falha. A literatura de arquitetura de software chama esse arranjo de orquestração, termo que o Módulo 5 usa daqui em diante.
 
-Essa concentração é uma escolha, com ganho e preço declarados. O ganho: o processo fica escrito num lugar só, legível e auditável, em vez de emergir da soma de quem reage a quê. O preço: todos os participantes passam a depender do coordenador, e a lógica do fluxo vira responsabilidade dele.
+A concentração deixa o processo escrito num único lugar, legível e auditável pela equipe que o mantém. Em troca, todos os participantes passam a depender do coordenador para avançar. Os dois papéis convivem com frequência, porque um mediator costuma usar um broker como canal para conversar com os participantes do processo.
 
-A pergunta que separa os dois padrões é direta. Alguém precisa tomar uma decisão central sobre a ordem do fluxo, ou as equipes apenas precisam reagir de forma independente ao mesmo fato? Vale notar que os dois papéis convivem: um mediator costuma usar um broker como canal para conversar com os participantes.
+![Diagrama de sequência em que o Coordenador pede cada etapa do exame, espera a resposta e por fim manda Notificação avisar.](../assets/images/m05-mediator-orquestracao.svg)
 
-Sob um mediator, o mesmo pedido muda de forma: cada serviço fala apenas com o coordenador, que decide a sequência e aguarda cada resposta antes do próximo passo.
+*Figura 12 — Ciclo do exame sob um mediator. Fonte: curso.*
 
-```mermaid
-sequenceDiagram
-    participant CL as Cliente
-    participant M as Mediator
-    participant SCr as Crédito
-    participant SE as Estoque
-    participant SD as Despacho
-    participant SN as Notificação
+**Leitura textual da figura:** Atendimento envia a solicitação ao Coordenador, que pede a Coleta que colete a amostra e espera a resposta de amostra coletada. Em seguida o Coordenador pede ao Laboratório que analise e espera a resposta de análise concluída. Depois pede a Resultados que libere o resultado e espera a confirmação antes de mandar Notificação avisar o paciente. Cada seta de ida tem uma seta tracejada de volta, porque o Coordenador só passa à etapa seguinte depois da resposta da etapa atual.
 
-    CL->>M: pedido
-    M->>SCr: avaliar crédito
-    SCr-->>M: aprovado
-    M->>SE: verificar estoque
-    SE-->>M: disponível
-    M->>SD: organizar despacho
-    SD-->>M: despachado
-    M->>SN: notificar
-    SN->>CL: avisa
-```
+As ferramentas a seguir exercem o papel de mediator, cada uma com o próprio modelo de estado, de nova tentativa e de compensação.
 
-**Texto alternativo:** Diagrama de sequência em que o Cliente fala só com o Mediator; para cada etapa (crédito, estoque, despacho), o Mediator envia uma solicitação e recebe uma resposta de volta antes de seguir para a próxima, até publicar a notificação final.
+- [Apache Camel](https://camel.apache.org/) encadeia e transforma mensagens entre sistemas por rotas de integração.
+- [Spring Integration](https://spring.io/projects/spring-integration) compõe fluxos com canais e tratadores dentro do ecossistema Spring.
+- [NServiceBus](https://particular.net/nservicebus) coordena processos longos com estado no ecossistema .NET.
+- [AWS Step Functions](https://aws.amazon.com/step-functions/), [Google Workflows](https://cloud.google.com/workflows/docs) e [Azure Logic Apps](https://learn.microsoft.com/azure/logic-apps/) são orquestradores gerenciados que declaram estados, condições e transições.
 
-*Figura 9 — Padrão mediator: o coordenador solicita, aguarda a resposta e decide o próximo passo. Fonte: curso, adaptado de material do curso sobre o padrão mediator.*
+### Comparação dos dois padrões
 
-**Leitura textual:** O Cliente envia o pedido ao Mediator, que é seu único interlocutor no fluxo inteiro. O Mediator pede a avaliação de crédito e espera a resposta “aprovado” antes de prosseguir. Só então pede a verificação de estoque e espera a resposta “disponível”. Só então pede a organização do despacho e espera a confirmação. Ao final, o Mediator manda notificar o Cliente. Cada seta de ida tem uma seta de volta tracejada: o Mediator não passa para a etapa seguinte sem primeiro receber a resposta da etapa atual.
+A diferença entre os padrões aparece quando uma etapa falha. Sob o broker da Figura 10, se o Laboratório cair, a fila do Laboratório cresce sem que nenhum serviço decida o que fazer até um alerta disparar. Sob o mediator da Figura 12, o Coordenador espera a resposta da análise e decide entre nova tentativa, nova coleta ou cancelamento quando o prazo vence.
 
-**Ferramentas que exercem o papel de mediator.** Cada uma traz o próprio modelo de estado, retentativa e compensação, decisões que pesam quando o processo é longo ou precisa desfazer etapas já concluídas.
+Depois do resultado disponibilizado, Faturamento e Notificação reagem de forma independente sem que uma reação comande a outra, de modo que o broker atende bem a esse caso. O cancelamento de um exame já coletado exige estornar a cobrança, descartar a amostra e registrar a justificativa numa ordem com compensação. Esse cancelamento pede a coordenação central do mediator da Figura 12.
 
-- [Apache Camel](https://camel.apache.org/) — rotas de integração que encadeiam e transformam mensagens entre sistemas.
-- [Spring Integration](https://spring.io/projects/spring-integration) — canais e handlers para compor fluxos dentro do ecossistema Spring.
-- [NServiceBus](https://particular.net/nservicebus) — coordenação de processos longos com estado, no ecossistema .NET.
-- [AWS Step Functions](https://aws.amazon.com/step-functions/), [Google Workflows](https://cloud.google.com/workflows/docs) e [Azure Logic Apps](https://learn.microsoft.com/azure/logic-apps/) — orquestradores gerenciados que declaram estados, condições e transições.
+![Sob o broker, a fila do Laboratório cresce sem decisão. Sob o mediator, o Coordenador escolhe entre tentar de novo, nova coleta e cancelar.](../assets/images/m05-broker-mediator-falha.svg)
 
-### Comparando os dois padrões
+*Figura 13 — Falha do Laboratório sob broker e sob mediator. Fonte: curso.*
 
-Comparar as duas figuras revela a diferença que a definição sozinha esconde: na Figura 7 nenhuma seta intermediária volta para quem a enviou, e na Figura 9 cada uma volta. Se o Serviço de Estoque cair, a Figura 7 mostra a Fila de Despacho simplesmente parada, sem que ninguém saiba por quê; a Figura 9 mostra o Mediator esperando uma resposta que não chega, e é ele quem decide se cancela o pedido, tenta de novo ou segue sem estoque confirmado. Um exemplo real reforça a escolha: depois do evento de pedido, Crédito pode aprovar um limite e Notificação pode preparar um aviso, como na Figura 7, porque nenhuma reação precisa comandar a outra. Um processo de cancelamento de pedido, que precisa ordenar estorno de crédito, reposição de estoque e registro administrativo com regras de compensação, pede a coreografia visível da Figura 9. Chamar as duas figuras de “orquestração” esconderia a diferença que elas mostram.
+**Leitura textual da figura:** na faixa do broker, Coleta publicou o fato e seguiu adiante enquanto a fila do Laboratório cresce com o Laboratório fora do ar. Nenhum serviço decide nada até um alerta disparar para a equipe responsável. Na faixa do mediator, o Coordenador pede a análise ao Laboratório fora do ar, espera e vê o prazo vencer. Três caixas mostram que o Coordenador pode tentar de novo, pedir nova coleta ou cancelar o exame.
 
 ## Fila, tópico e log distribuído
 
-Broker e mediator respondem quem entrega a mensagem. Fila, tópico e log respondem uma pergunta diferente, que orienta a escolha de tecnologia: o que acontece com a mensagem depois de entregue. Os três distribuem mensagens de formas diferentes o bastante para merecer nomes diferentes, mesmo quando a tecnologia por baixo é a mesma exchange ou o mesmo cluster.
+Broker e mediator respondem quem entrega a mensagem, enquanto fila, tópico e log respondem o que acontece com a mensagem depois de entregue. A resposta orienta a escolha de tecnologia mesmo quando o produto por baixo é o mesmo.
 
-Uma **fila** representa trabalho pendente para uma capacidade. Mensagens ficam disponíveis até um consumidor confirmar; várias réplicas podem repartir trabalho. A fila `billing.pedidos.v1` é uma fila de Faturamento: uma cópia de cada evento roteado para ela é tratada pelo grupo de trabalho desse domínio. A confirmação ocorre depois da validação e do efeito local. Se o processo cair antes da confirmação, a mensagem pode voltar e a duplicação deve ser esperada.
+### Fila
 
-Já um **tópico** muda o critério de distribuição: em vez de repartir trabalho entre réplicas de uma fila, ele copia a mesma publicação para filas distintas com critérios de assinatura próprios. Faturamento recebe uma cópia, Notificações outra e Auditoria uma terceira. Em AMQP, a exchange do tipo topic e as chaves de roteamento realizam isso; o tópico não torna todos os consumidores uma única equipe nem lhes dá o mesmo banco.
+Uma **fila** representa trabalho pendente para uma capacidade e mantém as mensagens disponíveis até um consumidor confirmar o processamento. Várias réplicas do mesmo consumidor repartem o trabalho entre si sem receber a mesma mensagem ao mesmo tempo. A fila `billing.resultados.v1` é a fila de trabalho de Faturamento no caso hospitalar.
 
-Um terceiro formato, o **log distribuído**, muda de novo o critério: em vez de repartir trabalho ou copiar para várias filas, ele guarda as mensagens numa sequência ordenada, por um prazo definido em tempo ou em tamanho. Cada consumidor mantém a própria **posição de leitura** (*offset*), um marcador que indica até onde já leu. Isso permite que dois grupos leiam a mesma sequência em ritmos diferentes, e que um deles recue o marcador para reprocessar um trecho já lido, desde que a mensagem ainda esteja dentro do prazo de guarda. Kafka é a tecnologia mais conhecida desse modelo. O log favorece a releitura e as leituras independentes, mas não impõe uma ordem única para tudo: a ordem é garantida dentro de cada partição em que o log foi dividido, conforme a chave escolhida. O prazo de guarda é uma decisão de custo, privacidade e recuperação, e o log descarta as mensagens que ultrapassam esse prazo.
+A confirmação ocorre depois da validação e da gravação da cobrança no banco de Faturamento. Se a réplica cair entre gravar e confirmar, a fila entrega a mensagem outra vez e o consumidor precisa reconhecer a duplicata pelo `event_id`.
 
-```mermaid
-flowchart TB
-    P[Produtor] --> X[Tópico]
-    X --> Q1[Fila de Faturamento]
-    X --> Q2[Fila de Notificações]
-    L[Log particionado] --> G1[Grupo A: posição própria]
-    L --> G2[Grupo B: posição própria]
-```
+![Resultados publica na fila billing.resultados.v1 e duas réplicas de Faturamento repartem os exames.](../assets/images/m05-fila-trabalho.svg)
 
-**Texto alternativo:** Comparação entre um produtor que publica em um tópico, que encaminha cópias para filas independentes, e um log particionado em que dois grupos mantêm posições próprias de leitura.
+*Figura 14 — Fila de trabalho de Faturamento. Fonte: curso.*
 
-*Figura 10 — Formas de distribuição por fila, tópico e log distribuído. Fonte: curso.*
+**Leitura textual da figura:** Resultados publica na fila `billing.resultados.v1`, que guarda os exames E-101 a E-104 à espera de processamento. Duas réplicas de Faturamento repartem o trabalho, de modo que a réplica 1 recebe E-101 e a réplica 2 recebe E-102. A faixa inferior mostra a sequência em que a réplica recebe a mensagem, grava a cobrança, confirma e a mensagem sai da fila. A nota final registra que uma queda entre gravar e confirmar provoca nova entrega da mesma mensagem.
 
-**Leitura textual:** Um produtor publica no canal. Um tópico encaminha cópias da mesma publicação para filas com responsabilidades distintas, cada uma com seu consumidor. Já num log distribuído, a mensagem não é copiada para filas: ela fica guardada em um só lugar, e cada grupo de consumidores mantém o próprio marcador indicando até onde leu.
+### Tópico
+
+Um **tópico** muda o critério de distribuição, porque copia a mesma publicação para filas distintas com critério de assinatura próprio. Faturamento recebe uma cópia enquanto Notificação recebe outra e Auditoria recebe uma terceira. No protocolo AMQP usado pelo RabbitMQ, a *exchange* do tipo *topic* e as chaves de roteamento fazem essa cópia.
+
+O tópico não transforma os consumidores numa única equipe nem lhes dá o mesmo banco, porque cada fila recebe a própria cópia e cada consumidor confirma a sua. A falha de Notificação deixa a fila de Notificação parada sem afetar a fila `billing.resultados.v1`.
+
+![Resultados publica uma vez na exchange hospital.events, que copia a mensagem para as filas de Faturamento, Notificação e Auditoria.](../assets/images/m05-topico-copias.svg)
+
+*Figura 15 — Tópico que copia a publicação para várias filas. Fonte: curso.*
+
+**Leitura textual da figura:** Resultados publica uma vez na *exchange* do tipo *topic* chamada `hospital.events`, que copia a mensagem para três filas. A fila `billing.resultados.v1` entrega a Faturamento enquanto a fila de Notificação entrega a Notificação e a fila de Auditoria entrega a Auditoria. A frase final registra que cada fila recebe a própria cópia e que cada consumidor confirma a sua.
+
+### Log distribuído
+
+Um **log distribuído** guarda as mensagens numa sequência ordenada por um prazo definido em tempo ou em tamanho sem apagar o registro lido. Cada grupo de consumidores mantém a própria posição de leitura, chamada em inglês de *offset*, que indica até onde o grupo já leu. O Apache Kafka é a tecnologia mais conhecida desse modelo.
+
+Além de permitir que dois grupos leiam a mesma sequência em ritmos diferentes, o log permite que um grupo recue a posição para reprocessar um trecho já lido dentro do prazo de guarda. O prazo de guarda é uma decisão de custo, de privacidade e de recuperação. Os registros mais antigos que esse prazo são descartados pelo Kafka.
+
+![Uma partição com offsets 0 a 9. Os dois primeiros foram descartados. Faturamento lê o offset 7 e Auditoria relê a partir do offset 2.](../assets/images/m05-log-distribuido.svg)
+
+*Figura 16 — Log distribuído com posições de leitura próprias. Fonte: curso.*
+
+**Leitura textual da figura:** uma partição do log `hospital.resultados.v1` tem registros numerados do offset 0 ao 9. Os offsets 0 e 1 passaram do prazo de guarda e foram descartados. Faturamento lê o offset 7 enquanto Auditoria relê a partir do offset 2. Novos registros entram no fim do log a cada publicação de Resultados. A faixa inferior resume que a leitura não apaga o registro, que cada grupo guarda a própria posição e que o recuo da posição permite reprocessar.
+
+### Comparação das três formas de distribuição
+
+A fila reparte trabalho entre réplicas e remove a mensagem confirmada, enquanto o tópico entrega uma cópia a cada assinante e cada fila remove a sua cópia. O log mantém um único registro para todos os grupos e só o descarta quando o prazo de guarda vence.
+
+![Três colunas comparam fila, tópico e log distribuído pela cópia, pela confirmação e pelo momento em que a mensagem sai.](../assets/images/m05-fila-topico-log.svg)
+
+*Figura 17 — Comparação entre fila, tópico e log distribuído. Fonte: curso.*
+
+**Leitura textual da figura:** a coluna da fila mostra que ela reparte o trabalho com uma cópia por mensagem disputada pelas réplicas e removida ao confirmar. A coluna do tópico mostra que ele copia para filas com uma cópia por assinante e que cada fila remove a sua cópia depois da confirmação. A coluna do log mostra que ele guarda em sequência um registro para todos os grupos com um offset por grupo e descarta pelo prazo.
 
 ### Partição, grupo de consumidores e atraso {#particao-grupo-de-consumidores-e-atraso}
 
-No Kafka, cada tópico é dividido em **partições**. Uma partição é uma sequência própria de registros numerados a partir de zero. O número de cada registro dentro dela é o *offset* do registro. O produtor escolhe a partição pela **chave** da mensagem, de modo que registros com a mesma chave caem sempre na mesma partição e são lidos na ordem em que foram gravados. No caso hospitalar deste módulo, Resultados publica o fato de que o resultado de um exame ficou disponível. Com a chave `patient_id`, os resultados E-101, E-103 e E-106 do paciente P-01 ficam na mesma partição e são lidos nessa ordem.
+O Kafka acrescenta ao log cinco conceitos que as ODAs 09 e 10 exercitam com o tópico `hospital.resultados.v1`. A partição e a chave decidem onde cada registro fica, enquanto o grupo de consumidores e o rebalanceamento decidem quem lê cada partição. A confirmação do offset e o atraso do grupo indicam quanto do tópico já foi processado por cada capacidade.
 
-Um **grupo de consumidores**, chamado em inglês de *consumer group*, é o conjunto de processos que dividem a leitura de um tópico em nome de uma mesma capacidade. Dentro do grupo, cada partição é lida por um único membro de cada vez. Grupos diferentes leem o tópico inteiro com offsets próprios. Por isso Faturamento e Notificação recebem os mesmos resultados sem disputar mensagens. O número de partições limita o paralelismo do grupo, porque num tópico com três partições um quarto membro fica sem partição para ler.
+#### Partição e chave
 
-Sempre que um membro entra no grupo ou sai dele, o coordenador do grupo refaz a divisão das partições entre os membros. Essa redivisão se chama **rebalanceamento**, em inglês *rebalance*. Durante o rebalanceamento o grupo interrompe a leitura por alguns instantes. A partição que muda de dono passa a ser lida pelo novo membro a partir do último offset confirmado.
+No Kafka, cada tópico é dividido em **partições**. Cada partição é uma sequência própria de registros numerados a partir de zero. O número de cada registro dentro da partição é o seu offset. O produtor escolhe a partição pela **chave** da mensagem, de modo que registros com a mesma chave caem sempre na mesma partição e são lidos na ordem em que foram gravados.
 
-O consumidor declara que terminou um registro ao **confirmar o offset**, operação chamada em inglês de *commit*. O offset confirmado é o do próximo registro a ler naquela partição. Quando a confirmação acontece depois do efeito de negócio, uma queda entre o efeito e a confirmação faz o registro ser entregue outra vez ao grupo. Esse é o comportamento de entrega pelo menos uma vez tratado em [Padrões e decisões](padroes-e-decisoes.md#entrega-pelo-menos-uma-vez-e-idempotencia).
+No caso hospitalar, Resultados publica com a chave `patient_id` e os resultados E-101, E-103 e E-106 do paciente P-01 ficam na partição 0. A ordem vale dentro de cada partição e não existe entre os pacientes P-01 e P-02 gravados em partições diferentes.
 
-O **atraso do grupo** é a diferença entre o fim do log de cada partição e o offset confirmado pelo grupo, somada em todas as partições do tópico. O termo em inglês é *consumer lag*. Um atraso que cresce indica que o grupo consome mais devagar do que o produtor publica ou que um registro está retido numa partição sem avançar. No caso hospitalar, o atraso do grupo de Faturamento informa quantos resultados já publicados ainda não geraram a cobrança correspondente.
+![Seis eventos de três pacientes distribuídos em três partições pelo CRC32 do patient_id.](../assets/images/m05-particao-por-chave.svg)
 
-Cada uma dessas três formas de canal tem tecnologias associadas, e escolher entre elas é a próxima decisão a tomar.
+*Figura 18 — Partição escolhida pela chave patient_id. Fonte: curso.*
 
-## Tecnologias de mensageria
+**Leitura textual da figura:** Resultados publica seis eventos com a chave `patient_id` na ordem E-101 de P-01 seguido de E-102 de P-02 e E-103 de P-01. Os três últimos são E-104 de P-03 seguido de E-105 de P-02 e E-106 de P-01. O CRC32 de P-01 módulo 3 resulta na partição 0, que recebe E-101 no offset 0 seguido de E-103 no offset 1 e E-106 no offset 2. P-03 vai para a partição 1 com E-104 no offset 0 enquanto P-02 vai para a partição 2 com E-102 e E-105 nos offsets 0 e 1. Os números vêm da execução do programa `demo_chave_e_grupos.py` da ODA 09.
 
-Cada tecnologia a seguir implementa o papel de intermediário, mas resolve bem problemas diferentes. Vale ler esta seção procurando o que cada uma assume como caso principal.
+#### Grupo de consumidores
 
-**RabbitMQ** organiza a entrega em torno de filas de trabalho. Uma publicação chega a um distribuidor, chamado *exchange*, que decide para quais filas encaminhar cópias segundo regras de assinatura. Cada consumidor confirma o que processou, e a mensagem confirmada sai da fila. Ele traz recursos úteis para operação, como um prazo de validade para a mensagem e o redirecionamento automático de mensagens rejeitadas para uma fila de erros. Cabe bem quando o problema central é repartir trabalho entre consumidores e rotear mensagens por critérios variados. O que ele não oferece por si: guardar o histórico das mensagens já consumidas para alguém relê-las depois.
+Um **grupo de consumidores** é o conjunto de processos que dividem a leitura de um tópico em nome de uma mesma capacidade. O termo em inglês é *consumer group*. Dentro do grupo, cada partição é lida por um único membro de cada vez. Grupos diferentes leem o tópico inteiro com offsets próprios, por isso Faturamento e Notificação recebem os mesmos resultados sem disputar mensagens.
 
-**Apache Kafka** parte de outra ideia. Em vez de uma fila da qual a mensagem sai ao ser consumida, ele mantém um log distribuído que preserva as mensagens por um prazo configurado, e ler não apaga nada. Cada consumidor guarda a própria posição de leitura nesse log, o que permite que grupos diferentes leiam a mesma sequência em ritmos diferentes, e que um consumidor volte atrás para reprocessar um trecho já lido. Cabe bem quando releitura do histórico, leitura simultânea por vários grupos independentes e fluxo contínuo de dados são requisitos reais. O preço: a equipe passa a operar retenção, divisão do log em partições paralelas e a proteção dos dados que ficam guardados.
+O número de partições limita o paralelismo do grupo, porque num tópico com três partições um quarto membro do grupo de Faturamento ficaria sem partição para ler.
 
-**Apache ActiveMQ** é mensageria de filas e tópicos com forte interoperabilidade de protocolos. O caso típico é integrar sistemas corporativos já existentes, especialmente os que falam JMS, o padrão de mensageria do ecossistema Java. Cabe bem quando essa compatibilidade reduz o esforço de integração. Ele também não transforma a mensageria em histórico ilimitado, e a equipe assume persistência, disponibilidade, atualização e monitoramento.
+![O grupo faturamento divide as três partições entre dois membros. O grupo notificacao lê as três partições com um membro.](../assets/images/m05-grupos-de-consumidores.svg)
 
-**Serviços gerenciados** mudam a natureza da decisão: em vez de instalar e operar um servidor, contrata-se o serviço de um provedor de nuvem. **Amazon SQS** oferece filas de trabalho simples, sem servidor próprio para administrar. **Amazon SNS** faz a distribuição para múltiplos assinantes, e é comum combiná-lo com SQS: o SNS publica para vários destinos, e cada destino tem sua própria fila SQS. **Amazon EventBridge** roteia eventos por regras entre serviços da AWS. **Google Pub/Sub** e **Azure Service Bus** cobrem papéis equivalentes em suas nuvens. O ganho é não precisar operar servidores, escalar capacidade nem aplicar atualizações. O preço é a dependência daquele provedor e menos controle fino sobre a configuração.
+*Figura 19 — Dois grupos de consumidores no mesmo tópico. Fonte: curso.*
 
-Nada disso é uma tabela de vencedores. RabbitMQ também distribui para múltiplos assinantes e também persiste mensagens; Kafka também exige planejamento de consumidores, chaves de distribuição e capacidade; ActiveMQ não dispensa decisões de topologia e recuperação; serviços gerenciados não eliminam a necessidade de tratar mensagens repetidas. A vazão que cada um alcança depende do tamanho da mensagem, da política de confirmação, do disco, da replicação, da rede e do próprio desenho da solução, e por isso números de comparação isolados dizem pouco. Nem “Kafka sempre escala mais”, nem “RabbitMQ é apenas uma fila”, nem “ActiveMQ resolve integração legada automaticamente” são critérios arquiteturais suficientes. Uma equipe começa pela semântica do que precisa trafegar, pelo volume esperado, pelo isolamento entre consumidores, pela forma de recuperação, pelo prazo de guarda dos dados e pela própria capacidade de operar aquilo, e então mede o caso real.
+**Leitura textual da figura:** o tópico `hospital.resultados.v1` aparece ao centro com três partições ligadas aos dois grupos. À esquerda, no grupo `faturamento`, o membro `faturamento-1` lê as partições 0 e 1 e o membro `faturamento-2` lê a partição 2. À direita, no grupo `notificacao`, o membro `notificacao-1` lê as três partições com offsets próprios. A faixa inferior mostra um quarto membro do grupo de Faturamento que ficaria sem partição para ler.
 
-Nenhuma dessas tecnologias resolve, por si, o efeito colateral mais incômodo de desacoplar produtor e consumidor: o tempo que passa entre publicar e reagir.
+#### Rebalanceamento
+
+Sempre que um membro entra no grupo ou sai dele, o coordenador do grupo refaz a divisão das partições entre os membros. Essa redivisão se chama **rebalanceamento**, em inglês *rebalance*. Durante ela o grupo interrompe a leitura por alguns instantes. A partição que muda de dono passa a ser lida pelo novo membro a partir do último offset confirmado pelo grupo.
+
+![Três etapas do grupo faturamento-escala na ODA 10. Com um membro, m1 lê as três partições. Com três membros, cada um lê uma partição.](../assets/images/m05-rebalanceamento.svg)
+
+*Figura 20 — Rebalanceamento de um para três membros. Fonte: curso.*
+
+**Leitura textual da figura:** a figura reproduz a captura da ODA 10 para o grupo `faturamento-escala`, em que m1 entra primeiro e recebe as partições 0, 1 e 2. Quando m2 entra, m1 fica com as partições 0 e 1 e m2 fica com a partição 2. Quando m3 entra, m1 fica com a partição 1 enquanto m2 fica com a 2 e m3 com a 0. A nota final registra que uma segunda execução terminou com outra divisão, porque a atribuição das partições não é fixa.
+
+#### Confirmação do offset
+
+O consumidor declara que terminou um registro ao **confirmar o offset**, operação chamada em inglês de *commit*. No Kafka, o offset confirmado é o do próximo registro a ler naquela partição. Quando a confirmação acontece depois do efeito de negócio, uma queda entre o efeito e a confirmação faz o registro ser entregue outra vez ao grupo. Esse é o comportamento de entrega pelo menos uma vez tratado em [Padrões e decisões](padroes-e-decisoes.md#entrega-pelo-menos-uma-vez-e-idempotencia).
+
+![Na primeira execução, E-102 é cobrado e o processo cai antes de confirmar. Na segunda, E-102 é entregue de novo.](../assets/images/m05-commit-e-reentrega.svg)
+
+*Figura 21 — Confirmação do offset e reentrega. Fonte: curso.*
+
+**Leitura textual da figura:** na execução 1 do grupo de Faturamento, o offset 0 com E-101 é cobrado e confirmado antes de o consumidor ler o offset 1. O offset 1 com E-102 é cobrado e o processo cai antes de confirmar, de modo que o offset 2 com E-103 não chega a ser lido. O último registro confirmado é o do offset 0 e o próximo a ler é o do offset 1. Na execução 2, no mesmo grupo, E-102 é entregue de novo e E-103 é cobrado e confirmado. O consumidor ingênuo termina com duas cobranças de E-102 enquanto o idempotente termina com uma.
+
+#### Atraso do grupo
+
+O **atraso do grupo** é a diferença entre o fim do log de cada partição e o offset confirmado pelo grupo, somada em todas as partições do tópico. O termo em inglês é *consumer lag*. Um atraso que cresce indica que o grupo consome mais devagar do que o produtor publica ou que um registro está retido numa partição sem avançar.
+
+No caso hospitalar, o atraso do grupo de Faturamento informa quantos resultados já publicados por Resultados ainda não geraram a cobrança correspondente.
+
+![Três partições com um registro pendente em cada uma. O atraso total do grupo faturamento é 3.](../assets/images/m05-atraso-do-grupo.svg)
+
+*Figura 22 — Atraso do grupo por partição. Fonte: curso.*
+
+**Leitura textual da figura:** a figura reproduz a captura da ODA 10 depois de três publicações novas no tópico `hospital.resultados.v1`. A partição 0 tem fim do log em 4 e offset confirmado em 3, enquanto a partição 1 tem fim em 2 e confirmado em 1. A partição 2 tem fim em 3 e confirmado em 2, de modo que cada partição tem um registro pendente marcado em vermelho e o atraso total do grupo de Faturamento é 3.
+
+## Tecnologias de mensageria {#tecnologias-de-mensageria}
+
+Cada tecnologia desta seção implementa o papel de intermediário e resolve bem um problema diferente. O **RabbitMQ** organiza a entrega em filas de trabalho alimentadas por uma *exchange*, que encaminha cópias às filas segundo regras de assinatura. A mensagem confirmada sai da fila. O produto oferece prazo de validade e redirecionamento automático para a fila de erros.
+
+O **Apache Kafka** mantém um log distribuído que preserva as mensagens pelo prazo configurado. Cada grupo guarda a própria posição, o que permite leituras independentes e releitura do histórico ao preço de operar retenção, partições e a proteção dos dados guardados. O **Apache ActiveMQ** oferece filas e tópicos com forte interoperabilidade de protocolos e atende bem sistemas Java que usam JMS, o padrão de mensageria do ecossistema Java.
+
+Os **serviços gerenciados** transferem a operação a um provedor de nuvem. O Amazon SQS oferece filas de trabalho e o Amazon SNS distribui para vários assinantes, sendo comum combinar os dois serviços. O Amazon EventBridge roteia eventos por regras enquanto o Google Pub/Sub e o Azure Service Bus cumprem papéis equivalentes nas respectivas nuvens. O ganho é dispensar a operação de servidores ao preço da dependência do provedor.
+
+A vazão de cada tecnologia depende do tamanho da mensagem e da política de confirmação, além do disco e da replicação configurada. Números de comparação isolados dizem pouco sobre o caso real de uma equipe. A equipe parte da semântica do que precisa trafegar e do volume esperado antes de medir o próprio caso com a própria capacidade de operação.
+
+![Quatro colunas com as características de RabbitMQ, Apache Kafka, ActiveMQ e serviços gerenciados.](../assets/images/m05-tecnologias-mensageria.svg)
+
+*Figura 23 — Quatro famílias de tecnologia de mensageria. Fonte: curso.*
+
+**Leitura textual da figura:** a coluna do RabbitMQ lista roteamento por *exchange*, filas de trabalho, saída da mensagem ao confirmar e fila de erros nativa. A coluna do Apache Kafka lista log com retenção, partições e grupos, leitura que não apaga e releitura por offset. A coluna do ActiveMQ lista filas e tópicos, padrão JMS, protocolos variados e uso em Java corporativo. A coluna dos serviços gerenciados lista SNS com filas SQS, EventBridge e Pub/Sub, operação pelo provedor e dependência do provedor. A frase final registra que o caso hospitalar usou RabbitMQ na fila de Faturamento e Kafka nas ODAs 09 e 10.
 
 ## Tempo e consistência eventual
 
-Com integração assíncrona, uma mudança pode estar visível em uma capacidade antes de outra. Após Pedidos publicar, a tela de status pode mostrar confirmação enquanto Faturamento ainda não criou a cobrança. Isso é **consistência eventual**: se as entregas e reações completarem sem novas mudanças conflitantes, as projeções convergem para o estado esperado. Não é licença para ignorar erro. A equipe precisa decidir como informar estado pendente, quanto tempo é aceitável, como reprocessar e quem investiga uma fila atrasada.
+### Consistência eventual
 
-O tempo também aparece no contrato. `occurred_at` permite ordenar fatos de uma mesma origem para análise, mas relógios distribuídos têm desvio e entregas podem chegar fora de ordem. Uma projeção pode usar versão do agregado, sequência por pedido ou regra de precedência, conforme o domínio. Usar hora de recebimento como verdade histórica costuma gerar decisões erradas quando há atraso ou releitura do histórico.
+Com integração assíncrona, uma mudança pode aparecer numa capacidade antes de aparecer em outra. Depois que Resultados publica, o médico já vê o resultado enquanto Faturamento ainda não registrou a cobrança do exame. A **consistência eventual** é a propriedade de que os estados convergem para o esperado quando as entregas e reações terminam sem novas mudanças conflitantes.
+
+A consistência eventual não dispensa o tratamento de erro, porque a equipe decide como a tela informa o estado pendente e quanto atraso é aceitável. A equipe também nomeia quem investiga uma fila parada de Faturamento.
+
+![Linha do tempo de um resultado. A cobrança fica pendente entre 19:01 e 19:03 e os estados convergem às 19:04.](../assets/images/m05-consistencia-eventual.svg)
+
+*Figura 24 — Consistência eventual na linha do tempo de um resultado. Fonte: curso.*
+
+**Leitura textual da figura:** às 19:01 Resultados publica e o médico vê o resultado enquanto a cobrança fica pendente até 19:03. Às 19:03 Faturamento registra a cobrança e às 19:04 Notificação avisa o paciente, quando os estados convergem. A faixa inferior lista as três decisões da equipe sobre a tela do pendente, o atraso aceitável e a investigação da fila parada.
+
+### Tempo no contrato
+
+O campo `occurred_at` permite ordenar fatos de uma mesma origem, porém os relógios de máquinas diferentes têm desvio e as entregas podem chegar fora de ordem. Quando um laudo é retificado, a segunda versão do resultado pode chegar a Auditoria antes da primeira versão. Uma projeção protegida usa versão por exame, sequência por chave ou regra de precedência declarada pelo domínio.
+
+A hora de recebimento não serve de verdade histórica, porque uma projeção que confia nela registra a versão errada do laudo sempre que houver atraso ou releitura.
+
+![A versão 2 de um resultado chega a Auditoria antes da versão 1. Abaixo, três regras protegem a projeção.](../assets/images/m05-tempo-e-ordem.svg)
+
+*Figura 25 — Ordem do fato e ordem de chegada. Fonte: curso.*
+
+**Leitura textual da figura:** a versão 1 de um resultado ocorreu às 19:01 e a versão 2, com laudo retificado, ocorreu às 19:20. A versão 2 chega antes a Auditoria e a versão 1 chega depois, marcada como atrasada. A faixa inferior mostra as três regras que protegem a projeção, que são versão por exame, sequência por chave e precedência declarada. A frase final registra que a hora de recebimento não serve de verdade histórica para Auditoria.
 
 ## Vocabulário mínimo para revisão
 
-Ao revisar uma integração, pergunte: qual fato ou intenção estamos nomeando? Quem é o responsável pelo contrato? Qual consumidor tem efeito de negócio? Qual chave preserva a ordem necessária? Que duplicação é possível entre escrita e confirmação? Qual dado é referência, qual é cópia e qual não pode circular? Onde aparece atraso, rejeição e fila de erros? Essas perguntas tornam a arquitetura legível antes de ela se tornar uma coleção de filas.
+A revisão de uma integração orientada por eventos parte de sete perguntas que a equipe responde antes de acrescentar uma fila nova. A equipe identifica o fato ou a intenção que está nomeando e o dono do contrato, além do consumidor que tem efeito de negócio. Ela verifica a chave que preserva a ordem necessária e o momento em que a duplicação é possível. Por fim ela confere qual dado circula e onde aparecem atraso, rejeição e fila de erros.
+
+![Sete quadros com as perguntas de revisão e a resposta de cada uma no caso hospitalar.](../assets/images/m05-perguntas-de-revisao.svg)
+
+*Figura 26 — Perguntas de revisão de uma integração por eventos. Fonte: curso.*
+
+**Leitura textual da figura:** sete quadros numerados trazem a pergunta de revisão e a resposta correspondente no caso hospitalar. O fato é um evento em vez de um comando e o dono do contrato é Resultados. O efeito de negócio é a cobrança única e a chave da ordem é `patient_id`. A duplicação é possível entre gravar e confirmar. O dado que circula é a referência ao laudo em vez do laudo. A falha aparece no atraso do grupo, na rejeição pelo contrato e na DLQ de Faturamento.

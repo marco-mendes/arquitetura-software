@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" role="img" aria-labelledby="title desc">
+  <title id="title">Falha do Laboratório sob broker e sob mediator</title>
+  <desc id="desc">Sob o broker, Coleta publicou e seguiu, a fila do Laboratório cresce e o Laboratório está fora do ar. Ninguém decide nada até um alerta disparar. Sob o mediator, o Coordenador pede a análise, espera e o prazo vence com o Laboratório fora do ar. O coordenador escolhe entre nova tentativa, nova coleta ou cancelar e estornar.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="360" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">BROKER · O LABORATÓRIO CAI</text>
+  <rect x="40" y="64" width="200" height="70" rx="12" fill="#2A8A9B"/>
+  <text x="140.0" y="94.0" text-anchor="middle" class="w">Coleta</text>
+  <text x="140.0" y="116.0" text-anchor="middle" class="wd">publicou e seguiu</text>
+  <line x1="240" y1="99" x2="296" y2="99" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="300" y="64" width="250" height="70" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <rect x="312" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="327.0" y="104.0" text-anchor="middle" class="n"></text>
+  <rect x="350" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="365.0" y="104.0" text-anchor="middle" class="n"></text>
+  <rect x="388" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="403.0" y="104.0" text-anchor="middle" class="n"></text>
+  <rect x="426" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="441.0" y="104.0" text-anchor="middle" class="n"></text>
+  <rect x="464" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="479.0" y="104.0" text-anchor="middle" class="n"></text>
+  <rect x="502" y="80" width="30" height="38" rx="6" fill="#2A8A9B"/>
+  <text x="517.0" y="104.0" text-anchor="middle" class="n"></text>
+  <text x="425" y="154" text-anchor="middle" class="d">fila do Laboratório cresce</text>
+  <line x1="550" y1="99" x2="606" y2="99" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <rect x="610" y="64" width="200" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="710.0" y="94.0" text-anchor="middle" class="no">Laboratório</text>
+  <text x="710.0" y="116.0" text-anchor="middle" class="d">fora do ar</text>
+  <text x="840" y="92" text-anchor="start" class="no">ninguém decide nada</text>
+  <text x="840" y="114" text-anchor="start" class="no">até um alerta disparar</text>
+  <line x1="40" y1="190" x2="1060" y2="190" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="226" text-anchor="start" class="zone">MEDIATOR · O LABORATÓRIO CAI</text>
+  <rect x="40" y="250" width="220" height="80" rx="12" fill="#16243A"/>
+  <text x="150.0" y="285.0" text-anchor="middle" class="w">Coordenador</text>
+  <text x="150.0" y="307.0" text-anchor="middle" class="wd">espera e o prazo vence</text>
+  <line x1="260" y1="290" x2="336" y2="290" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="298.0" y="278.0" text-anchor="middle" class="d">analisar</text>
+  <rect x="340" y="250" width="200" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="440.0" y="285.0" text-anchor="middle" class="no">Laboratório</text>
+  <text x="440.0" y="307.0" text-anchor="middle" class="d">fora do ar</text>
+  <text x="600" y="254" text-anchor="start" class="zone">O COORDENADOR ESCOLHE</text>
+  <rect x="600" y="270" width="145" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="672.5" y="303.0" text-anchor="middle" class="t">tentar de novo</text>
+  <rect x="755" y="270" width="145" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="827.5" y="303.0" text-anchor="middle" class="t">nova coleta</text>
+  <rect x="910" y="270" width="145" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="982.5" y="303.0" text-anchor="middle" class="t">cancelar</text>
+</svg>

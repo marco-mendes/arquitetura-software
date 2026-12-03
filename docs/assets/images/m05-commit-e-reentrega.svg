@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 485" role="img" aria-labelledby="title desc">
+  <title id="title">Confirmação do offset e reentrega</title>
+  <desc id="desc">Na execução 1 do grupo faturamento, o offset 0 com E-101 é cobrado e confirmado. O offset 1 com E-102 é cobrado e o processo cai antes de confirmar. O offset 2 com E-103 não chega a ser lido. O último offset confirmado é 0 e o próximo a ler é 1. Na execução 2, no mesmo grupo, E-102 é entregue de novo e E-103 é cobrado e confirmado. O consumidor ingênuo termina com duas cobranças de E-102 e o idempotente com uma.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="485" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">EXECUÇÃO 1 DO GRUPO FATURAMENTO</text>
+  <rect x="40" y="60" width="325" height="76" rx="12" class="card"/>
+  <text x="202.5" y="93.0" text-anchor="middle" class="t">offset 0 · E-101</text>
+  <text x="202.5" y="115.0" text-anchor="middle" class="d">cobra e confirma</text>
+  <rect x="385" y="60" width="325" height="76" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="547.5" y="93.0" text-anchor="middle" class="no">offset 1 · E-102</text>
+  <text x="547.5" y="115.0" text-anchor="middle" class="d">cobra e cai antes de confirmar</text>
+  <rect x="730" y="60" width="325" height="76" rx="12" class="bound"/>
+  <text x="892.5" y="93.0" text-anchor="middle" class="t">offset 2 · E-103</text>
+  <text x="892.5" y="115.0" text-anchor="middle" class="d">não chegou a ler</text>
+  <text x="40" y="172" text-anchor="start" class="m">último offset confirmado = 0 · próximo a ler = 1</text>
+  <line x1="40" y1="200" x2="1060" y2="200" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="236" text-anchor="start" class="zone">EXECUÇÃO 2 NO MESMO GRUPO</text>
+  <rect x="385" y="256" width="325" height="76" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="547.5" y="289.0" text-anchor="middle" class="no">offset 1 · E-102</text>
+  <text x="547.5" y="311.0" text-anchor="middle" class="d">entregue de novo</text>
+  <rect x="730" y="256" width="325" height="76" rx="12" class="card"/>
+  <text x="892.5" y="289.0" text-anchor="middle" class="t">offset 2 · E-103</text>
+  <text x="892.5" y="311.0" text-anchor="middle" class="d">cobra e confirma</text>
+  <path d="M552 136 L552 252" fill="none" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#r)"/>
+  <line x1="40" y1="370" x2="1060" y2="370" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="40" y="390" width="500" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="290.0" y="420.0" text-anchor="middle" class="no">Consumidor ingênuo</text>
+  <text x="290.0" y="442.0" text-anchor="middle" class="d">2 cobranças de E-102</text>
+  <rect x="560" y="390" width="500" height="70" rx="12" fill="#2A8A9B"/>
+  <text x="810.0" y="420.0" text-anchor="middle" class="w">Consumidor idempotente</text>
+  <text x="810.0" y="442.0" text-anchor="middle" class="wd">1 cobrança de E-102</text>
+</svg>

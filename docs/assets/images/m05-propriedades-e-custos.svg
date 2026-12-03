@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" role="img" aria-labelledby="title desc">
+  <title id="title">Quatro propriedades do estilo e o custo de cada uma</title>
+  <desc id="desc">Quatro quadros. Desacoplamento: Resultados não conhece os consumidores, ao custo da resposta imediata. Escalabilidade: o pico de resultados fica no canal, ao custo de alguém operar o canal. Flexibilidade: Auditoria entra sem mudar Resultados, desde que o contrato preveja isso. Resiliência: Notificação cai e Faturamento segue, desde que alguém perceba a fila parada.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="390" fill="#FFFFFF"/>
+  <rect x="40" y="40" width="500" height="150" rx="12" class="card"/>
+  <rect x="40" y="40" width="500" height="44" rx="12" fill="#2A8A9B"/>
+  <rect x="40" y="70" width="500" height="14" fill="#2A8A9B"/>
+  <text x="290" y="68" text-anchor="middle" class="w">Desacoplamento</text>
+  <text x="64" y="120" text-anchor="start" class="ok">ganho</text>
+  <text x="150" y="120" text-anchor="start" class="d">Resultados não conhece os consumidores</text>
+  <text x="64" y="160" text-anchor="start" class="no">custo</text>
+  <text x="150" y="160" text-anchor="start" class="d">perde a resposta imediata</text>
+  <rect x="560" y="40" width="500" height="150" rx="12" class="card"/>
+  <rect x="560" y="40" width="500" height="44" rx="12" fill="#2A8A9B"/>
+  <rect x="560" y="70" width="500" height="14" fill="#2A8A9B"/>
+  <text x="810" y="68" text-anchor="middle" class="w">Escalabilidade</text>
+  <text x="584" y="120" text-anchor="start" class="ok">ganho</text>
+  <text x="670" y="120" text-anchor="start" class="d">o pico de resultados fica no canal</text>
+  <text x="584" y="160" text-anchor="start" class="no">custo</text>
+  <text x="670" y="160" text-anchor="start" class="d">alguém opera o canal</text>
+  <rect x="40" y="210" width="500" height="150" rx="12" class="card"/>
+  <rect x="40" y="210" width="500" height="44" rx="12" fill="#2A8A9B"/>
+  <rect x="40" y="240" width="500" height="14" fill="#2A8A9B"/>
+  <text x="290" y="238" text-anchor="middle" class="w">Flexibilidade</text>
+  <text x="64" y="290" text-anchor="start" class="ok">ganho</text>
+  <text x="150" y="290" text-anchor="start" class="d">Auditoria entra sem mudar Resultados</text>
+  <text x="64" y="330" text-anchor="start" class="no">custo</text>
+  <text x="150" y="330" text-anchor="start" class="d">o contrato precisa prever isso</text>
+  <rect x="560" y="210" width="500" height="150" rx="12" class="card"/>
+  <rect x="560" y="210" width="500" height="44" rx="12" fill="#2A8A9B"/>
+  <rect x="560" y="240" width="500" height="14" fill="#2A8A9B"/>
+  <text x="810" y="238" text-anchor="middle" class="w">Resiliência</text>
+  <text x="584" y="290" text-anchor="start" class="ok">ganho</text>
+  <text x="670" y="290" text-anchor="start" class="d">Notificação cai e Faturamento segue</text>
+  <text x="584" y="330" text-anchor="start" class="no">custo</text>
+  <text x="670" y="330" text-anchor="start" class="d">alguém percebe a fila parada</text>
+</svg>

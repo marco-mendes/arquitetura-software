@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" role="img" aria-labelledby="title desc">
+  <title id="title">Log distribuído com posições de leitura próprias</title>
+  <desc id="desc">Uma partição do log hospital.resultados.v1 tem registros numerados do offset 0 ao 9. Os offsets 0 e 1 passaram do prazo de guarda e foram descartados. Faturamento lê o offset 7 enquanto Auditoria relê a partir do offset 2. Novos registros entram no fim. Abaixo, o log oferece leitura que não apaga, posição própria para cada grupo e releitura por recuo do offset.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="390" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">LOG HOSPITAL.RESULTADOS.V1 · UMA PARTIÇÃO</text>
+  <rect x="60" y="70" width="86" height="54" rx="6" fill="#C9D6DE"/>
+  <text x="103.0" y="102.0" text-anchor="middle" class="d">offset 0</text>
+  <rect x="156" y="70" width="86" height="54" rx="6" fill="#C9D6DE"/>
+  <text x="199.0" y="102.0" text-anchor="middle" class="d">offset 1</text>
+  <rect x="252" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="295.0" y="102.0" text-anchor="middle" class="n">offset 2</text>
+  <rect x="348" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="391.0" y="102.0" text-anchor="middle" class="n">offset 3</text>
+  <rect x="444" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="487.0" y="102.0" text-anchor="middle" class="n">offset 4</text>
+  <rect x="540" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="583.0" y="102.0" text-anchor="middle" class="n">offset 5</text>
+  <rect x="636" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="679.0" y="102.0" text-anchor="middle" class="n">offset 6</text>
+  <rect x="732" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="775.0" y="102.0" text-anchor="middle" class="n">offset 7</text>
+  <rect x="828" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="871.0" y="102.0" text-anchor="middle" class="n">offset 8</text>
+  <rect x="924" y="70" width="86" height="54" rx="6" fill="#2A8A9B"/>
+  <text x="967.0" y="102.0" text-anchor="middle" class="n">offset 9</text>
+  <text x="146" y="150" text-anchor="middle" class="d">fora do prazo de guarda, descartado</text>
+  <line x1="300" y1="170" x2="300" y2="132" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="300" y="190" text-anchor="middle" class="ok">Auditoria relê a partir do offset 2</text>
+  <line x1="780" y1="170" x2="780" y2="132" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="780" y="190" text-anchor="middle" class="t">Faturamento lê o offset 7</text>
+  <line x1="1020" y1="100" x2="1060" y2="100" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="1040" y="150" text-anchor="middle" class="d">novos registros</text>
+  <line x1="40" y1="230" x2="1060" y2="230" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="266" text-anchor="start" class="zone">O QUE O LOG OFERECE</text>
+  <rect x="40" y="286" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="202.5" y="319.0" text-anchor="middle" class="t">ler não apaga</text>
+  <text x="202.5" y="341.0" text-anchor="middle" class="d">o registro fica até o prazo</text>
+  <rect x="385" y="286" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="547.5" y="319.0" text-anchor="middle" class="t">posição própria</text>
+  <text x="547.5" y="341.0" text-anchor="middle" class="d">cada grupo guarda o seu offset</text>
+  <rect x="730" y="286" width="325" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="892.5" y="319.0" text-anchor="middle" class="t">releitura</text>
+  <text x="892.5" y="341.0" text-anchor="middle" class="d">recuar o offset reprocessa</text>
+</svg>

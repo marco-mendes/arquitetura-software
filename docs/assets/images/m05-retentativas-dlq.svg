@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Caminhos de um resultado no consumidor de Faturamento</title>
+  <desc id="desc">O evento ResultadoLaboratorialDisponibilizado.v1 do exame E-202 chega a Faturamento, que valida e processa. Em caso de sucesso, Faturamento grava a cobrança e confirma a mensagem. Uma falha temporária, como o banco de Faturamento fora, leva a espera e nova tentativa até 3 vezes. Atingido o limite, a mensagem vai para a fila de erros. Uma falha permanente, como o campo desconhecido result_status, vai para a fila de erros sem nova tentativa. A fila de erros guarda a mensagem e o motivo, e a equipe de Faturamento analisa, corrige e decide o reprocessamento. Mensagem inválida não é confirmada como sucesso, e a fila de erros precisa de responsável, alerta e procedimento.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <rect x="40" y="50" width="260" height="80" rx="12" fill="#2A8A9B"/>
+  <text x="170.0" y="85.0" text-anchor="middle" class="w">ResultadoLaboratorial</text>
+  <text x="170.0" y="107.0" text-anchor="middle" class="wd">Disponibilizado.v1 · E-202</text>
+  <line x1="300" y1="90" x2="396" y2="90" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="348.0" y="80.0" text-anchor="middle" class="d">entrega</text>
+  <rect x="400" y="50" width="260" height="80" rx="12" fill="#16243A"/>
+  <text x="530.0" y="85.0" text-anchor="middle" class="w">Faturamento</text>
+  <text x="530.0" y="107.0" text-anchor="middle" class="wd">valida e processa</text>
+  <line x1="660" y1="90" x2="756" y2="90" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="708.0" y="80.0" text-anchor="middle" class="ok">sucesso</text>
+  <rect x="760" y="50" width="300" height="80" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="910.0" y="85.0" text-anchor="middle" class="t">grava a cobrança</text>
+  <text x="910.0" y="107.0" text-anchor="middle" class="d">e confirma a mensagem</text>
+  <line x1="40" y1="170" x2="1060" y2="170" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="40" y="200" width="300" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="190.0" y="235.0" text-anchor="middle" class="no">Falha temporária</text>
+  <text x="190.0" y="257.0" text-anchor="middle" class="d">banco de Faturamento fora</text>
+  <rect x="400" y="200" width="260" height="80" rx="12" class="card"/>
+  <text x="530.0" y="235.0" text-anchor="middle" class="t">espera e tenta de novo</text>
+  <text x="530.0" y="257.0" text-anchor="middle" class="d">até 3 tentativas</text>
+  <line x1="340" y1="240" x2="396" y2="240" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M530 200 L530 134" fill="none" stroke="#16243A" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#a)"/>
+  <text x="540" y="182" text-anchor="start" class="d">nova tentativa</text>
+  <rect x="760" y="200" width="300" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="910.0" y="235.0" text-anchor="middle" class="no">Falha permanente</text>
+  <text x="910.0" y="257.0" text-anchor="middle" class="d">campo desconhecido result_status</text>
+  <path d="M470 130 L470 160 L190 160 L190 196" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <path d="M590 130 L590 160 L910 160 L910 196" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <rect x="400" y="340" width="300" height="90" rx="12" fill="#16243A"/>
+  <text x="550.0" y="380.0" text-anchor="middle" class="w">Fila de erros</text>
+  <text x="550.0" y="402.0" text-anchor="middle" class="wd">guarda a mensagem e o motivo</text>
+  <path d="M530 280 L530 300 L470 300 L470 336" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="380" y="312" text-anchor="end" class="no">limite atingido</text>
+  <path d="M910 280 L910 385 L704 385" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="920" y="330" text-anchor="start" class="no">sem nova tentativa</text>
+  <rect x="40" y="340" width="300" height="90" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="190.0" y="370.0" text-anchor="middle" class="t">Equipe de Faturamento</text>
+  <text x="190.0" y="392.0" text-anchor="middle" class="d">analisa, corrige e decide</text>
+  <text x="190.0" y="412.0" text-anchor="middle" class="d">o reprocessamento</text>
+  <line x1="400" y1="385" x2="344" y2="385" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="40" y1="460" x2="1060" y2="460" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="550" y="494" text-anchor="middle" class="t">Mensagem inválida não é confirmada como sucesso. A fila de erros precisa de responsável, alerta e procedimento.</text>
+</svg>

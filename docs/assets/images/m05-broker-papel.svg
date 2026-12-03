@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" role="img" aria-labelledby="title desc">
+  <title id="title">O que o broker faz e o que recusa</title>
+  <desc id="desc">Resultados conhece só o canal e publica no broker. O broker roteia para as filas, guarda a mensagem até a entrega e confirma o que entregou a Faturamento. Abaixo, o broker recusa decidir a regra de cobrança e ordenar as etapas do processo.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="380" fill="#FFFFFF"/>
+  <rect x="40" y="110" width="200" height="80" rx="12" fill="#2A8A9B"/>
+  <text x="140.0" y="145.0" text-anchor="middle" class="w">Resultados</text>
+  <text x="140.0" y="167.0" text-anchor="middle" class="wd">conhece só o canal</text>
+  <line x1="240" y1="150" x2="386" y2="150" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="313.0" y="140.0" text-anchor="middle" class="d">publica</text>
+  <rect x="390" y="70" width="320" height="160" rx="12" fill="#16243A"/>
+  <text x="550" y="104" text-anchor="middle" class="w">Broker</text>
+  <text x="430" y="146" text-anchor="start" class="wd">✓  roteia para as filas</text>
+  <text x="430" y="174" text-anchor="start" class="wd">✓  guarda até a entrega</text>
+  <text x="430" y="202" text-anchor="start" class="wd">✓  confirma o que entregou</text>
+  <line x1="710" y1="150" x2="856" y2="150" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="783.0" y="140.0" text-anchor="middle" class="d">entrega</text>
+  <rect x="860" y="110" width="200" height="80" rx="12" class="card"/>
+  <text x="960.0" y="155.0" text-anchor="middle" class="t">Faturamento</text>
+  <text x="390" y="280" text-anchor="start" class="zone">O BROKER RECUSA</text>
+  <rect x="390" y="300" width="320" height="56" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="550.0" y="333.0" text-anchor="middle" class="no">✗  decidir a regra de cobrança</text>
+  <rect x="730" y="300" width="320" height="56" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="890.0" y="333.0" text-anchor="middle" class="no">✗  ordenar as etapas do processo</text>
+</svg>

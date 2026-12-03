@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" role="img" aria-labelledby="title desc">
+  <title id="title">Cadeia síncrona e publicação de evento</title>
+  <desc id="desc">Na cadeia síncrona, Resultados chama Faturamento e espera, e Faturamento chama Notificações e espera. Quando o provedor de SMS de Notificações está fora, a falha volta pela cadeia até Resultados. Na publicação de evento, Resultados publica no broker e encerra o trabalho. Faturamento reage no próprio ritmo. Notificações está indisponível e a mensagem aguarda na fila, sem que Resultados perceba.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="440" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">CADEIA SÍNCRONA</text>
+  <rect x="40" y="64" width="180" height="70" rx="12" class="card"/>
+  <text x="130.0" y="104.0" text-anchor="middle" class="t">Resultados</text>
+  <line x1="220" y1="99" x2="356" y2="99" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="288.0" y="89.0" text-anchor="middle" class="d">chama e espera</text>
+  <rect x="360" y="64" width="180" height="70" rx="12" class="card"/>
+  <text x="450.0" y="104.0" text-anchor="middle" class="t">Faturamento</text>
+  <line x1="540" y1="99" x2="676" y2="99" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="608.0" y="89.0" text-anchor="middle" class="d">chama e espera</text>
+  <rect x="680" y="64" width="220" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="790.0" y="94.0" text-anchor="middle" class="no">Notificações</text>
+  <text x="790.0" y="116.0" text-anchor="middle" class="d">provedor de SMS fora</text>
+  <line x1="676" y1="150" x2="224" y2="150" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="450.0" y="172.0" text-anchor="middle" class="no">a falha volta pela cadeia até Resultados</text>
+  <line x1="40" y1="205" x2="1060" y2="205" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="240" text-anchor="start" class="zone">PUBLICAÇÃO DE EVENTO</text>
+  <rect x="40" y="264" width="180" height="70" rx="12" class="card"/>
+  <text x="130.0" y="304.0" text-anchor="middle" class="t">Resultados</text>
+  <line x1="220" y1="299" x2="356" y2="299" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="288.0" y="289.0" text-anchor="middle" class="d">publica e encerra</text>
+  <rect x="360" y="264" width="180" height="70" rx="12" fill="#16243A"/>
+  <text x="450.0" y="304.0" text-anchor="middle" class="w">Broker</text>
+  <rect x="680" y="244" width="260" height="70" rx="12" class="card"/>
+  <text x="810.0" y="274.0" text-anchor="middle" class="t">Faturamento</text>
+  <text x="810.0" y="296.0" text-anchor="middle" class="d">reage no próprio ritmo</text>
+  <path d="M540 299 L610 299 L610 279 L676 279" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="680" y="334" width="260" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="810.0" y="364.0" text-anchor="middle" class="no">Notificações</text>
+  <text x="810.0" y="386.0" text-anchor="middle" class="d">indisponível, mensagem aguarda</text>
+  <path d="M540 299 L610 299 L610 369 L676 369" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="960" y="299" text-anchor="start" class="ok">Resultados</text>
+  <text x="960" y="319" text-anchor="start" class="ok">não percebe</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomia do contrato ResultadoLaboratorialDisponibilizado.v1</title>
+  <desc id="desc">O contrato tem cinco campos. event_id evt-001 identifica esta ocorrência. occurred_at registra o momento do fato e não o da entrega. exam_id E-101 identifica o exame. patient_id P-01 serve de chave de partição no Kafka. result_reference aponta o laudo sem carregá-lo. Na faixa inferior, duas entregas da mesma ocorrência trazem o mesmo event_id evt-001, e o identificador repetido revela a duplicata.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="530" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">RESULTADOLABORATORIALDISPONIBILIZADO.V1</text>
+  <rect x="40" y="56" width="620" height="290" rx="14" fill="#16243A"/>
+  <text x="70" y="96" text-anchor="start" class="wm">event_id</text>
+  <text x="260" y="96" text-anchor="start" class="wm">evt-001</text>
+  <line x1="664" y1="91" x2="716" y2="91" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="726" y="96" text-anchor="start" class="d">identifica esta ocorrência</text>
+  <text x="70" y="148" text-anchor="start" class="wm">occurred_at</text>
+  <text x="260" y="148" text-anchor="start" class="wm">2026-12-07T19:01:00-03:00</text>
+  <line x1="664" y1="143" x2="716" y2="143" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="726" y="148" text-anchor="start" class="d">momento do fato, não da entrega</text>
+  <text x="70" y="200" text-anchor="start" class="wm">exam_id</text>
+  <text x="260" y="200" text-anchor="start" class="wm">E-101</text>
+  <line x1="664" y1="195" x2="716" y2="195" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="726" y="200" text-anchor="start" class="d">identifica o exame</text>
+  <text x="70" y="252" text-anchor="start" class="wm">patient_id</text>
+  <text x="260" y="252" text-anchor="start" class="wm">P-01</text>
+  <line x1="664" y1="247" x2="716" y2="247" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="726" y="252" text-anchor="start" class="d">chave de partição no Kafka</text>
+  <text x="70" y="304" text-anchor="start" class="wm">result_reference</text>
+  <text x="260" y="304" text-anchor="start" class="wm">/resultados/E-101</text>
+  <line x1="664" y1="299" x2="716" y2="299" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="726" y="304" text-anchor="start" class="d">aponta o laudo sem carregá-lo</text>
+  <line x1="40" y1="380" x2="1060" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="414" text-anchor="start" class="zone">DUAS ENTREGAS DA MESMA OCORRÊNCIA</text>
+  <rect x="40" y="430" width="310" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="195.0" y="463.0" text-anchor="middle" class="t">entrega 1</text>
+  <text x="195.0" y="485.0" text-anchor="middle" class="d">event_id evt-001 · exam_id E-101</text>
+  <rect x="370" y="430" width="310" height="76" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="525.0" y="463.0" text-anchor="middle" class="t">entrega 2</text>
+  <text x="525.0" y="485.0" text-anchor="middle" class="d">event_id evt-001 · exam_id E-101</text>
+  <rect x="720" y="430" width="340" height="76" rx="12" fill="#2A8A9B"/>
+  <text x="890.0" y="463.0" text-anchor="middle" class="w">event_id repetido</text>
+  <text x="890.0" y="485.0" text-anchor="middle" class="wd">revela a duplicata</text>
+  <line x1="660" y1="468" x2="716" y2="468" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

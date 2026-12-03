@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 565" role="img" aria-labelledby="title desc">
+  <title id="title">Dados completos ou referência no evento do resultado</title>
+  <desc id="desc">À esquerda, na estratégia de dados completos, Resultados publica um evento com exam_id E-101, patient_id P-01, o laudo do hemograma completo e os valores. Faturamento consome sem consultar a origem e o evento é um retrato do instante do fato, mas o laudo circula pelo canal e a mensagem fica maior e acoplada. À direita, na estratégia de referência, o evento traz exam_id, patient_id e result_reference /resultados/E-101. Faturamento faz uma consulta autorizada a Resultados, dono do laudo. O evento fica pequeno e estável e o acesso é controlado em Resultados, mas o consumidor depende de Resultados no ar. A pergunta final é se o consumidor precisa do retrato do passado ou pode consultar a origem.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="565" fill="#FFFFFF"/>
+  <rect x="40" y="40" width="490" height="460" rx="12" class="card"/>
+  <rect x="40" y="40" width="490" height="52" rx="12" fill="#2A8A9B"/>
+  <rect x="40" y="78" width="490" height="14" fill="#2A8A9B"/>
+  <text x="285" y="73" text-anchor="middle" class="w">Dados completos</text>
+  <rect x="60" y="112" width="140" height="60" rx="12" fill="#2A8A9B"/>
+  <text x="130.0" y="147.0" text-anchor="middle" class="w">Resultados</text>
+  <line x1="200" y1="142" x2="236" y2="142" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="240" y="112" width="270" height="120" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="254" y="138" text-anchor="start" class="m">exam_id = E-101</text>
+  <text x="254" y="162" text-anchor="start" class="m">patient_id = P-01</text>
+  <text x="254" y="186" text-anchor="start" class="m">laudo = hemograma completo</text>
+  <text x="254" y="210" text-anchor="start" class="m">valores, unidades, médico</text>
+  <rect x="60" y="260" width="150" height="60" rx="12" class="card"/>
+  <text x="135.0" y="295.0" text-anchor="middle" class="t">Faturamento</text>
+  <path d="M375 232 L375 246 L135 246 L135 256" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="370" y="296" text-anchor="middle" class="d">retrato do instante do fato</text>
+  <text x="70" y="370" text-anchor="start" class="ok">✓</text>
+  <text x="96" y="370" text-anchor="start" class="d">consome sem consultar a origem</text>
+  <text x="70" y="410" text-anchor="start" class="no">!</text>
+  <text x="96" y="410" text-anchor="start" class="d">laudo circula pelo canal</text>
+  <text x="70" y="450" text-anchor="start" class="no">!</text>
+  <text x="96" y="450" text-anchor="start" class="d">mensagem maior e acoplada</text>
+  <rect x="570" y="40" width="490" height="460" rx="12" class="card"/>
+  <rect x="570" y="40" width="490" height="52" rx="12" fill="#16243A"/>
+  <rect x="570" y="78" width="490" height="14" fill="#16243A"/>
+  <text x="815" y="73" text-anchor="middle" class="w">Referência</text>
+  <rect x="590" y="112" width="140" height="60" rx="12" fill="#2A8A9B"/>
+  <text x="660.0" y="147.0" text-anchor="middle" class="w">Resultados</text>
+  <line x1="730" y1="142" x2="766" y2="142" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="770" y="112" width="270" height="120" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="784" y="138" text-anchor="start" class="m">exam_id = E-101</text>
+  <text x="784" y="162" text-anchor="start" class="m">patient_id = P-01</text>
+  <text x="784" y="186" text-anchor="start" class="m">result_reference =</text>
+  <text x="784" y="210" text-anchor="start" class="m">  /resultados/E-101</text>
+  <rect x="590" y="260" width="150" height="60" rx="12" class="card"/>
+  <text x="665.0" y="295.0" text-anchor="middle" class="t">Faturamento</text>
+  <path d="M905 232 L905 246 L665 246 L665 256" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="740" y1="290" x2="896" y2="290" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="818.0" y="314.0" text-anchor="middle" class="ok">consulta autorizada</text>
+  <rect x="900" y="260" width="140" height="60" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="970.0" y="285.0" text-anchor="middle" class="t">Resultados</text>
+  <text x="970.0" y="307.0" text-anchor="middle" class="d">dono do laudo</text>
+  <text x="600" y="370" text-anchor="start" class="ok">✓</text>
+  <text x="626" y="370" text-anchor="start" class="d">evento pequeno e estável</text>
+  <text x="600" y="410" text-anchor="start" class="ok">✓</text>
+  <text x="626" y="410" text-anchor="start" class="d">acesso controlado em Resultados</text>
+  <text x="600" y="450" text-anchor="start" class="no">!</text>
+  <text x="626" y="450" text-anchor="start" class="d">depende de Resultados no ar</text>
+  <text x="550" y="540" text-anchor="middle" class="t">O consumidor precisa do retrato do passado ou pode consultar a origem?</text>
+</svg>

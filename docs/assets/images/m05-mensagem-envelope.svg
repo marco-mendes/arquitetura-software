@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" role="img" aria-labelledby="title desc">
+  <title id="title">Mensagem como envelope de transporte</title>
+  <desc id="desc">O envelope tem três partes. Os cabeçalhos trazem o tipo ResultadoLaboratorialDisponibilizado.v1 e o tipo de conteúdo JSON. A chave é P-01. O corpo traz o JSON com event_id evt-001 e exam_id E-101. A confirmação de entrega acompanha cada envelope. Ao lado, a lista indica que a mensagem pode carregar um evento, um comando, um documento ou um sinal técnico. Quem investiga a entrega olha a mensagem e quem responde pelo contrato olha o evento.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="380" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">MENSAGEM · ENVELOPE DE TRANSPORTE</text>
+  <rect x="40" y="60" width="680" height="300" rx="14" class="card"/>
+  <rect x="60" y="80" width="640" height="80" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="80" y="106" text-anchor="start" class="zone">CABEÇALHOS</text>
+  <text x="240" y="106" text-anchor="start" class="m">type = ResultadoLaboratorialDisponibilizado.v1</text>
+  <text x="240" y="132" text-anchor="start" class="m">content-type = application/json</text>
+  <rect x="60" y="174" width="640" height="60" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="80" y="210" text-anchor="start" class="zone">CHAVE</text>
+  <text x="240" y="210" text-anchor="start" class="m">P-01</text>
+  <rect x="60" y="248" width="640" height="60" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="80" y="284" text-anchor="start" class="zone">CORPO</text>
+  <text x="240" y="284" text-anchor="start" class="m">{&quot;event_id&quot;: &quot;evt-001&quot;, &quot;exam_id&quot;: &quot;E-101&quot;, ...}</text>
+  <text x="380" y="345" text-anchor="middle" class="d">confirmação de entrega acompanha cada envelope</text>
+  <text x="780" y="90" text-anchor="start" class="t">A mensagem pode carregar</text>
+  <circle cx="800" cy="125" r="13" fill="#2A8A9B"/>
+  <text x="800" y="130" text-anchor="middle" class="n">1</text>
+  <text x="826" y="130" text-anchor="start" class="d">um evento</text>
+  <circle cx="800" cy="169" r="13" fill="#2A8A9B"/>
+  <text x="800" y="174" text-anchor="middle" class="n">2</text>
+  <text x="826" y="174" text-anchor="start" class="d">um comando</text>
+  <circle cx="800" cy="213" r="13" fill="#2A8A9B"/>
+  <text x="800" y="218" text-anchor="middle" class="n">3</text>
+  <text x="826" y="218" text-anchor="start" class="d">um documento</text>
+  <circle cx="800" cy="257" r="13" fill="#2A8A9B"/>
+  <text x="800" y="262" text-anchor="middle" class="n">4</text>
+  <text x="826" y="262" text-anchor="start" class="d">um sinal técnico</text>
+  <text x="780" y="330" text-anchor="start" class="d">Quem investiga a entrega olha a mensagem.</text>
+  <text x="780" y="352" text-anchor="start" class="d">Quem responde pelo contrato olha o evento.</text>
+</svg>

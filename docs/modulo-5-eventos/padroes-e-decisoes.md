@@ -8,13 +8,13 @@ Os programas citados estão nas pastas `codigo/oda-09` e `codigo/oda-10` do [rep
 
 A entrega **pelo menos uma vez** admite repetição. Um consumidor recebe a mensagem, grava o efeito e cai antes de confirmar; o broker não pode saber que a gravação ocorreu e volta a entregar. A rede pode interromper uma confirmação já aplicada. O produtor pode publicar novamente por ter perdido a confirmação. A repetição decorre da decisão prudente de não perder trabalho diante de falhas ambíguas, e uma condição guardada na memória do processo não é suficiente para tratá-la.
 
-**Idempotência** significa que aplicar a mesma ocorrência mais de uma vez tem o mesmo efeito de negócio observável que aplicá-la uma única vez. Não significa que nada acontece na segunda tentativa: é útil registrar que houve outra tentativa, medir o motivo e confirmar a mensagem. No serviço de Pedidos, `processed_events` guarda `event_id` e contagem de tentativas, enquanto `billing_effects` tem uma chave única por `event_id`. A primeira mensagem cria o efeito; a segunda eleva tentativas para duas e não cria novo lançamento administrativo.
+**Idempotência** significa que aplicar a mesma ocorrência mais de uma vez tem o mesmo efeito de negócio observável que aplicá-la uma única vez. Não significa que nada acontece na segunda tentativa: é útil registrar que houve outra tentativa, medir o motivo e confirmar a mensagem. No consumidor de Faturamento, `processed_events` guarda `event_id` e contagem de tentativas, enquanto `billing_effects` tem uma chave única por `event_id`. A primeira mensagem cria o efeito; a segunda eleva tentativas para duas e não cria novo lançamento administrativo.
 
 Vale situar a entrega pelo menos uma vez entre as três garantias que uma mensageria pode oferecer, porque as outras duas são frequentemente prometidas sem ressalva.
 
 ![Comparação dos três modelos de entrega: no máximo uma vez, com zero ou uma entrega e risco de perda; pelo menos uma vez, com uma ou mais entregas e risco de duplicata; e exatamente uma vez, com uma entrega lógica dentro de um escopo garantido. Abaixo, a idempotência protege o efeito de negócio registrando evento e efeito na mesma transação.](../assets/images/m05-modelos-entrega.png)
 
-*Figura 11 — Os três modelos de entrega e o papel da idempotência. Fonte: curso.*
+*Figura 1 — Os três modelos de entrega e o papel da idempotência. Fonte: curso.*
 
 **Leitura textual da figura:** no modelo **no máximo uma vez**, o remetente envia e não acompanha o resultado: a mensagem chega uma vez ou não chega, porque não há reenvio. Pode haver perda. No modelo **pelo menos uma vez**, o remetente reenvia enquanto não receber confirmação; se a confirmação se perder no caminho, ele tenta de novo, e o destinatário pode receber a mesma mensagem duas vezes. Esse modelo elimina a perda e admite duplicatas. No modelo **exatamente uma vez**, um controle de entrega com registro persistente absorve as tentativas internas e entrega uma única vez ao destinatário, sem perda nem duplicação — dentro de um escopo delimitado, que a figura marca explicitamente. Na faixa inferior, a idempotência protege o efeito de negócio por outro caminho: mesmo que o evento A chegue duas vezes, um consumidor idempotente registra o evento e o efeito na mesma transação e produz um único lançamento no banco. O aviso final vale para a decisão inteira: entrega, processamento e efeito externo têm escopos diferentes, e uma garantia num deles não se estende automaticamente aos outros.
 
@@ -87,19 +87,19 @@ O **payload completo** carrega no evento todos os dados de que o consumidor prec
 
 A estratégia de **referência** envia apenas identificadores, e o consumidor busca o que precisa na origem. O evento fica pequeno e estável, o produtor mantém controle sobre quem lê o quê, e dado sensível não circula pelo canal. O preço é que o consumidor passa a depender da disponibilidade da origem no momento em que processa, e o dado buscado pode já ter mudado desde o instante do fato.
 
-![Comparação entre as duas estratégias de payload: à esquerda, o evento de pedido carrega itens, total e endereço de entrega; à direita, o evento carrega apenas o identificador e uma referência, e a Expedição consulta a origem dos dados de forma autorizada.](../assets/images/m05-payload-completo-referencia.png)
+![À esquerda, o evento do resultado carrega o laudo completo. À direita, carrega apenas identificadores e result_reference, e Faturamento consulta Resultados de forma autorizada.](../assets/images/m05-payload-completo-referencia.svg)
 
-*Figura 12 — Dados completos ou referência: o que viaja dentro do evento. Fonte: curso.*
+*Figura 2 — Dados completos ou referência: o que viaja dentro do evento. Fonte: curso.*
 
-**Leitura textual da figura:** à esquerda, na estratégia de dados completos, o serviço de Pedidos publica um evento que carrega itens, valor total e endereço de entrega; a Expedição consome tudo o que precisa sem consultar a origem, e o evento funciona como um retrato do instante do fato. O preço é uma mensagem maior e cópias de dados que exigem proteção. À direita, na estratégia de referência, o mesmo evento carrega apenas o identificador do pedido e um caminho de consulta; a Expedição faz uma consulta autorizada à origem dos dados para obter o resto. O evento fica menor e o controle de acesso permanece na origem, mas o consumidor passa a depender de ela estar disponível, e os dados consultados podem já ter mudado desde o instante do fato. A pergunta que decide entre as duas: o consumidor precisa do retrato do passado ou pode consultar a origem?
+**Leitura textual da figura:** à esquerda, na estratégia de dados completos, Resultados publica um evento com `exam_id` E-101, `patient_id` P-01 e o laudo do hemograma completo com valores, unidades e médico responsável. Faturamento consome sem consultar a origem e o evento funciona como retrato do instante do fato, porém o laudo circula pelo canal e a mensagem fica maior e acoplada à estrutura interna de Resultados. À direita, na estratégia de referência, o evento traz `exam_id`, `patient_id` e `result_reference` com o caminho `/resultados/E-101`. Faturamento faz uma consulta autorizada a Resultados, dono do laudo, de modo que o evento fica pequeno e estável e o acesso permanece controlado na origem. O preço é depender de Resultados disponível no momento do consumo. A pergunta que decide entre as duas estratégias é se o consumidor precisa do retrato do passado ou pode consultar a origem.
 
 O contrato deste módulo usa a estratégia de referência: `result_reference` aponta para o recurso que o owner controla, em vez de carregar o laudo. Num domínio clínico, o motivo principal dessa escolha é o controle de acesso: um evento entregue internamente não deve servir de atalho em torno da autorização de leitura. Num domínio sem essa restrição, o payload completo pode ser a decisão certa pelo motivo oposto: reduzir acoplamento temporal com a origem.
 
 ## Ordem de entrega por chave
 
-“Precisamos de ordenação” é uma frase incompleta. É necessário declarar a sequência relevante: eventos do mesmo pedido? mudanças do mesmo cliente? todos os fatos da loja? Ordem global reduz paralelismo, torna falhas mais caras e em muitos brokers simplesmente não é garantida. Uma fila com vários consumidores pode entregar mensagens em sequência, mas seus efeitos terminam em ordem diferente. Retentativas e redelivery também alteram o momento observado.
+“Precisamos de ordenação” é uma frase incompleta. É necessário declarar a sequência relevante: resultados do mesmo paciente? versões do mesmo exame? todos os fatos do hospital? Ordem global reduz paralelismo, torna falhas mais caras e em muitos brokers simplesmente não é garantida. Uma fila com vários consumidores pode entregar mensagens em sequência, mas seus efeitos terminam em ordem diferente. Retentativas e redelivery também alteram o momento observado.
 
-Em Kafka, a ordem é normalmente por partição; escolher `pedido_id` como chave pode manter eventos daquele pedido na mesma partição, mas não ordena eventos de pedidos diferentes. Em RabbitMQ, uma fila e um consumidor podem facilitar uma sequência local, mas não tornam uma topologia inteira globalmente ordenada. Quando o domínio exige progressão, o evento pode carregar versão ou sequência por agregado; o consumidor rejeita estado anterior, guarda pendência ou aplica regra determinística. A decisão deve explicar a perda aceitável quando eventos chegam trocados.
+Em Kafka, a ordem é normalmente por partição; escolher `patient_id` como chave mantém os resultados daquele paciente na mesma partição, mas não ordena resultados de pacientes diferentes. Em RabbitMQ, uma fila e um consumidor podem facilitar uma sequência local, mas não tornam uma topologia inteira globalmente ordenada. Quando o domínio exige progressão, o evento pode carregar versão ou sequência por agregado; o consumidor rejeita estado anterior, guarda pendência ou aplica regra determinística. A decisão deve explicar a perda aceitável quando eventos chegam trocados.
 
 ### Partição por chave e grupos no Kafka {#particao-por-chave-e-grupos-no-kafka}
 
@@ -145,7 +145,7 @@ Os resultados E-101, E-103 e E-106 de P-01 ficaram na partição 0 em offsets cr
 
 ## Esquema, compatibilidade e evolução
 
-O contrato é uma interface pública entre capacidades, mesmo quando todas estão no mesmo repositório. Um esquema explícito especifica campos, tipos, semântica, campos obrigatórios e versão. A validação Pydantic da oficina recusa um payload sem um campo obrigatório antes do ack. Um nome de evento versionado, como `PedidoRealizado.v1`, torna a versão visível na assinatura do próprio fato, e uma configuração de esquema estrito (`extra="forbid"`) impede que o consumidor aceite em silêncio campos desconhecidos no exercício. Não existe padrão universal aqui: em produção, a tolerância a campos adicionais é uma escolha consciente de compatibilidade que cada equipe assume.
+O contrato é uma interface pública entre capacidades, mesmo quando todas estão no mesmo repositório. Um esquema explícito especifica campos, tipos, semântica, campos obrigatórios e versão. A validação Pydantic da oficina recusa um payload sem um campo obrigatório antes do ack. Um nome de evento versionado, como `ResultadoLaboratorialDisponibilizado.v1`, torna a versão visível na assinatura do próprio fato, e uma configuração de esquema estrito (`extra="forbid"`) impede que o consumidor aceite em silêncio campos desconhecidos no exercício. Não existe padrão universal aqui: em produção, a tolerância a campos adicionais é uma escolha consciente de compatibilidade que cada equipe assume.
 
 Evoluir não é apenas alterar JSON. Adicionar um campo opcional pode ser compatível para consumidores que o ignoram; tornar campo obrigatório ou mudar seu significado pode quebrar leitura. Trocar unidade, fuso, identificador ou classificação de dado pode quebrar negócio sem quebrar parse. Uma estratégia usual é publicar leitura compatível durante transição, documentar data e owner, e retirar apenas quando consumidores confirmarem a migração. Uma nova versão no nome é mais clara quando a semântica se rompe; produzir duas versões temporariamente pode reduzir risco, ao custo de observabilidade e prazo explícito.
 
@@ -161,15 +161,15 @@ DLQ não corrige schema automaticamente nem é trilha de auditoria geral. Sem ow
 
 A separação entre erro transitório e permanente é o que decide o caminho da mensagem, e a figura a seguir mostra os três desfechos possíveis de uma entrega.
 
-![Caminhos de uma mensagem no consumidor: sucesso grava o efeito e confirma; falha temporária espera e tenta de novo até um limite; falha permanente vai direto à fila de erros, que a equipe responsável analisa.](../assets/images/m05-retentativas-dlq.png)
+![Caminhos de uma mensagem no consumidor: sucesso grava o efeito e confirma; falha temporária espera e tenta de novo até um limite; falha permanente vai direto à fila de erros, que a equipe responsável analisa.](../assets/images/m05-retentativas-dlq.svg)
 
-*Figura 13 — Retentativa com limite, isolamento do erro e recuperação com critério. Fonte: curso.*
+*Figura 3 — Retentativa com limite, isolamento do erro e recuperação com critério. Fonte: curso.*
 
-**Leitura textual da figura:** o evento de pedido chega a Faturamento, que valida e processa. Em caso de sucesso, o efeito é gravado e a mensagem é confirmada. Uma falha temporária, como um serviço indisponível, leva a uma espera seguida de nova tentativa, com número de tentativas limitado; atingido esse limite, a mensagem segue para a fila de erros. Uma falha permanente, como um campo obrigatório ausente, vai direto para a fila de erros sem retentativa, porque repetir não mudaria o resultado. A fila de erros preserva a mensagem e o motivo da falha, e uma equipe responsável analisa, corrige e decide a recuperação, num reprocessamento controlado. Duas condições sustentam o desenho: uma mensagem inválida nunca é confirmada como sucesso, e a fila de erros precisa de responsável, alerta e procedimento.
+**Leitura textual da figura:** o evento `ResultadoLaboratorialDisponibilizado.v1` do exame E-202 chega a Faturamento, que valida e processa. Em caso de sucesso, o efeito é gravado e a mensagem é confirmada. Uma falha temporária, como o banco de Faturamento fora do ar, leva a uma espera seguida de nova tentativa, com limite de três tentativas; atingido esse limite, a mensagem segue para a fila de erros. Uma falha permanente, como o campo desconhecido `result_status`, vai direto para a fila de erros sem retentativa, porque repetir não mudaria o resultado. A fila de erros preserva a mensagem e o motivo da falha, e a equipe de Faturamento analisa, corrige e decide a recuperação, num reprocessamento controlado. Duas condições sustentam o desenho: uma mensagem inválida nunca é confirmada como sucesso, e a fila de erros precisa de responsável, alerta e procedimento.
 
 ```mermaid
 sequenceDiagram
-    participant R as Pedidos
+    participant R as Resultados
     participant B as Broker
     participant F as Faturamento
     participant S as Store idempotente
@@ -185,9 +185,9 @@ sequenceDiagram
 
 **Texto alternativo:** Sequência de duas entregas do mesmo evento A: a primeira cria efeito e a segunda apenas registra nova tentativa no store idempotente antes da confirmação.
 
-*Figura 14 — Reentrega com efeito de negócio idempotente. Fonte: curso.*
+*Figura 4 — Reentrega com efeito de negócio idempotente. Fonte: curso.*
 
-**Leitura textual:** Pedidos publica a ocorrência A. Faturamento registra o efeito e confirma. A mesma ocorrência chega outra vez; o store aumenta a contagem de tentativas, reconhece a identidade já processada e impede novo efeito antes da segunda confirmação.
+**Leitura textual:** Resultados publica a ocorrência A. Faturamento registra o efeito e confirma. A mesma ocorrência chega outra vez; o store aumenta a contagem de tentativas, reconhece a identidade já processada e impede novo efeito antes da segunda confirmação.
 
 ### Desvio para a DLQ e atraso do grupo {#desvio-para-a-dlq-e-atraso-do-grupo}
 
@@ -233,11 +233,11 @@ O atraso total do grupo de Faturamento subiu para três registros depois de trê
 
 Publicar diretamente após uma transação de domínio cria o problema de dupla escrita: o resultado pode ser salvo sem evento se o processo falhar antes de publicar; ou o evento pode sair quando a transação local falha. O padrão **outbox** grava a mudança e uma intenção de publicação na mesma transação local. Um publicador separado envia a outbox ao broker e marca o avanço. Ainda há repetição possível, portanto o destinatário usa uma **inbox** ou deduplicação pelo `event_id`.
 
-![Fluxo em três etapas: Pedidos grava o pedido e a caixa de saída na mesma transação, um publicador lê a saída e publica na central de eventos, e Faturamento grava a caixa de entrada e o efeito de negócio na mesma transação, produzindo uma única cobrança mesmo com duas entregas.](../assets/images/m05-outbox-inbox.png)
+![Resultados grava o resultado e a caixa de saída na mesma transação, o publicador envia ao broker e Faturamento grava a caixa de entrada e a cobrança na mesma transação.](../assets/images/m05-outbox-inbox.svg)
 
-*Figura 15 — Caixa de saída e caixa de entrada protegendo as duas pontas. Fonte: curso.*
+*Figura 5 — Caixa de saída e caixa de entrada protegendo as duas pontas. Fonte: curso.*
 
-**Leitura textual da figura:** na primeira etapa, o serviço de Pedidos grava o pedido registrado e a caixa de saída (*outbox*) com o evento A dentro da mesma transação local, de modo que ou os dois são gravados, ou nenhum. Na segunda etapa, um publicador separado lê a caixa de saída, publica na central de eventos e marca o envio depois da confirmação; entre a central e o consumidor pode haver reentrega do mesmo evento. Na terceira etapa, Faturamento grava a caixa de entrada (*inbox*), registrando que o evento A foi processado, e o efeito de negócio, uma cobrança, também na mesma transação, confirmando o consumo só depois de gravar. O consumidor identifica duplicatas pela identidade do evento, porque o horário de recebimento e a posição na fila mudam a cada reentrega. O resultado: duas entregas do evento A produzem uma única cobrança.
+**Leitura textual da figura:** na primeira etapa, Resultados grava o resultado disponível de E-101 e a caixa de saída (*outbox*) com o evento `evt-001` dentro da mesma transação local, de modo que ou os dois são gravados, ou nenhum. Na segunda etapa, um publicador separado lê a caixa de saída, publica na central de eventos e marca o envio depois da confirmação; entre a central e o consumidor pode haver reentrega do mesmo evento. Na terceira etapa, Faturamento grava a caixa de entrada (*inbox*), registrando que o evento `evt-001` foi processado, e o efeito de negócio, uma cobrança de E-101, também na mesma transação, confirmando o consumo só depois de gravar. O consumidor identifica duplicatas pela identidade do evento, porque o horário de recebimento e a posição na fila mudam a cada reentrega. Duas entregas do evento `evt-001` produzem uma única cobrança de E-101.
 
 O laboratório mostra a metade consumidora da ideia: a tabela de mensagens processadas é uma inbox didática. Não implementa outbox porque o foco é observar a repetição, mas a decisão de produção deve considerar os dois lados. Se a origem tem banco transacional, outbox costuma ser mais confiável do que tentar coordenar banco e broker com uma transação distribuída. Se a origem é um fluxo de log, a estratégia pode ser diferente. A decisão de produção precisa documentar a janela de falha e a recuperação, e a menção a “exactly-once” não dispensa esse registro.
 

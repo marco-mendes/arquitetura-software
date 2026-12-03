@@ -36,7 +36,7 @@ flowchart LR
 
 **Texto alternativo:** percurso que parte de um fato ocorrido no domínio, passa pelo contrato do evento e pela escolha do canal, e chega à entrega, ao efeito no consumidor e à operação.
 
-*Figura 5 — Percurso de decisão para integração orientada por eventos. Fonte: curso.*
+*Figura 1 — Percurso de decisão para integração orientada por eventos. Fonte: curso.*
 
 **Leitura textual:** o percurso começa pelo fato que ocorreu, define o contrato que o representa e o canal que o transporta, e só então trata do que acontece quando a mensagem chega mais de uma vez, do efeito que ela produz no consumidor e do tempo até tudo convergir.
 

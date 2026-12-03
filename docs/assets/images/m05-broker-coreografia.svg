@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" role="img" aria-labelledby="title desc">
+  <title id="title">Cadeia de reações sob um broker no ciclo do exame</title>
+  <desc id="desc">Atendimento publica SolicitacaoDeExameRegistrada e Coleta reage. Coleta publica AmostraColetada e Laboratório reage. Laboratório publica AnaliseConcluida e Resultados reage. Resultados publica ResultadoLaboratorialDisponibilizado e Notificação avisa o paciente. Coleta, Laboratório e Resultados também publicam uma cópia para Notificação. Cada seta segue adiante e nenhuma volta para quem publicou.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="580" fill="#FFFFFF"/>
+  <rect x="30" y="30" width="180" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="120.0" y="60.0" text-anchor="middle" class="w">Atendimento</text>
+  <line x1="120" y1="80" x2="120" y2="470" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="240" y="30" width="180" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="330.0" y="60.0" text-anchor="middle" class="w">Coleta</text>
+  <line x1="330" y1="80" x2="330" y2="470" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="450" y="30" width="180" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="540.0" y="60.0" text-anchor="middle" class="w">Laboratório</text>
+  <line x1="540" y1="80" x2="540" y2="470" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="660" y="30" width="180" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="750.0" y="60.0" text-anchor="middle" class="w">Resultados</text>
+  <line x1="750" y1="80" x2="750" y2="470" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="870" y="30" width="180" height="50" rx="12" fill="#16243A"/>
+  <text x="960.0" y="60.0" text-anchor="middle" class="w">Notificação</text>
+  <line x1="960" y1="80" x2="960" y2="430" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <line x1="120" y1="140" x2="326" y2="140" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="225.0" y="112" text-anchor="middle" class="m">SolicitacaoDe</text>
+  <text x="225.0" y="130" text-anchor="middle" class="m">ExameRegistrada</text>
+  <line x1="330" y1="170" x2="956" y2="170" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="330" y1="220" x2="536" y2="220" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="435.0" y="210" text-anchor="middle" class="m">AmostraColetada</text>
+  <line x1="540" y1="250" x2="956" y2="250" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="540" y1="300" x2="746" y2="300" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="645.0" y="290" text-anchor="middle" class="m">AnaliseConcluida</text>
+  <line x1="750" y1="330" x2="956" y2="330" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="750" y1="380" x2="956" y2="380" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="855.0" y="352" text-anchor="middle" class="m">ResultadoLaboratorial</text>
+  <text x="855.0" y="370" text-anchor="middle" class="m">Disponibilizado</text>
+  <line x1="960" y1="430" x2="960" y2="456" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="870" y="460" width="180" height="46" rx="23" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="960.0" y="488.0" text-anchor="middle" class="t">avisa o paciente</text>
+  <text x="480" y="520" text-anchor="middle" class="t">Cada seta segue adiante. Nenhuma volta para quem publicou.</text>
+  <text x="480" y="545" text-anchor="middle" class="d">As setas tracejadas são as cópias que cada serviço publica também para Notificação.</text>
+</svg>

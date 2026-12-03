@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" role="img" aria-labelledby="title desc">
+  <title id="title">Comando como intenção dirigida</title>
+  <desc id="desc">O Coordenador de alta, que tem autoridade, ordena GerarCobrancaDoExame, nome no imperativo com um único destinatário. Faturamento recebe o comando e pode aceitar e executar, recusar por pré-condição ou devolver uma falha.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="330" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">COMANDO · INTENÇÃO DIRIGIDA</text>
+  <rect x="40" y="70" width="240" height="90" rx="12" fill="#2A8A9B"/>
+  <text x="160.0" y="110.0" text-anchor="middle" class="w">Coordenador de alta</text>
+  <text x="160.0" y="132.0" text-anchor="middle" class="wd">tem autoridade</text>
+  <line x1="280" y1="115" x2="376" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="328.0" y="105.0" text-anchor="middle" class="d">ordena</text>
+  <rect x="380" y="70" width="300" height="90" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="530" y="106" text-anchor="middle" class="m">GerarCobrancaDoExame</text>
+  <text x="530" y="132" text-anchor="middle" class="d">imperativo · um destinatário</text>
+  <line x1="680" y1="115" x2="776" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="780" y="70" width="280" height="90" rx="12" class="card"/>
+  <text x="920.0" y="110.0" text-anchor="middle" class="t">Faturamento</text>
+  <text x="920.0" y="132.0" text-anchor="middle" class="d">destinatário único</text>
+  <text x="40" y="220" text-anchor="start" class="zone">RESPOSTAS POSSÍVEIS DO DESTINATÁRIO</text>
+  <rect x="40" y="240" width="325" height="60" rx="12" class="card"/>
+  <text x="202.5" y="275.0" text-anchor="middle" class="t">aceita e executa</text>
+  <rect x="385" y="240" width="325" height="60" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="547.5" y="275.0" text-anchor="middle" class="no">recusa por pré-condição</text>
+  <rect x="730" y="240" width="325" height="60" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="892.5" y="275.0" text-anchor="middle" class="no">devolve falha</text>
+</svg>

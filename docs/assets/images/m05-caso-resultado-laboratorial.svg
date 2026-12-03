@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+  <title id="title">Caso do resultado laboratorial</title>
+  <desc id="desc">O Laboratório conclui a análise e Resultados publica o evento ResultadoLaboratorialDisponibilizado.v1 no broker. Faturamento registra a cobrança, Notificação avisa o paciente e Auditoria guarda o histórico, cada consumidor com fila e banco próprios. Na faixa inferior, a página Conceitos leva à ODA 09 e à ODA 10.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="470" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">CASO DO MÓDULO · REDE HOSPITALAR</text>
+  <rect x="40" y="70" width="170" height="90" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="125.0" y="110.0" text-anchor="middle" class="t">Laboratório</text>
+  <text x="125.0" y="132.0" text-anchor="middle" class="d">conclui a análise</text>
+  <line x1="210" y1="115" x2="266" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="270" y="60" width="230" height="110" rx="12" fill="#2A8A9B"/>
+  <text x="385.0" y="100.0" text-anchor="middle" class="w">Resultados</text>
+  <text x="385.0" y="122.0" text-anchor="middle" class="wd">dono do resultado</text>
+  <text x="385.0" y="142.0" text-anchor="middle" class="wd">publica o fato</text>
+  <line x1="500" y1="115" x2="566" y2="115" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="533.0" y="103.0" text-anchor="middle" class="d">evento</text>
+  <rect x="570" y="60" width="160" height="110" rx="12" fill="#16243A"/>
+  <text x="650.0" y="110.0" text-anchor="middle" class="w">Broker</text>
+  <text x="650.0" y="132.0" text-anchor="middle" class="wd">central de eventos</text>
+  <rect x="830" y="50" width="230" height="64" rx="12" class="card"/>
+  <text x="945.0" y="77.0" text-anchor="middle" class="t">Faturamento</text>
+  <text x="945.0" y="99.0" text-anchor="middle" class="d">registra a cobrança</text>
+  <path d="M730 115 L780 115 L780 82 L826 82" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="830" y="130" width="230" height="64" rx="12" class="card"/>
+  <text x="945.0" y="157.0" text-anchor="middle" class="t">Notificação</text>
+  <text x="945.0" y="179.0" text-anchor="middle" class="d">avisa o paciente</text>
+  <path d="M730 115 L780 115 L780 162 L826 162" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="830" y="210" width="230" height="64" rx="12" class="card"/>
+  <text x="945.0" y="237.0" text-anchor="middle" class="t">Auditoria</text>
+  <text x="945.0" y="259.0" text-anchor="middle" class="d">guarda o histórico</text>
+  <path d="M730 115 L780 115 L780 242 L826 242" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="200" y="190" width="370" height="44" rx="10" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="385" y="218" text-anchor="middle" class="m">ResultadoLaboratorialDisponibilizado.v1</text>
+  <text x="385" y="260" text-anchor="middle" class="d">cada consumidor tem fila e banco próprios</text>
+  <line x1="40" y1="300" x2="1060" y2="300" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="334" text-anchor="start" class="zone">DA PÁGINA AOS LABORATÓRIOS</text>
+  <rect x="40" y="356" width="300" height="84" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="190.0" y="393.0" text-anchor="middle" class="t">Conceitos</text>
+  <text x="190.0" y="415.0" text-anchor="middle" class="d">vocabulário do estilo</text>
+  <line x1="340" y1="398" x2="396" y2="398" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="400" y="356" width="300" height="84" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="550.0" y="393.0" text-anchor="middle" class="t">ODA 09</text>
+  <text x="550.0" y="415.0" text-anchor="middle" class="d">tópico particionado em Python</text>
+  <line x1="700" y1="398" x2="756" y2="398" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="760" y="356" width="300" height="84" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="910.0" y="393.0" text-anchor="middle" class="t">ODA 10</text>
+  <text x="910.0" y="415.0" text-anchor="middle" class="d">Apache Kafka em Docker</text>
+</svg>

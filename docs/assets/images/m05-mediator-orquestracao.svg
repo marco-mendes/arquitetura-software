@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+  <title id="title">Ciclo do exame sob um mediator</title>
+  <desc id="desc">Atendimento envia a solicitação ao Coordenador. O Coordenador pede a Coleta que colete a amostra e espera a resposta coletada. Depois pede ao Laboratório que analise e espera a resposta concluída. Depois pede a Resultados que libere o resultado e espera a resposta liberado. Por fim manda Notificação notificar o paciente. O coordenador só passa à etapa seguinte depois da resposta da etapa atual.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="610" fill="#FFFFFF"/>
+  <rect x="20" y="30" width="160" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="100.0" y="60.0" text-anchor="middle" class="w">Atendimento</text>
+  <line x1="100" y1="80" x2="100" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="200" y="30" width="160" height="50" rx="12" fill="#16243A"/>
+  <text x="280.0" y="60.0" text-anchor="middle" class="w">Coordenador</text>
+  <line x1="280" y1="80" x2="280" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="380" y="30" width="160" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="460.0" y="60.0" text-anchor="middle" class="w">Coleta</text>
+  <line x1="460" y1="80" x2="460" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="560" y="30" width="160" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="640.0" y="60.0" text-anchor="middle" class="w">Laboratório</text>
+  <line x1="640" y1="80" x2="640" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="740" y="30" width="160" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="820.0" y="60.0" text-anchor="middle" class="w">Resultados</text>
+  <line x1="820" y1="80" x2="820" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="920" y="30" width="160" height="50" rx="12" fill="#2A8A9B"/>
+  <text x="1000.0" y="60.0" text-anchor="middle" class="w">Notificação</text>
+  <line x1="1000" y1="80" x2="1000" y2="540" stroke="#D5E3EA" stroke-width="2" stroke-dasharray="6 6"/>
+  <line x1="100" y1="120" x2="276" y2="120" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="188.0" y="110.0" text-anchor="middle" class="d">solicitação</text>
+  <line x1="280" y1="170" x2="456" y2="170" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="368.0" y="160.0" text-anchor="middle" class="d">coletar amostra</text>
+  <line x1="460" y1="210" x2="284" y2="210" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <text x="372.0" y="200.0" text-anchor="middle" class="ok">coletada</text>
+  <line x1="280" y1="280" x2="636" y2="280" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="458.0" y="270.0" text-anchor="middle" class="d">analisar</text>
+  <line x1="640" y1="320" x2="284" y2="320" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <text x="462.0" y="310.0" text-anchor="middle" class="ok">concluída</text>
+  <line x1="280" y1="390" x2="816" y2="390" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="548.0" y="380.0" text-anchor="middle" class="d">liberar resultado</text>
+  <line x1="820" y1="430" x2="284" y2="430" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <text x="552.0" y="420.0" text-anchor="middle" class="ok">liberado</text>
+  <line x1="280" y1="510" x2="996" y2="510" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="638.0" y="500.0" text-anchor="middle" class="d">notificar</text>
+  <text x="550" y="570" text-anchor="middle" class="t">O coordenador só passa à etapa seguinte depois da resposta da etapa atual.</text>
+</svg>

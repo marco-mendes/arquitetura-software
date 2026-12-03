@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" role="img" aria-labelledby="title desc">
+  <title id="title">Caixa de saída e caixa de entrada no caso do resultado</title>
+  <desc id="desc">Na etapa 1, Resultados grava o resultado disponível de E-101 e a caixa de saída com o evento evt-001 pendente na mesma transação local, de modo que grava os dois ou nenhum. Na etapa 2, o publicador lê a caixa de saída, envia ao broker e marca o envio depois da confirmação. O broker pode entregar evt-001 duas vezes. Na etapa 3, Faturamento grava na mesma transação a caixa de entrada com evt-001 processado e o efeito de negócio, uma cobrança de E-101. Faturamento confirma depois de gravar e identifica a duplicata pelo event_id. A caixa de saída evita perder a intenção de publicar e a caixa de entrada evita repetir o efeito.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="530" fill="#FFFFFF"/>
+  <rect x="40" y="40" width="300" height="400" rx="12" class="bound"/>
+  <text x="190" y="72" text-anchor="middle" class="t">1 · Resultados grava</text>
+  <rect x="400" y="40" width="300" height="400" rx="12" class="bound"/>
+  <text x="550" y="72" text-anchor="middle" class="t">2 · Publicador envia</text>
+  <rect x="760" y="40" width="300" height="400" rx="12" class="bound"/>
+  <text x="910" y="72" text-anchor="middle" class="t">3 · Faturamento processa</text>
+  <text x="190" y="108" text-anchor="middle" class="zone">MESMA TRANSAÇÃO LOCAL</text>
+  <rect x="60" y="124" width="260" height="70" rx="12" class="card"/>
+  <text x="190.0" y="154.0" text-anchor="middle" class="t">resultado disponível</text>
+  <text x="190.0" y="176.0" text-anchor="middle" class="d">E-101 na tabela de resultados</text>
+  <rect x="60" y="210" width="260" height="70" rx="12" fill="#2A8A9B"/>
+  <text x="190.0" y="240.0" text-anchor="middle" class="w">caixa de saída</text>
+  <text x="190.0" y="262.0" text-anchor="middle" class="wd">evento evt-001 pendente</text>
+  <text x="190" y="312" text-anchor="middle" class="ok">grava os dois ou nenhum</text>
+  <rect x="420" y="124" width="260" height="70" rx="12" fill="#16243A"/>
+  <text x="550.0" y="154.0" text-anchor="middle" class="w">publicador</text>
+  <text x="550.0" y="176.0" text-anchor="middle" class="wd">lê a caixa de saída</text>
+  <path d="M320 245 L370 245 L370 159 L416 159" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="420" y="230" width="260" height="70" rx="12" fill="#16243A"/>
+  <text x="550.0" y="270.0" text-anchor="middle" class="w">broker</text>
+  <line x1="550" y1="194" x2="550" y2="226" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="550" y="330" text-anchor="middle" class="d">marca o envio depois</text>
+  <text x="550" y="350" text-anchor="middle" class="d">da confirmação do broker</text>
+  <text x="550" y="396" text-anchor="middle" class="no">pode entregar evt-001 duas vezes</text>
+  <text x="910" y="108" text-anchor="middle" class="zone">MESMA TRANSAÇÃO LOCAL</text>
+  <rect x="780" y="124" width="260" height="70" rx="12" fill="#2A8A9B"/>
+  <text x="910.0" y="154.0" text-anchor="middle" class="w">caixa de entrada</text>
+  <text x="910.0" y="176.0" text-anchor="middle" class="wd">evt-001 processado</text>
+  <rect x="780" y="210" width="260" height="70" rx="12" class="card"/>
+  <text x="910.0" y="240.0" text-anchor="middle" class="t">efeito de negócio</text>
+  <text x="910.0" y="262.0" text-anchor="middle" class="d">uma cobrança de E-101</text>
+  <path d="M680 265 L730 265 L730 159 L776 159" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="910" y="312" text-anchor="middle" class="ok">confirma depois de gravar</text>
+  <text x="910" y="340" text-anchor="middle" class="d">identifica a duplicata</text>
+  <text x="910" y="360" text-anchor="middle" class="d">pelo event_id</text>
+  <line x1="40" y1="470" x2="1060" y2="470" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="300" y="504" text-anchor="middle" class="t">A caixa de saída evita perder a intenção de publicar.</text>
+  <text x="820" y="504" text-anchor="middle" class="t">A caixa de entrada evita repetir o efeito.</text>
+</svg>

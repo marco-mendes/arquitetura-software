@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 395" role="img" aria-labelledby="title desc">
+  <title id="title">Consistência eventual na linha do tempo de um resultado</title>
+  <desc id="desc">Às 19:01 Resultados publica e o médico vê o resultado. A cobrança fica pendente até 19:03, quando Faturamento cobra. Às 19:04 Notificação avisa e os estados convergem. Abaixo, a equipe decide como a tela mostra o pendente, quanto atraso é aceitável e quem investiga a fila parada.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .m { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+      .bound { fill: #F7FBFC; stroke: #5FC0D1; stroke-width: 2.5; stroke-dasharray: 10 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="395" fill="#FFFFFF"/>
+  <text x="40" y="40" text-anchor="start" class="zone">LINHA DO TEMPO DE UM RESULTADO</text>
+  <line x1="60" y1="120" x2="1050" y2="120" stroke="#425466" stroke-width="2" marker-end="url(#a)"/>
+  <circle cx="120" cy="120" r="10" fill="#2A8A9B"/>
+  <text x="120" y="125" text-anchor="middle" class="n"></text>
+  <text x="120" y="96" text-anchor="middle" class="t">19:01</text>
+  <text x="120" y="152" text-anchor="middle" class="d">Resultados publica</text>
+  <circle cx="360" cy="120" r="10" fill="#2A8A9B"/>
+  <text x="360" y="125" text-anchor="middle" class="n"></text>
+  <text x="360" y="96" text-anchor="middle" class="t">19:01</text>
+  <text x="360" y="152" text-anchor="middle" class="d">médico vê o resultado</text>
+  <circle cx="640" cy="120" r="10" fill="#2A8A9B"/>
+  <text x="640" y="125" text-anchor="middle" class="n"></text>
+  <text x="640" y="96" text-anchor="middle" class="t">19:03</text>
+  <text x="640" y="152" text-anchor="middle" class="d">Faturamento cobra</text>
+  <circle cx="920" cy="120" r="10" fill="#2A8A9B"/>
+  <text x="920" y="125" text-anchor="middle" class="n"></text>
+  <text x="920" y="96" text-anchor="middle" class="t">19:04</text>
+  <text x="920" y="152" text-anchor="middle" class="d">Notificação avisa</text>
+  <rect x="360" y="180" width="280" height="44" rx="8" fill="#FFFFFF" stroke="#B3261E" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="500" y="207" text-anchor="middle" class="no">cobrança pendente</text>
+  <rect x="640" y="180" width="410" height="44" rx="8" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="845" y="207" text-anchor="middle" class="ok">estados convergem</text>
+  <line x1="40" y1="260" x2="1060" y2="260" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="40" y="294" text-anchor="start" class="zone">O QUE A EQUIPE DECIDE</text>
+  <rect x="40" y="312" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="202.5" y="345.0" text-anchor="middle" class="t">como a tela mostra o pendente</text>
+  <rect x="385" y="312" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="547.5" y="345.0" text-anchor="middle" class="t">quanto atraso é aceitável</text>
+  <rect x="730" y="312" width="325" height="56" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="892.5" y="345.0" text-anchor="middle" class="t">quem investiga a fila parada</text>
+</svg>
