@@ -167,6 +167,18 @@ flowchart TB
 
 **Leitura textual:** Um produtor publica no canal. Um tópico encaminha cópias da mesma publicação para filas com responsabilidades distintas, cada uma com seu consumidor. Já num log distribuído, a mensagem não é copiada para filas: ela fica guardada em um só lugar, e cada grupo de consumidores mantém o próprio marcador indicando até onde leu.
 
+### Partição, grupo de consumidores e atraso {#particao-grupo-de-consumidores-e-atraso}
+
+No Kafka, cada tópico é dividido em **partições**. Uma partição é uma sequência própria de registros numerados a partir de zero. O número de cada registro dentro dela é o *offset* do registro. O produtor escolhe a partição pela **chave** da mensagem, de modo que registros com a mesma chave caem sempre na mesma partição e são lidos na ordem em que foram gravados. No caso hospitalar deste módulo, Resultados publica o fato de que o resultado de um exame ficou disponível. Com a chave `patient_id`, os resultados E-101, E-103 e E-106 do paciente P-01 ficam na mesma partição e são lidos nessa ordem.
+
+Um **grupo de consumidores**, chamado em inglês de *consumer group*, é o conjunto de processos que dividem a leitura de um tópico em nome de uma mesma capacidade. Dentro do grupo, cada partição é lida por um único membro de cada vez. Grupos diferentes leem o tópico inteiro com offsets próprios. Por isso Faturamento e Notificação recebem os mesmos resultados sem disputar mensagens. O número de partições limita o paralelismo do grupo, porque num tópico com três partições um quarto membro fica sem partição para ler.
+
+Sempre que um membro entra no grupo ou sai dele, o coordenador do grupo refaz a divisão das partições entre os membros. Essa redivisão se chama **rebalanceamento**, em inglês *rebalance*. Durante o rebalanceamento o grupo interrompe a leitura por alguns instantes. A partição que muda de dono passa a ser lida pelo novo membro a partir do último offset confirmado.
+
+O consumidor declara que terminou um registro ao **confirmar o offset**, operação chamada em inglês de *commit*. O offset confirmado é o do próximo registro a ler naquela partição. Quando a confirmação acontece depois do efeito de negócio, uma queda entre o efeito e a confirmação faz o registro ser entregue outra vez ao grupo. Esse é o comportamento de entrega pelo menos uma vez tratado em [Padrões e decisões](padroes-e-decisoes.md#entrega-pelo-menos-uma-vez-e-idempotencia).
+
+O **atraso do grupo** é a diferença entre o fim do log de cada partição e o offset confirmado pelo grupo, somada em todas as partições do tópico. O termo em inglês é *consumer lag*. Um atraso que cresce indica que o grupo consome mais devagar do que o produtor publica ou que um registro está retido numa partição sem avançar. No caso hospitalar, o atraso do grupo de Faturamento informa quantos resultados já publicados ainda não geraram a cobrança correspondente.
+
 Cada uma dessas três formas de canal tem tecnologias associadas, e escolher entre elas é a próxima decisão a tomar.
 
 ## Tecnologias de mensageria

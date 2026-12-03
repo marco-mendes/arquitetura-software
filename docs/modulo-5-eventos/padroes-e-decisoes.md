@@ -1,5 +1,9 @@
 # Padrões e decisões de entrega de eventos
 
+Os exemplos desta página usam o caso do módulo, a plataforma de uma rede hospitalar fictícia. Quando o resultado de um exame fica disponível, o serviço Resultados publica o evento `ResultadoLaboratorialDisponibilizado.v1`. Faturamento reage a esse evento registrando a cobrança administrativa do exame. Notificação reage ao mesmo evento preparando o aviso ao paciente sem depender de Faturamento.
+
+Os programas citados estão nas pastas `codigo/oda-09` e `codigo/oda-10` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software), na versão do commit `8e8890b`. A pasta `codigo/oda-09` usa apenas a biblioteca padrão do Python e reproduz um tópico particionado em memória. As saídas desses programas vêm de execução local com Python 3.13 em 03/12/2026. A pasta `codigo/oda-10` inicia com Docker Compose um broker Apache Kafka 4.2.2 e um contêiner cliente com a biblioteca `confluent-kafka` 2.16.0. As saídas dessa pasta vêm da subpasta `capturas`, gravada numa execução real com Docker em 03/12/2026.
+
 ## Entrega pelo menos uma vez e idempotência
 
 A entrega **pelo menos uma vez** admite repetição. Um consumidor recebe a mensagem, grava o efeito e cai antes de confirmar; o broker não pode saber que a gravação ocorreu e volta a entregar. A rede pode interromper uma confirmação já aplicada. O produtor pode publicar novamente por ter perdido a confirmação. A repetição decorre da decisão prudente de não perder trabalho diante de falhas ambíguas, e uma condição guardada na memória do processo não é suficiente para tratá-la.
@@ -15,6 +19,63 @@ Vale situar a entrega pelo menos uma vez entre as três garantias que uma mensag
 **Leitura textual da figura:** no modelo **no máximo uma vez**, o remetente envia e não acompanha o resultado: a mensagem chega uma vez ou não chega, porque não há reenvio. Pode haver perda. No modelo **pelo menos uma vez**, o remetente reenvia enquanto não receber confirmação; se a confirmação se perder no caminho, ele tenta de novo, e o destinatário pode receber a mesma mensagem duas vezes. Esse modelo elimina a perda e admite duplicatas. No modelo **exatamente uma vez**, um controle de entrega com registro persistente absorve as tentativas internas e entrega uma única vez ao destinatário, sem perda nem duplicação — dentro de um escopo delimitado, que a figura marca explicitamente. Na faixa inferior, a idempotência protege o efeito de negócio por outro caminho: mesmo que o evento A chegue duas vezes, um consumidor idempotente registra o evento e o efeito na mesma transação e produz um único lançamento no banco. O aviso final vale para a decisão inteira: entrega, processamento e efeito externo têm escopos diferentes, e uma garantia num deles não se estende automaticamente aos outros.
 
 A fronteira deve ser transacional onde for possível. Registrar deduplicação e efeito na mesma transação SQLite evita o intervalo em que um é gravado sem o outro. Em outro sistema, a mesma ideia pode usar uma tabela de inbox no banco do consumidor, uma restrição única ou uma operação naturalmente idempotente. Um cache de processo é insuficiente: reinício, réplica diferente e expiração permitem duplicidade. Para efeitos fora do banco, como e-mail ou lançamento externo, a chave de idempotência também precisa chegar ao provedor e a reconciliação passa a fazer parte do desenho.
+
+### Reentrega e efeito único em código {#reentrega-e-efeito-unico-em-codigo}
+
+O programa `demo_reentrega.py` da pasta `codigo/oda-09` publica três resultados do paciente P-01 numa partição e confirma cada offset depois do processamento. Na primeira execução, o consumidor registra a cobrança do exame E-102 e encerra antes de confirmar o offset 1. A segunda execução recomeça no mesmo grupo a partir do último offset confirmado e recebe E-102 outra vez. A classe `FaturamentoIdempotente` grava o `event_id` em `processed_events` e a cobrança de 4.500 centavos em `billing_effects` na mesma transação SQLite.
+
+```python
+# codigo/oda-09/faturamento.py, linhas 33 a 41
+class FaturamentoIdempotente(FaturamentoIngenuo):
+    def processar(self, evento):
+        try:
+            with self.banco:  # uma transação: as duas linhas entram juntas ou nenhuma entra
+                self.banco.execute("INSERT INTO processed_events VALUES (?)", (evento["event_id"],))
+                self.banco.execute("INSERT INTO billing_effects VALUES (?, ?)", (evento["exam_id"], VALOR_CENTAVOS))
+        except sqlite3.IntegrityError:
+            return "duplicata reconhecida, nenhuma cobrança nova"
+        return "cobrança registrada"
+```
+
+O trecho está no arquivo [`faturamento.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/8e8890b/codigo/oda-09/faturamento.py#L33-L41). A saída abaixo é de `python demo_reentrega.py`, primeiro com o consumidor ingênuo e depois com o idempotente.
+
+```text
+FaturamentoIngenuo
+  execução 1
+    offset 0  E-101  cobrança registrada
+    offset 1  E-102  cobrança registrada
+    ✗ o processo cai depois da cobrança e antes do commit
+  offset confirmado pelo grupo: 0
+  execução 2, mesmo grupo, recomeça do offset 1
+    offset 1  E-102  cobrança registrada
+    offset 2  E-103  cobrança registrada
+  cobranças de E-102 no banco: 2
+
+FaturamentoIdempotente
+  execução 1
+    offset 0  E-101  cobrança registrada
+    offset 1  E-102  cobrança registrada
+    ✗ o processo cai depois da cobrança e antes do commit
+  offset confirmado pelo grupo: 0
+  execução 2, mesmo grupo, recomeça do offset 1
+    offset 1  E-102  duplicata reconhecida, nenhuma cobrança nova
+    offset 2  E-103  cobrança registrada
+  cobranças de E-102 no banco: 1
+```
+
+O consumidor ingênuo registra duas cobranças de E-102. O idempotente reconhece a segunda entrega pela chave primária de `processed_events` e mantém uma única cobrança. A seção [5] do script `verificar_kafka.py` da pasta `codigo/oda-10` repete o roteiro num broker Kafka real com os exames E-301 a E-303 e obtém duas cobranças de E-302 no consumidor ingênuo e uma no idempotente.
+
+```text
+[5] Falha antes do commit e reentrega
+  FaturamentoIdempotente, grupo faturamento-idempotente
+    offset 0  E-301  cobrança registrada
+    offset 1  E-302  cobrança registrada
+    ✗ o consumidor encerra depois da cobrança e antes do commit
+    novo consumidor no mesmo grupo
+    offset 1  E-302  duplicata reconhecida, nenhuma cobrança nova
+    offset 2  E-303  cobrança registrada
+    cobranças de E-302 no banco: 1
+```
 
 Idempotência resolve o problema de uma mensagem chegar duas vezes. Um problema vizinho, e independente dele, é o de várias mensagens chegarem na ordem errada.
 
@@ -39,6 +100,48 @@ O contrato deste módulo usa a estratégia de referência: `result_reference` ap
 “Precisamos de ordenação” é uma frase incompleta. É necessário declarar a sequência relevante: eventos do mesmo pedido? mudanças do mesmo cliente? todos os fatos da loja? Ordem global reduz paralelismo, torna falhas mais caras e em muitos brokers simplesmente não é garantida. Uma fila com vários consumidores pode entregar mensagens em sequência, mas seus efeitos terminam em ordem diferente. Retentativas e redelivery também alteram o momento observado.
 
 Em Kafka, a ordem é normalmente por partição; escolher `pedido_id` como chave pode manter eventos daquele pedido na mesma partição, mas não ordena eventos de pedidos diferentes. Em RabbitMQ, uma fila e um consumidor podem facilitar uma sequência local, mas não tornam uma topologia inteira globalmente ordenada. Quando o domínio exige progressão, o evento pode carregar versão ou sequência por agregado; o consumidor rejeita estado anterior, guarda pendência ou aplica regra determinística. A decisão deve explicar a perda aceitável quando eventos chegam trocados.
+
+### Partição por chave e grupos no Kafka {#particao-por-chave-e-grupos-no-kafka}
+
+A [partição](conceitos.md#particao-grupo-de-consumidores-e-atraso) de um registro é escolhida pelo produtor a partir da chave da mensagem. O cliente `confluent-kafka` usado na ODA 10 se apoia na biblioteca librdkafka, cujo particionador padrão calcula o CRC32 da chave e usa o resto da divisão pelo número de partições. O cliente Java do Kafka usa o hash murmur2 e pode escolher outra partição para a mesma chave. O tópico em memória da ODA 09 aplica o cálculo do librdkafka.
+
+```python
+# codigo/oda-09/log_particionado.py, linhas 33 a 40
+    def particao_da_chave(self, chave):
+        return zlib.crc32(chave.encode("utf-8")) % len(self.particoes)
+
+    def publicar(self, chave, valor):
+        particao = self.particao_da_chave(chave)
+        registro = Registro(particao, len(self.particoes[particao]), chave, valor)
+        self.particoes[particao].append(registro)
+        return registro
+```
+
+O trecho está no arquivo [`log_particionado.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/8e8890b/codigo/oda-09/log_particionado.py#L33-L40). A saída abaixo reproduz as seções [2] a [4] da execução de `verificar_kafka.py` no broker Kafka, com seis resultados de três pacientes publicados num tópico de três partições.
+
+```text
+[2] Roteamento por chave, chave = patient_id
+  evt-001  E-101  chave P-01  -> partição 0, offset 0
+  evt-002  E-102  chave P-02  -> partição 2, offset 0
+  evt-003  E-103  chave P-01  -> partição 0, offset 1
+  evt-004  E-104  chave P-03  -> partição 1, offset 0
+  evt-005  E-105  chave P-02  -> partição 2, offset 1
+  evt-006  E-106  chave P-01  -> partição 0, offset 2
+  P-01: partições usadas [0]
+  P-02: partições usadas [2]
+  P-03: partições usadas [1]
+
+[3] Dois grupos diferentes leem o tópico inteiro
+  grupo faturamento  leu 6 eventos, offset confirmado por partição: 0 -> 3, 1 -> 1, 2 -> 2
+  grupo notificacao  leu 6 eventos, offset confirmado por partição: 0 -> 3, 1 -> 1, 2 -> 2
+
+[4] Rebalanceamento no grupo faturamento-escala, de 1 para 3 membros
+  entra m1: m1 [0, 1, 2]
+  entra m2: m1 [0, 1], m2 [2]
+  entra m3: m1 [1], m2 [2], m3 [0]
+```
+
+Os resultados E-101, E-103 e E-106 de P-01 ficaram na partição 0 em offsets crescentes, de modo que Faturamento os lê na ordem de publicação. Os grupos `faturamento` e `notificacao` leram os seis eventos cada um, com offsets confirmados próprios. Na seção [4], a entrada de cada membro no grupo `faturamento-escala` provocou um rebalanceamento que redividiu as três partições. A segunda execução gravada no mesmo dia terminou com outra divisão, em que m1 ficou com a partição 2, m2 com a partição 0 e m3 com a partição 1.
 
 ## Esquema, compatibilidade e evolução
 
@@ -85,6 +188,46 @@ sequenceDiagram
 *Figura 14 — Reentrega com efeito de negócio idempotente. Fonte: curso.*
 
 **Leitura textual:** Pedidos publica a ocorrência A. Faturamento registra o efeito e confirma. A mesma ocorrência chega outra vez; o store aumenta a contagem de tentativas, reconhece a identidade já processada e impede novo efeito antes da segunda confirmação.
+
+### Desvio para a DLQ e atraso do grupo {#desvio-para-a-dlq-e-atraso-do-grupo}
+
+Num log particionado, um registro que falha sempre retém a partição inteira, porque o grupo só avança o offset confirmado em ordem. O programa `demo_dlq.py` da pasta `codigo/oda-09` publica quatro resultados do paciente P-02 numa partição. O segundo resultado traz o campo `result_status`, que o contrato v1 não conhece. O programa compara a nova tentativa sem limite com o desvio para a DLQ.
+
+```text
+Nova tentativa sem limite
+    offset 0  E-201  cobrança registrada
+    offset 1  E-202  tentativa 1: campo desconhecido: result_status
+    offset 1  E-202  tentativa 2: campo desconhecido: result_status
+    offset 1  E-202  tentativa 3: campo desconhecido: result_status
+    ... o consumidor volta ao mesmo offset na próxima rodada
+  atraso do grupo (lag): 3 eventos sem confirmação a partir do offset 1
+
+Dead-letter queue
+    offset 0  E-201  cobrança registrada
+    offset 1  E-202  enviado à DLQ: campo desconhecido: result_status
+    offset 2  E-203  cobrança registrada
+    offset 3  E-204  cobrança registrada
+  atraso do grupo (lag): 0
+  na DLQ: evt-002, origem hospital.resultados.v1/0/1, motivo "campo desconhecido: result_status"
+```
+
+Com nova tentativa sem limite, o [atraso do grupo](conceitos.md#particao-grupo-de-consumidores-e-atraso) fica em três registros e os exames E-203 e E-204 não são cobrados. Com a DLQ, o evento inválido é copiado para o tópico `hospital.resultados.v1.dlq` com o motivo e a origem, o offset é confirmado e a partição volta a avançar. As seções [6] e [7] de `verificar_kafka.py` repetem a situação no broker Kafka com o exame E-109.
+
+```text
+[6] Atraso do grupo faturamento depois de três publicações novas
+  partição 0: fim do log 4, confirmado 3, atraso 1
+  partição 1: fim do log 2, confirmado 1, atraso 1
+  partição 2: fim do log 3, confirmado 2, atraso 1
+  atraso total do grupo: 3
+
+[7] Evento fora do contrato enviado à dead-letter queue
+  partição 0, offset 3  E-109  enviado à DLQ: campo desconhecido: result_status
+  partição 1, offset 1  E-108  cobrança registrada
+  partição 2, offset 2  E-107  cobrança registrada
+  na DLQ: evt-009, origem hospital.resultados.v1/0/3, motivo "campo desconhecido: result_status"
+```
+
+O atraso total do grupo de Faturamento subiu para três registros depois de três publicações novas, um em cada partição. O consumo seguinte cobrou E-107 e E-108 e desviou E-109 para a DLQ com os cabeçalhos `motivo` e `origem`, que guardam o erro e a posição do registro no tópico de origem.
 
 ## Outbox, inbox e fronteiras de escrita
 

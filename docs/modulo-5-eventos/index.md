@@ -16,8 +16,8 @@ Ao final, você será capaz de distinguir evento, comando e mensagem pela inten�
 
 ## Percurso de aprendizagem
 
-1. Em [Conceitos](conceitos.md), partimos do estilo e do vocabulário: evento, comando, mensagem, broker, mediator, fila, tópico e log distribuído.
-2. Em [Padrões e decisões](padroes-e-decisoes.md), tratamos entrega, idempotência, ordenação, contrato e o que fazer com a mensagem que falha.
+1. Em [Conceitos](conceitos.md), partimos do estilo e do vocabulário: evento, comando, mensagem, broker, mediator, fila, tópico e log distribuído, com partição, grupo de consumidores e atraso do grupo usados nas ODAs 09 e 10.
+2. Em [Padrões e decisões](padroes-e-decisoes.md), tratamos entrega, idempotência, ordenação, contrato e o que fazer com a mensagem que falha, com o código e a saída das ODAs 09 e 10.
 3. Em [Exemplo arquitetural](exemplo-arquitetural.md), acompanhamos um resultado de exame gerar uma única cobrança, com o código que sustenta isso.
 4. Em [Estudo de caso](estudo-de-caso.md), avaliamos a migração de uma cadeia síncrona para mensageria e dois incidentes que vieram depois.
 5. Em [Casos reais](casos-reais.md), acompanhamos o LinkedIn substituir uma cadeia de chamadas síncronas pelo log distribuído que viria a ser o Apache Kafka.
@@ -49,3 +49,14 @@ Mensageria também não é sinônimo de Kafka. Fila, tópico e log resolvem prob
 Nenhuma tecnologia entrega uma promessa de processamento único que atravesse banco de dados, rede e sistemas externos ao mesmo tempo. O que existe são garantias com escopo declarado, e o módulo trabalha com a mais honesta delas: a mensagem pode chegar mais de uma vez, e cabe ao consumidor garantir que o efeito no negócio aconteça uma só vez.
 
 O laboratório usa dados sintéticos e um broker local. Em produção, classificação de dados, autorização de leitura, retenção e observabilidade exigiriam decisões que este módulo não toma.
+
+## Prática guiada nas ODAs 09 e 10
+
+As ODAs da disciplina são atividades individuais de 25 minutos que executam programas curtos sobre o mesmo caso hospitalar deste módulo, guardados nas pastas `codigo/oda-09` e `codigo/oda-10` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). A ODA 09 usa apenas a biblioteca padrão do Python para reproduzir um tópico particionado em memória. A ODA 10 sobe um broker Apache Kafka com Docker e mostra a saída registrada de uma execução real a quem não tiver o Docker instalado. A tabela relaciona cada ODA às seções deste módulo que apresentam o mesmo código com a saída correspondente.
+
+| ODA | Tema | Seções do módulo |
+| --- | --- | --- |
+| [ODA 09](https://aulas-marco.github.io/odas-arquitetura-software/oda-09/) | Partição por chave, grupos de consumidores, reentrega com consumidor idempotente e dead-letter queue num log em memória | [Partição, grupo de consumidores e atraso](conceitos.md#particao-grupo-de-consumidores-e-atraso), [Reentrega e efeito único em código](padroes-e-decisoes.md#reentrega-e-efeito-unico-em-codigo) e [Desvio para a DLQ e atraso do grupo](padroes-e-decisoes.md#desvio-para-a-dlq-e-atraso-do-grupo) |
+| [ODA 10](https://aulas-marco.github.io/odas-arquitetura-software/oda-10/) | Tópicos, roteamento por chave, rebalanceamento, reentrega, atraso do grupo e DLQ num broker Kafka em execução | [Partição por chave e grupos no Kafka](padroes-e-decisoes.md#particao-por-chave-e-grupos-no-kafka), [Reentrega e efeito único em código](padroes-e-decisoes.md#reentrega-e-efeito-unico-em-codigo) e [Desvio para a DLQ e atraso do grupo](padroes-e-decisoes.md#desvio-para-a-dlq-e-atraso-do-grupo) |
+
+A preparação opcional do Docker para a ODA 10 está no [roteiro do Módulo 0 das ODAs](https://aulas-marco.github.io/odas-arquitetura-software/modulo-0/docker/), que inclui o download das imagens antes da aula.
