@@ -2,8 +2,6 @@
 
 Os exemplos desta página usam o caso do módulo, a plataforma de uma rede hospitalar fictícia. Quando o resultado de um exame fica disponível, o serviço Resultados publica o evento `ResultadoLaboratorialDisponibilizado.v1`. Faturamento reage a esse evento registrando a cobrança administrativa do exame. Notificação reage ao mesmo evento preparando o aviso ao paciente sem depender de Faturamento.
 
-Os programas citados estão nas pastas `codigo/oda-09` e `codigo/oda-10` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software), na versão do commit `e85a437`. A pasta `codigo/oda-09` usa apenas a biblioteca padrão do Python e reproduz um tópico particionado em memória. As saídas desses programas vêm de execução local com Python 3.13 em 03/12/2026. A pasta `codigo/oda-10` inicia com Docker Compose um broker Apache Kafka 4.2.2 e um contêiner cliente com a biblioteca `confluent-kafka` 2.16.0. As saídas dessa pasta vêm da subpasta `capturas`, gravada numa execução real com Docker em 03/12/2026.
-
 ## Entrega pelo menos uma vez e idempotência
 
 A entrega **pelo menos uma vez** admite repetição. Um consumidor recebe a mensagem, grava o efeito e cai antes de confirmar; o broker não pode saber que a gravação ocorreu e volta a entregar. A rede pode interromper uma confirmação já aplicada. O produtor pode publicar novamente por ter perdido a confirmação. A repetição decorre da decisão prudente de não perder trabalho diante de falhas ambíguas, e uma condição guardada na memória do processo não é suficiente para tratá-la.

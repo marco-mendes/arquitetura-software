@@ -120,7 +120,7 @@ O exemplo mais simples de mensageria no caso hospitalar tem um produtor, um tóp
     print(f"   eventos que Faturamento ainda não leu: {topico.atraso('faturamento')}")
 ```
 
-O trecho está no arquivo [`alo_mundo.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/e85a437/codigo/oda-09/alo_mundo.py#L14-L29) do repositório das ODAs, na versão do commit `e85a437`. A saída abaixo é de `python alo_mundo.py`, executado em 03/12/2026 sem nenhuma biblioteca além da biblioteca padrão do Python.
+O trecho está no arquivo [`alo_mundo.py`](https://github.com/aulas-marco/odas-arquitetura-software/blob/e85a437/codigo/oda-09/alo_mundo.py#L14-L29) da ODA 09. A saída abaixo é a impressa pelo comando `python alo_mundo.py` na pasta da ODA 09.
 
 ```text
 1. Resultados publica um evento

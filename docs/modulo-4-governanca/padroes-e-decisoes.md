@@ -12,8 +12,6 @@ Esta página trata das decisões de [governança](conceitos.md#governanca) na bo
 
 Os exemplos usam o caso do módulo, a plataforma de uma rede hospitalar fictícia que atende pacientes de planos de saúde. Quando um médico pede um exame para um paciente de plano, a recepção consulta o serviço de Elegibilidade, que decide se o beneficiário pode usar o plano naquela data. Neste módulo, Elegibilidade recebe chamadas de dois consumidores externos ao serviço, o portal parceiro e o atendimento presencial. O portal parceiro é o sistema de uma empresa que tem contrato com o hospital e consulta a elegibilidade de beneficiários pela API pública. O atendimento presencial é o sistema que a recepção usa nas unidades do hospital para consultar a mesma API.
 
-Os programas citados estão nas pastas `codigo/oda-07` e `codigo/oda-08` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software), na versão do commit `669d58e`. Os programas da pasta `codigo/oda-07` usam apenas a biblioteca padrão do Python e reproduzem o *gateway*, o chassi e o *sidecar* em processos locais. As saídas desses programas reproduzidas nesta página vêm de execução local com Python 3.13 em 28/11/2026. A pasta `codigo/oda-08` inicia com Docker Compose o Kong 3.9.1 em modo DB-less, duas instâncias de Elegibilidade, o OpenTelemetry Collector e o Jaeger. As saídas dessa pasta vêm da subpasta `capturas`, gravada numa execução real com Docker em 28/11/2026.
-
 ## *Gateway* como borda técnica {#gateway-como-borda-tecnica}
 
 O [*API gateway*](conceitos.md#api-gateway-e-agregacao-de-respostas), componente que recebe as chamadas externas antes de qualquer serviço, concentra os controles técnicos que se repetem em várias entradas. Chris Richardson descreve o padrão no catálogo [microservices.io](https://microservices.io/patterns/apigateway.html) como a entrada única pela qual os clientes acessam um conjunto de serviços. A [mediação](conceitos.md#mediacao) feita pelo *gateway* reduz a duplicação desses controles e cria uma superfície em que a política pode ser observada. O serviço continua sendo a autoridade que valida dados, aplica invariantes e decide o estado de negócio.
@@ -148,7 +146,7 @@ O programa guarda os escopos num campo chamado `escopos`, nome escolhido para o 
 | `403 Forbidden` | Credencial válida sem permissão para a operação | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | Pedir a permissão ao responsável pela API, porque a repetição recebe a mesma resposta |
 | `429 Too Many Requests` | Cota do consumidor esgotada na janela de contagem | [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585) | Esperar o tempo indicado no cabeçalho `Retry-After` antes de repetir a chamada |
 
-O comando `python demo_autenticacao.py` envia ao *gateway* sete chamadas com credenciais diferentes e imprime a saída abaixo, obtida em execução local na pasta `codigo/oda-07`.
+O comando `python demo_autenticacao.py` envia ao *gateway* sete chamadas com credenciais diferentes e imprime a saída abaixo.
 
 ```text
 GET /hospital/elegibilidades/{id} pelo gateway
@@ -203,7 +201,7 @@ O método `_reservar_cota` conta as chamadas de cada consumidor numa janela fixa
         return None
 ```
 
-O comando `python demo_limite.py` usa um relógio simulado, de modo que as cinco primeiras chamadas acontecem no mesmo segundo sem espera real. A saída abaixo vem de execução local com Python 3.13 em 28/11/2026.
+O comando `python demo_limite.py` usa um relógio simulado, de modo que as 5 primeiras chamadas acontecem no mesmo segundo sem espera real.
 
 ```text
 Limite de 3 chamadas por segundo por consumidor
@@ -253,7 +251,7 @@ plugins:
 
 O plugin [key-auth](https://developer.konghq.com/plugins/key-auth/) identifica o consumidor pela chave do cabeçalho `apikey` e retira a chave da requisição encaminhada ao serviço quando a opção `hide_credentials` está ativa. O plugin `rate-limiting` usa `limit_by: consumer`, que conta as chamadas por consumidor autenticado. A opção `policy: local` guarda os contadores na memória de cada nó do Kong. A documentação do plugin registra que essa contagem diverge quando o número de nós aumenta sem um balanceador com *hash* consistente na frente deles. Para os casos em que cada transação precisa ser contada com exatidão, a mesma documentação indica as políticas `cluster` e `redis`.
 
-A seção [4] da execução capturada com Docker em 28/11/2026 mostra o efeito dessa configuração no Kong 3.9.1.
+A seção [4] da execução com Docker mostra o efeito dessa configuração no Kong 3.9.1.
 
 ```text
 [4] Cota de 3 por segundo por consumidor
@@ -314,7 +312,7 @@ def com_chassi(versao, servico, gerador, registro):
     return decorador
 ```
 
-O comando `python demo_local_da_politica.py` envia a requisição com `X-Correlation-ID` igual a `req-42` a quatro locais de aplicação da política. Os locais são o *gateway*, um serviço com o chassi v1, outro serviço com o chassi v2 e um serviço sem biblioteca protegido por *sidecar*. A saída abaixo vem de execução local com Python 3.13 em 28/11/2026.
+O comando `python demo_local_da_politica.py` envia a requisição com `X-Correlation-ID` igual a `req-42` a quatro locais de aplicação da política. Os 4 locais são o *gateway*, um serviço com o chassi v1, outro serviço com o chassi v2 e um serviço sem biblioteca protegido por *sidecar*.
 
 ```text
 Mesma requisição, X-Correlation-ID=req-42, uma linha de log por local
@@ -359,7 +357,7 @@ upstreams:
       - target: elegibilidade-b:8000
 ```
 
-A seção [5] da execução capturada com Docker em 28/11/2026 registra as instâncias que responderam a seis chamadas seguidas do portal parceiro.
+A seção [5] da execução com Docker registra as instâncias que responderam a seis chamadas seguidas do portal parceiro.
 
 ```text
 [5] Balanceamento round-robin
@@ -471,7 +469,7 @@ while time.time() < limite:
                  for s in dados["spans"]}
 ```
 
-A seção [7] da execução capturada com Docker em 28/11/2026 lista os *spans* encontrados no Jaeger para o *trace* gerado pelo script.
+A seção [7] da execução com Docker lista os *spans* encontrados no Jaeger para o *trace* gerado pelo script.
 
 ```text
 [7] Rastro distribuído no Jaeger

@@ -10,8 +10,6 @@ Esta página reúne os padrões que tratam das consequências da distribuição 
 
 Os exemplos usam o caso do módulo, a plataforma de uma rede hospitalar fictícia que atende pacientes de planos de saúde. Quando um médico pede um exame, a recepção registra o pedido no serviço de Exames, que antes de gravar consulta o serviço de Elegibilidade para saber se o paciente tem cobertura do plano. Essa consulta é uma chamada síncrona, porque a recepção só recebe a confirmação do pedido depois da resposta de Elegibilidade.
 
-Os programas citados estão nas pastas `codigo/oda-05` e `codigo/oda-06` do [repositório das ODAs da disciplina](https://github.com/aulas-marco/odas-arquitetura-software). Eles usam apenas a biblioteca padrão do Python. As saídas reproduzidas nesta página vêm de execuções reais desses programas.
-
 ## Resiliência da chamada síncrona {#chamadas-sincronas-orcamento-de-falha}
 
 Este bloco prepara a ODA 05. Na rede hospitalar do caso, a recepção só confirma ao paciente o pedido de exame depois que Exames recebe de Elegibilidade a resposta sobre a cobertura do plano. Quando Elegibilidade fica lenta ou para de responder, Exames continua em funcionamento sem conseguir concluir o pedido. Nessa situação, o paciente aguarda no balcão sem saber se o exame foi registrado. Os padrões deste bloco definem quanto tempo Exames espera pela resposta, quando repete a consulta e quando deixa de consultar Elegibilidade até a recuperação dela, sempre com uma resposta clara para a recepção.

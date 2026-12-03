@@ -38,7 +38,7 @@ flowchart TB
 
 ## Prática guiada nas ODAs 05 e 06
 
-As ODAs da disciplina são atividades individuais de 25 minutos que executam programas Python curtos sobre o mesmo caso hospitalar deste módulo. Os programas usam apenas a biblioteca padrão do Python e ficam nas pastas `codigo/oda-05` e `codigo/oda-06` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). A tabela relaciona cada ODA às seções deste módulo que apresentam o mesmo código com a saída de uma execução real.
+As ODAs da disciplina são atividades individuais de 25 minutos que executam programas Python curtos sobre o mesmo caso hospitalar deste módulo. Os programas usam apenas a biblioteca padrão do Python e ficam nas pastas `codigo/oda-05` e `codigo/oda-06` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). A tabela relaciona cada ODA às seções deste módulo que apresentam o mesmo código com a saída correspondente.
 
 | ODA | Tema | Seções do módulo |
 | --- | --- | --- |
