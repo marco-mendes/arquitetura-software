@@ -1,5 +1,7 @@
 # Padrões e decisões: capacidade sem ilusões
 
+Cada seção desta página trata de uma decisão: a situação que a provoca, as opções, os critérios para escolher e a evidência que confirma a escolha. As definições estão em [Conceitos](conceitos.md), e o código das ODAs 11 e 12 aparece aqui como evidência das decisões.
+
 ## Stateless, stateful e os doze fatores
 
 Uma aplicação **stateless** não mantém, no processo de uma réplica, o único estado necessário para atender a próxima requisição. Sessão, arquivo temporário relevante e fila local precisam ter destino explícito: token assinado, cache compartilhado, banco ou armazenamento de objeto. Isso permite substituir um Pod sem perder a conversa por acidente. Stateless não significa “sem dados”. O estado durável fica fora da instância descartável e tem owner, política de consistência e recuperação.
@@ -25,275 +27,11 @@ Os **doze fatores** são um conjunto de heurísticas para aplicações entregues
 | [11. Logs](https://12factor.net/pt_br/logs) | escrever em `stdout` e deixar a coleta com a plataforma | rotação de arquivo dentro do contêiner, com o log morrendo junto com ele |
 | [12. Processos administrativos](https://12factor.net/pt_br/admin-processes) | rodar migração como job separado, a partir do mesmo artefato | executar a migração por `kubectl exec` dentro de uma réplica que está atendendo tráfego |
 
-Quatro fatores explicam boa parte do que este módulo pratica, e vale ver cada um deles em código.
-
-**Fator 3, configuração no ambiente.** É o que permite promover a mesma imagem entre ambientes sem recompilar.
-
-```python
-# Viola o fator 3: o endereço e a credencial vivem no código versionado.
-DATABASE_URL = "postgresql://app:s3nh4@10.0.1.20:5432/pedidos"
-
-# Atende ao fator 3: o código não conhece o ambiente em que roda.
-import os
-
-DATABASE_URL = os.environ["DATABASE_URL"]
-```
-
-Para executar, salve o bloco acima como `config.py` e acrescente ao final do mesmo arquivo o bloco `main` abaixo.
-
-```python
-if __name__ == "__main__":
-    # A credencial não vai para o log. Só o destino da conexão é exibido.
-    destino = DATABASE_URL.split("@")[-1]
-    print(f"Configuração lida do ambiente. Banco de destino: {destino}")
-```
-
-O primeiro comando define a variável de ambiente apenas para aquela execução, e o segundo executa o mesmo arquivo sem ela.
-
-```sh
-DATABASE_URL="postgresql://app:segredo@banco-homologacao:5432/pedidos" python3 config.py
-env -u DATABASE_URL python3 config.py 2>&1 | tail -n 1
-```
-
-A execução imprime:
-
-```text
-Configuração lida do ambiente. Banco de destino: banco-homologacao:5432/pedidos
-KeyError: 'DATABASE_URL'
-```
-
-Usar `os.environ[...]` em vez de `os.environ.get(...)` é deliberado. A aplicação falha ao iniciar quando a configuração está ausente, em vez de subir e falhar mais tarde, no meio de uma requisição.
-
-**Fator 6, processos sem estado.** É o que torna a substituição de uma réplica indolor.
-
-A versão que viola o fator 6 fica no arquivo `carrinho_em_memoria.py` e é executada com `python3 carrinho_em_memoria.py`. A nova atribuição a `carrinhos` dentro do bloco `main` representa a réplica nova, que nasce com a memória vazia.
-
-```python
-# Viola o fator 6: o carrinho vive na memória desta réplica.
-carrinhos: dict[str, list] = {}
-
-def adicionar(cliente_id: str, item: dict) -> None:
-    carrinhos.setdefault(cliente_id, []).append(item)
-
-if __name__ == "__main__":
-    adicionar("cliente-42", {"sku": "LIVRO-ARQ", "quantidade": 1})
-    print("Réplica A, carrinho do cliente-42:", carrinhos.get("cliente-42"))
-
-    # A réplica nova que substitui a réplica A começa com a memória vazia.
-    carrinhos = {}
-    print("Réplica B, carrinho do cliente-42:", carrinhos.get("cliente-42"))
-```
-
-A execução imprime:
-
-```text
-Réplica A, carrinho do cliente-42: [{'sku': 'LIVRO-ARQ', 'quantidade': 1}]
-Réplica B, carrinho do cliente-42: None
-```
-
-A versão que atende ao fator 6 fica no arquivo `carrinho_em_cache.py` e é executada com `python3 carrinho_em_cache.py`. A classe `CacheCompartilhado` é um substituto didático do Redis, declarado no próprio arquivo para que o exemplo rode sem contêiner.
-
-```python
-class CacheCompartilhado:
-    """Substituto didático de um cache compartilhado, como o Redis.
-
-    Ele guarda os valores num dicionário e ignora o ttl, o que basta para o exemplo.
-    """
-
-    def __init__(self) -> None:
-        self._valores: dict[str, list] = {}
-
-    def get(self, chave: str) -> list | None:
-        valor = self._valores.get(chave)
-        return list(valor) if valor is not None else None
-
-    def set(self, chave: str, valor: list, ttl: int) -> None:
-        self._valores[chave] = list(valor)
-
-
-cache = CacheCompartilhado()
-
-# Atende ao fator 6: o estado vive fora, e qualquer réplica atende o mesmo cliente.
-def adicionar(cliente_id: str, item: dict) -> None:
-    carrinho = cache.get(f"carrinho:{cliente_id}") or []
-    carrinho.append(item)
-    cache.set(f"carrinho:{cliente_id}", carrinho, ttl=3600)
-
-if __name__ == "__main__":
-    # A réplica A atende a primeira requisição do cliente.
-    adicionar("cliente-42", {"sku": "LIVRO-ARQ", "quantidade": 1})
-    print("Réplica A gravou:", cache.get("carrinho:cliente-42"))
-
-    # A réplica A foi substituída, e a réplica B atende a requisição seguinte.
-    adicionar("cliente-42", {"sku": "CANETA-AZUL", "quantidade": 2})
-    print("Réplica B leu e gravou:", cache.get("carrinho:cliente-42"))
-```
-
-A execução imprime:
-
-```text
-Réplica A gravou: [{'sku': 'LIVRO-ARQ', 'quantidade': 1}]
-Réplica B leu e gravou: [{'sku': 'LIVRO-ARQ', 'quantidade': 1}, {'sku': 'CANETA-AZUL', 'quantidade': 2}]
-```
-
-A primeira versão obriga o balanceador a mandar o mesmo cliente sempre para a mesma réplica. Quando essa réplica é substituída numa atualização gradual, o carrinho some. A segunda versão torna as réplicas intercambiáveis, que é a condição para a reconciliação funcionar.
-
-**Fator 5, separação entre build, release e run.** É o que dá ao rollback uma revisão anterior para onde voltar.
-
-```sh
-# Viola o fator 5: build e run acontecem no mesmo lugar, sem artefato identificável.
-ssh servidor-prod "cd /opt/app && git pull && mvn package && systemctl restart app"
-
-# Atende ao fator 5: o artefato nasce uma vez, com identidade, e é promovido.
-docker build -t registry.exemplo/app:1.4.2 .
-docker push registry.exemplo/app:1.4.2
-kubectl set image deployment/app app=registry.exemplo/app:1.4.2
-```
-
-Na primeira forma, a pergunta “voltar para qual versão?” fica sem resposta, porque o que está no servidor é um diretório atualizado no lugar. Na segunda, `1.4.2` é um endereço para onde se pode retornar.
-
-**Fator 9, descartabilidade.** É o que faz a atualização gradual não derrubar requisições em andamento.
-
-```python
-import signal
-
-encerrando = False
-
-def _encerrar(signum, frame):
-    global encerrando
-    encerrando = True  # o readiness passa a responder 503 e a réplica sai do balanceamento
-
-signal.signal(signal.SIGTERM, _encerrar)
-```
-
-Para executar, salve o bloco acima como `descartabilidade.py`, acrescente ao final do mesmo arquivo o trecho abaixo e rode `python3 descartabilidade.py`. O bloco `main` envia `SIGTERM` ao próprio processo durante o segundo pedido, como o kubelet faria numa atualização gradual.
-
-```python
-import os
-
-
-def readiness() -> int:
-    return 503 if encerrando else 200
-
-
-def atender(pedidos: list[int]) -> None:
-    for numero in pedidos:
-        if encerrando:
-            print(f"Pedido {numero} recusado e devolvido à fila. Readiness: {readiness()}")
-            continue
-        print(f"Pedido {numero} aceito. Readiness: {readiness()}")
-        if numero == 2:
-            # Simula o kubelet enviando SIGTERM durante uma atualização gradual.
-            os.kill(os.getpid(), signal.SIGTERM)
-            print("SIGTERM recebido durante o pedido 2")
-        print(f"Pedido {numero} concluído")
-    print("Trabalho aceito concluído. O processo encerra sem erro.")
-
-
-if __name__ == "__main__":
-    atender([1, 2, 3, 4])
-```
-
-A execução imprime:
-
-```text
-Pedido 1 aceito. Readiness: 200
-Pedido 1 concluído
-Pedido 2 aceito. Readiness: 200
-SIGTERM recebido durante o pedido 2
-Pedido 2 concluído
-Pedido 3 recusado e devolvido à fila. Readiness: 503
-Pedido 4 recusado e devolvido à fila. Readiness: 503
-Trabalho aceito concluído. O processo encerra sem erro.
-```
-
-```yaml
-spec:
-  terminationGracePeriodSeconds: 30
-  containers:
-    - name: app
-      lifecycle:
-        preStop:
-          exec:
-            command: ["sleep", "5"]
-```
-
-Os dois lados são necessários. O `preStop` dá ao balanceador tempo de parar de mandar tráfego novo antes de o processo começar a encerrar, e o tratamento de `SIGTERM` faz a aplicação recusar trabalho novo enquanto termina o que já aceitou. Sem esse par, `maxUnavailable: 0` protege a capacidade e ainda assim o usuário vê erro.
-
-Eles não substituem análise de domínio nem decisão de segurança. A regra de configuração, por exemplo, não autoriza pôr segredo em ConfigMap. Para isso há mecanismo próprio e controle de acesso.
-
-## Elasticidade e escalabilidade
-
-**Escalabilidade** é a capacidade de crescer mantendo comportamento aceitável. **Elasticidade** é ajustar capacidade em resposta a demanda. Escalar horizontalmente aumenta réplicas. Escalar verticalmente muda recursos da mesma réplica. O HPA do laboratório declara mínimo de duas e máximo de cinco réplicas, com alvo de CPU. Isso é uma política que ainda precisa de verificação: a métrica deve existir, o request de CPU deve ser definido e a equipe precisa observar latência, fila, erro e saturação para confirmar que CPU é um sinal útil.
-
-Cada réplica tem request de `100m` de CPU e `128Mi` de memória: são insumos para agendamento. Os limits de `250m` e `256Mi` estabelecem teto. CPU pode sofrer throttling, e memória excedida pode resultar em término. Escolher números por hábito é pior que não declarar hipótese. Comece com uma carga sintética, registre consumo e latência, ajuste e repita. A capacidade de banco, conexão e dependências também limita a escala. Aumentar somente a API pode amplificar uma falha posterior.
-
-**Texto alternativo:** uma métrica disponível alimenta o HPA, que altera réplicas no Deployment. Essas réplicas ainda dependem de serviços que podem se tornar o próximo gargalo.
-
-*Figura 8 — Escala da API limitada por suas dependências. Fonte: curso.*
-
-```mermaid
-flowchart LR
-    M[Métrica disponível] --> H[HPA]
-    H -->|aumenta ou reduz| D[Deployment]
-    D --> P[Pods]
-    P --> X[Dependências: banco, API, fila]
-    X -. limite pode migrar .-> P
-```
-
-**Leitura textual da figura:** uma métrica alimenta o HPA, que ajusta Pods pelo Deployment. Novas réplicas ainda dependem de banco, APIs e filas. Se uma delas saturar, a elasticidade da camada web pode apenas deslocar o gargalo.
-
-## Resiliência, rollout e rollback
-
-Resiliência é continuar ou recuperar serviço dentro de um objetivo explícito diante de falhas. Réplicas reduzem impacto de queda de um Pod. Readiness impede que uma instância ainda não pronta receba tráfego. O rollout com `maxUnavailable: 0` preserva capacidade desejada durante atualização. Isso não garante ausência de erro: uma versão logicamente inválida pode responder saúde e ainda produzir decisão errada. Por isso, health check, teste de contrato, telemetria e revisão de mudança são complementares.
-
-Um **rollback** retorna o Deployment à revisão anterior. Ele é útil se existe uma versão anterior saudável, mas não desfaz efeitos irreversíveis em banco, mensagens ou integrações. A migração de dados deve ter compatibilidade de ida e volta ou procedimento separado. Na oficina, a falha é segura: muda-se somente a imagem para uma tag propositalmente ausente. Os novos Pods ficam indisponíveis, e `kubectl rollout undo` restaura a imagem local conhecida. Não se altera dado hospitalar.
-
-## Serviços gerenciados em código {#servicos-gerenciados-em-codigo}
-
-Os três programas desta seção são os da ODA 11 e usam o [serviço gerenciado](conceitos.md#servicos-gerenciados-e-funcoes) como a API de elegibilidade e o serviço Resultados da rede hospitalar usariam na AWS. As chamadas da biblioteca `boto3` são as mesmas da nuvem real. O Moto responde a elas dentro do processo, o que permite rodar tudo sem conta e repetir a saída exatamente. Em cada caso vale perguntar o que a equipe deixou de operar e o que continua sendo decisão dela.
-
-### Um laudo no armazenamento de objetos {#um-laudo-no-armazenamento-de-objetos}
-
-Resultados guarda o laudo do exame E-101 num bucket do S3. Não há servidor de arquivos, disco ou réplica no código, porque esses itens passaram ao provedor. O bloqueio de acesso público e o link temporário dado ao paciente ficaram no código porque continuam sendo responsabilidade da equipe, que é o sentido prático da [responsabilidade compartilhada](conceitos.md#os-quatro-modelos-de-servico).
-
-```python
-# codigo/oda-11/alo_mundo.py, linhas 38 a 48
-    print("\n3. A equipe declara que o bucket não aceita acesso público")
-    s3.put_public_access_block(Bucket=BUCKET, PublicAccessBlockConfiguration={
-        "BlockPublicAcls": True, "IgnorePublicAcls": True, "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
-    publico = s3.get_public_access_block(Bucket=BUCKET)["PublicAccessBlockConfiguration"]
-    print(f"   quatro bloqueios de acesso público ativos: {all(publico.values())}")
-
-    print("\n4. O paciente recebe um link temporário, e não o bucket")
-    link = s3.generate_presigned_url("get_object", Params={"Bucket": BUCKET, "Key": CHAVE}, ExpiresIn=300)
-    partes = urlparse(link)
-    print(f"   endereço do link: {partes.netloc}{partes.path}")
-    print(f"   validade do link: {parse_qs(partes.query)['X-Amz-Expires'][0]} segundos")
-```
-
-```text
-$ python alo_mundo.py
-1. Resultados cria o bucket e guarda o laudo
-   bucket hospital-laudos, objeto laudos/E-101.txt
-
-2. O laudo é lido pela mesma API
-   conteúdo: Exame E-101, paciente P-01: hemograma dentro da referência.
-   tamanho: 60 bytes
-
-3. A equipe declara que o bucket não aceita acesso público
-   quatro bloqueios de acesso público ativos: True
-
-4. O paciente recebe um link temporário, e não o bucket
-   endereço do link: hospital-laudos.s3.amazonaws.com/laudos/E-101.txt
-   validade do link: 300 segundos
-```
-
-O link vale 300 segundos e aponta para um objeto só. Entregar o endereço do bucket ao portal do paciente exigiria abrir o bucket a qualquer pessoa que conhecesse o nome de um objeto.
+Quatro fatores pesam mais nas decisões deste módulo. Os fatores 6 e 3 aparecem a seguir em código, com serviços gerenciados da AWS simulados pelo Moto na ODA 11. O fator 5 é a base da [entrega contínua de contêineres](conceitos.md#entrega-continua-de-conteineres), porque sem artefato construído uma vez e identificado a pergunta “voltar para qual versão?” fica sem resposta. O fator 9 decide se uma atualização gradual derruba requisições em andamento.
 
 ### Estado fora da réplica {#estado-fora-da-replica}
 
-O [sexto dos doze fatores](#stateless-stateful-e-os-doze-fatores) pede processos sem estado. No programa, as réplicas A e B da API de elegibilidade só conhecem o nome da tabela `hospital-elegibilidade` do DynamoDB. A gravação usa uma condição, `attribute_not_exists`, que recusa a segunda solicitação com a mesma chave de idempotência, como a ODA 05 fazia com a chamada síncrona.
+O fator 6 pede processos sem estado. No programa, as réplicas A e B da API de elegibilidade só conhecem o nome da tabela `hospital-elegibilidade` do DynamoDB. A gravação usa uma condição, `attribute_not_exists`, que recusa a segunda solicitação com a mesma chave de idempotência, como a ODA 05 fazia com a chamada síncrona.
 
 ```python
 # codigo/oda-11/demo_estado_externo.py, linhas 36 a 45
@@ -364,11 +102,137 @@ $ python demo_configuracao.py
 
 A troca da credencial de produção gerou uma segunda versão do segredo, e a próxima partida da aplicação leu a chave nova sem compilação nem imagem nova. O segredo nunca passou pelo repositório e não aparece na saída.
 
-## Funções disparadas por eventos em código {#funcoes-disparadas-por-eventos-em-codigo}
+Os fatores não substituem análise de domínio nem decisão de segurança. A regra de configuração, por exemplo, não autoriza pôr segredo em ConfigMap, porque segredo tem mecanismo próprio e controle de acesso.
 
-Os programas desta seção são os da ODA 12 e retomam no modelo de [funções](conceitos.md#servicos-gerenciados-e-funcoes) a entrega de eventos do Módulo 5. Na AWS, quem lê a fila e chama a função é o próprio serviço Lambda, por meio de um mapeamento de origem de eventos, chamado em inglês de *event source mapping*. A equipe declara a fila, a função e o tamanho do lote, e o serviço cuida da leitura, da chamada e da remoção da mensagem processada.
+**Fator 9, descartabilidade.** É o que faz a atualização gradual não derrubar requisições em andamento.
 
-### O gatilho entre a fila e a função {#o-gatilho-entre-a-fila-e-a-funcao}
+```python
+import signal
+
+encerrando = False
+
+def _encerrar(signum, frame):
+    global encerrando
+    encerrando = True  # o readiness passa a responder 503 e a réplica sai do balanceamento
+
+signal.signal(signal.SIGTERM, _encerrar)
+```
+
+Para executar, salve o bloco acima como `descartabilidade.py`, acrescente ao final do mesmo arquivo o trecho abaixo e rode `python3 descartabilidade.py`. O bloco `main` envia `SIGTERM` ao próprio processo durante o segundo pedido, como o kubelet faria numa atualização gradual.
+
+```python
+import os
+
+
+def readiness() -> int:
+    return 503 if encerrando else 200
+
+
+def atender(pedidos: list[int]) -> None:
+    for numero in pedidos:
+        if encerrando:
+            print(f"Pedido {numero} recusado e devolvido à fila. Readiness: {readiness()}")
+            continue
+        print(f"Pedido {numero} aceito. Readiness: {readiness()}")
+        if numero == 2:
+            # Simula o kubelet enviando SIGTERM durante uma atualização gradual.
+            os.kill(os.getpid(), signal.SIGTERM)
+            print("SIGTERM recebido durante o pedido 2")
+        print(f"Pedido {numero} concluído")
+    print("Trabalho aceito concluído. O processo encerra sem erro.")
+
+
+if __name__ == "__main__":
+    atender([1, 2, 3, 4])
+```
+
+A execução imprime:
+
+```text
+Pedido 1 aceito. Readiness: 200
+Pedido 1 concluído
+Pedido 2 aceito. Readiness: 200
+SIGTERM recebido durante o pedido 2
+Pedido 2 concluído
+Pedido 3 recusado e devolvido à fila. Readiness: 503
+Pedido 4 recusado e devolvido à fila. Readiness: 503
+Trabalho aceito concluído. O processo encerra sem erro.
+```
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+    - name: app
+      lifecycle:
+        preStop:
+          exec:
+            command: ["sleep", "5"]
+```
+
+Os dois lados são necessários. O `preStop` dá ao balanceador tempo de parar de mandar tráfego novo antes de o processo começar a encerrar, e o tratamento de `SIGTERM` faz a aplicação recusar trabalho novo enquanto termina o que já aceitou. Sem esse par, `maxUnavailable: 0` protege a capacidade e ainda assim o usuário vê erro.
+
+## Modelo de execução {#modelo-de-execucao}
+
+A mesma capacidade, como a API de elegibilidade ou o registro de laudos, pode rodar em máquina virtual, em contêiner orquestrado, numa plataforma gerenciada ou como função disparada por evento. Os [modelos de serviço](conceitos.md#os-quatro-modelos-de-servico) dizem quem opera cada camada, e a decisão aqui é qual deles serve à carga em questão.
+
+| Critério | Máquina virtual | Contêiner orquestrado | Plataforma gerenciada | Função |
+| --- | --- | --- | --- | --- |
+| Quem opera o sistema operacional | a equipe | a equipe ou o provedor do cluster | o provedor | o provedor |
+| Carga que favorece | software legado ou com agente próprio | várias APIs com políticas comuns de rollout | aplicação web com contrato de implantação padrão | trabalho curto disparado por evento, com picos e ociosidade |
+| Custo sem tráfego | máquina ligada | nós do cluster ligados | instância mínima ligada | perto de zero |
+| Estado entre chamadas | pode ficar no disco da máquina | fora da réplica | fora da instância | sempre fora |
+| Limite principal | atualização e segurança do sistema operacional | custo de operar o cluster | o que a plataforma aceita | tempo máximo de execução e partida a frio, o *cold start* |
+
+Três sinais ajudam a decidir. Carga contínua e previsível favorece réplicas sempre ligadas, e carga em rajada, com longos períodos sem tráfego, favorece funções. Uma equipe sem experiência em operar cluster paga caro pelo Kubernetes, situação explorada no exercício [Escolher o modelo de serviço para uma capacidade nova](exercicios.md#escolher-o-modelo-de-servico-para-uma-capacidade-nova). E a função exige que o estado já viva num serviço gerenciado, porque não há processo vivo entre duas chamadas.
+
+### Serviço gerenciado no lugar de servidor próprio {#servicos-gerenciados-em-codigo}
+
+Antes de escolher onde executar, vale decidir o que a equipe deixa de executar. Um [serviço gerenciado](conceitos.md#servicos-gerenciados-e-funcoes) troca a operação de um servidor de arquivos, de um banco ou de uma fila por chamadas de API, e mantém com a equipe a configuração de acesso e o custo. Os programas da ODA 11 usam a biblioteca `boto3` como na AWS, e o Moto responde dentro do processo.
+
+#### Um laudo no armazenamento de objetos {#um-laudo-no-armazenamento-de-objetos}
+
+Resultados guarda o laudo do exame E-101 num bucket do S3. Não há servidor de arquivos, disco ou réplica no código, porque esses itens passaram ao provedor. O bloqueio de acesso público e o link temporário dado ao paciente ficaram no código porque continuam sendo responsabilidade da equipe, que é o sentido prático da [responsabilidade compartilhada](conceitos.md#os-quatro-modelos-de-servico).
+
+```python
+# codigo/oda-11/alo_mundo.py, linhas 38 a 48
+    print("\n3. A equipe declara que o bucket não aceita acesso público")
+    s3.put_public_access_block(Bucket=BUCKET, PublicAccessBlockConfiguration={
+        "BlockPublicAcls": True, "IgnorePublicAcls": True, "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
+    publico = s3.get_public_access_block(Bucket=BUCKET)["PublicAccessBlockConfiguration"]
+    print(f"   quatro bloqueios de acesso público ativos: {all(publico.values())}")
+
+    print("\n4. O paciente recebe um link temporário, e não o bucket")
+    link = s3.generate_presigned_url("get_object", Params={"Bucket": BUCKET, "Key": CHAVE}, ExpiresIn=300)
+    partes = urlparse(link)
+    print(f"   endereço do link: {partes.netloc}{partes.path}")
+    print(f"   validade do link: {parse_qs(partes.query)['X-Amz-Expires'][0]} segundos")
+```
+
+```text
+$ python alo_mundo.py
+1. Resultados cria o bucket e guarda o laudo
+   bucket hospital-laudos, objeto laudos/E-101.txt
+
+2. O laudo é lido pela mesma API
+   conteúdo: Exame E-101, paciente P-01: hemograma dentro da referência.
+   tamanho: 60 bytes
+
+3. A equipe declara que o bucket não aceita acesso público
+   quatro bloqueios de acesso público ativos: True
+
+4. O paciente recebe um link temporário, e não o bucket
+   endereço do link: hospital-laudos.s3.amazonaws.com/laudos/E-101.txt
+   validade do link: 300 segundos
+```
+
+O link vale 300 segundos e aponta para um objeto só. Entregar o endereço do bucket ao portal do paciente exigiria abrir o bucket a qualquer pessoa que conhecesse o nome de um objeto.
+
+### Função disparada por evento {#funcoes-disparadas-por-eventos-em-codigo}
+
+Quando a decisão é por função, os programas da ODA 12 mostram o que muda na entrega de eventos do Módulo 5. Na AWS, quem lê a fila e chama a função é o próprio serviço Lambda, por meio de um mapeamento de origem de eventos, chamado em inglês de *event source mapping*. A equipe declara a fila, a função e o tamanho do lote, e o serviço cuida da leitura, da chamada e da remoção da mensagem processada.
+
+#### O gatilho entre a fila e a função {#o-gatilho-entre-a-fila-e-a-funcao}
 
 O Moto simula S3, SQS, SNS e DynamoDB, mas não executa funções sem Docker. Por isso o arquivo `gatilho.py` faz o papel do mapeamento em poucas linhas: recebe um lote, monta o evento no formato da AWS, chama a função e apaga a mensagem só se a função terminar sem erro.
 
@@ -430,7 +294,7 @@ $ python alo_mundo.py
 
 A fila recebeu duas mensagens. A primeira é o aviso de teste que o S3 envia quando a notificação é configurada, e a função a ignora porque ela não traz `Records`. A segunda traz a chave do objeto codificada como numa URL, `laudos%2FE-101.txt`, e a função a decodifica antes de gravar. Esquecer essa decodificação é um defeito frequente em funções acionadas pelo S3.
 
-### Um evento para várias filas {#um-evento-para-varias-filas}
+#### Um evento para várias filas {#um-evento-para-varias-filas}
 
 O [fan-out](../modulo-5-eventos/conceitos.md#fila-topico-e-log-distribuido) do Módulo 5 aparece aqui com serviços gerenciados. Resultados publica uma vez no tópico SNS `hospital-resultados-disponiveis`, e as filas de Faturamento e de Notificação, que assinam o tópico, guardam cada uma a própria cópia do evento para acionar a própria função.
 
@@ -477,7 +341,7 @@ $ python demo_fanout.py
 
 Com Notificação fora do ar, Faturamento processou os dois eventos e a fila de Notificação guardou os dela. Quando Notificação voltou, encontrou as duas mensagens na própria fila. Uma fila por consumidor é o que isola a indisponibilidade de um do trabalho do outro.
 
-### Nova tentativa e DLQ declaradas na fila {#nova-tentativa-e-dlq-declaradas-na-fila}
+#### Nova tentativa e DLQ declaradas na fila {#nova-tentativa-e-dlq-declaradas-na-fila}
 
 A [dead-letter queue](../modulo-5-eventos/padroes-e-decisoes.md#dead-letter-queue-como-registro-de-falhas) do Módulo 5 vira configuração da fila no SQS. A política de reenvio diz quantas vezes uma mensagem pode ser recebida sem sucesso antes de ir para a DLQ, e nenhum laço de nova tentativa aparece no código da função.
 
@@ -514,15 +378,40 @@ Na DLQ: {"event_id": "evt-202", "patient_id": "P-02"}
 
 O evento evt-202 chegou sem `exam_id`, falhou nos três recebimentos e foi movido para a DLQ na quarta tentativa de entrega. Os eventos evt-201 e evt-203 geraram cobrança na primeira rodada. A DLQ guarda o corpo original, e o motivo da falha fica só no registro da execução, o que obriga a equipe a guardar o motivo se quiser examiná-lo depois.
 
-### Emulador local da AWS {#emulador-local-da-aws}
+## Emulador local da AWS {#emulador-local-da-aws}
 
 Testar integrações com a AWS sem conta exige um emulador. Desde março de 2026 a imagem atual do LocalStack só inicia com conta registrada e token de autenticação, inclusive no plano gratuito, que é restrito a uso não comercial, e o plano de estudante exige o GitHub Student Developer Pack. Para uma turma em que ninguém precisa se cadastrar num serviço externo, as ODAs usam o Moto, que roda como biblioteca Python. O custo da escolha é a fidelidade: o Moto não executa funções sem Docker, não aplica políticas de IAM por padrão e não mede latência nem cota. O teste no emulador prova o contrato entre o código e a API, e o comportamento sob carga continua dependendo de um ambiente real.
 
-## Orquestradores: Swarm e Kubernetes
+## Elasticidade e escalabilidade
 
-Orquestrar contêineres é automatizar cinco responsabilidades que não se sustentam em escala quando executadas à mão: gerenciar muitos contêineres distribuídos entre máquinas, aumentar ou reduzir instâncias conforme a demanda, distribuir carga entre os serviços, monitorar e reiniciar o que falhou e repartir recursos entre os nós de um cluster. Um orquestrador é a peça que transforma essas cinco em configuração declarada.
+**Escalabilidade** é a capacidade de crescer mantendo comportamento aceitável. **Elasticidade** é ajustar capacidade em resposta a demanda. Escalar horizontalmente aumenta réplicas. Escalar verticalmente muda recursos da mesma réplica. O HPA do laboratório declara mínimo de duas e máximo de cinco réplicas, com alvo de CPU. Isso é uma política que ainda precisa de verificação: a métrica deve existir, o request de CPU deve ser definido e a equipe precisa observar latência, fila, erro e saturação para confirmar que CPU é um sinal útil.
 
-Duas opções aparecem com frequência e têm pesos operacionais diferentes.
+Cada réplica tem request de `100m` de CPU e `128Mi` de memória: são insumos para agendamento. Os limits de `250m` e `256Mi` estabelecem teto. CPU pode sofrer throttling, e memória excedida pode resultar em término. Escolher números por hábito é pior que não declarar hipótese. Comece com uma carga sintética, registre consumo e latência, ajuste e repita. A capacidade de banco, conexão e dependências também limita a escala. Aumentar somente a API pode amplificar uma falha posterior.
+
+**Texto alternativo:** uma métrica disponível alimenta o HPA, que altera réplicas no Deployment. Essas réplicas ainda dependem de serviços que podem se tornar o próximo gargalo.
+
+*Figura 8 — Escala da API limitada por suas dependências. Fonte: curso.*
+
+```mermaid
+flowchart LR
+    M[Métrica disponível] --> H[HPA]
+    H -->|aumenta ou reduz| D[Deployment]
+    D --> P[Pods]
+    P --> X[Dependências: banco, API, fila]
+    X -. limite pode migrar .-> P
+```
+
+**Leitura textual da figura:** uma métrica alimenta o HPA, que ajusta Pods pelo Deployment. Novas réplicas ainda dependem de banco, APIs e filas. Se uma delas saturar, a elasticidade da camada web pode apenas deslocar o gargalo.
+
+## Resiliência, rollout e rollback
+
+Resiliência é continuar ou recuperar serviço dentro de um objetivo explícito diante de falhas. Réplicas reduzem impacto de queda de um Pod. A [readiness](conceitos.md#prontidao-e-vitalidade) impede que uma instância ainda não pronta receba tráfego. O rollout com `maxUnavailable: 0` preserva capacidade desejada durante atualização. Isso não garante ausência de erro: uma versão logicamente inválida pode responder saúde e ainda produzir decisão errada. Por isso, health check, teste de contrato, telemetria e revisão de mudança são complementares.
+
+Um **rollback** retorna o Deployment à revisão anterior. Ele é útil se existe uma versão anterior saudável, mas não desfaz efeitos irreversíveis em banco, mensagens ou integrações. A migração de dados deve ter compatibilidade de ida e volta ou procedimento separado. Na oficina, a falha é segura: muda-se somente a imagem para uma tag propositalmente ausente. Os novos Pods ficam indisponíveis, e `kubectl rollout undo` restaura a imagem local conhecida. Não se altera dado hospitalar.
+
+## Orquestrador: Swarm ou Kubernetes {#orquestradores-swarm-e-kubernetes}
+
+Decidida a [orquestração](conceitos.md#da-execucao-isolada-a-orquestracao), resta escolher qual orquestrador operar. Duas opções aparecem com frequência e têm pesos operacionais diferentes.
 
 O **Docker Swarm** é a orquestração nativa do Docker e usa o mesmo vocabulário de quem já constrói imagens.
 
@@ -543,6 +432,31 @@ O **Kubernetes** paga um custo operacional maior e entrega um modelo de extensã
 **Leitura textual da figura:** uma área tracejada à esquerda delimita o plano de controle e contém o servidor de API ao centro, o etcd como repositório de persistência, o escalonador, o gerenciador de controladores e o gerenciador de controladores de nuvem, este último ligado por uma seta à API do provedor de nuvem. À direita, três nós de trabalho aparecem lado a lado, cada um com um kubelet e um kube-proxy. Setas partem dos nós em direção ao servidor de API, que concentra as leituras e escritas do estado. Nenhum componente conversa com o etcd diretamente, exceto o servidor de API.
 
 A escolha entre os dois segue o mesmo critério das demais decisões deste módulo. Para poucas cargas e uma equipe pequena, o Swarm entrega replicação e balanceamento com um custo de aprendizado baixo. Para muitas cargas que precisam de políticas comuns, extensões e controle fino de rollout, o Kubernetes justifica a operação. A oficina deste módulo usa kind, que é Kubernetes local e descartável, justamente para tornar a reconciliação observável sem contratar um cluster gerenciado.
+
+## Estratégia de entrega e infraestrutura como código {#estrategia-de-entrega-e-infraestrutura-como-codigo}
+
+A [entrega contínua de contêineres](conceitos.md#entrega-continua-de-conteineres) deixa duas decisões. A primeira é quem aplica a mudança no cluster.
+
+| Critério | Push, a esteira aplica | Pull, um agente no cluster busca (GitOps) |
+| --- | --- | --- |
+| Credencial de escrita no cluster | fica na esteira de CI | fica dentro do cluster |
+| Alteração manual no cluster | permanece até a próxima implantação | é detectada e pode ser desfeita sozinha |
+| Rollback | nova execução da esteira com o digest anterior | reversão do commit no repositório de manifestos |
+| Custo de adoção | baixo, usa a esteira existente | um agente a mais para operar |
+
+O push serve a uma equipe com poucas aplicações e uma esteira já madura. O pull compensa quando vários clusters ou muitas aplicações precisam ficar iguais ao repositório e quando a auditoria exige que toda mudança passe por revisão.
+
+A segunda decisão é a ferramenta de [infraestrutura como código](conceitos.md#infraestrutura-como-codigo) para cada momento do ciclo de vida.
+
+| Característica | Terraform | Ansible | Argo CD |
+| --- | --- | --- | --- |
+| Foco principal | provisionar a infraestrutura | preparar sistema operacional e aplicações | sincronizar o cluster com o repositório |
+| Momento do ciclo | Day 0 | Day 1 em diante | contínuo, após a implantação |
+| Gerenciamento de estado | arquivo de estado próprio | sem estado, lê o inventário a cada execução | o estado desejado é o repositório Git |
+| Abordagem | declarativa, a ordem do código não importa | tarefas executadas em sequência | declarativa, sobre manifestos Kubernetes |
+| Remoção de recursos | destrói na ordem correta com um comando | exige playbook escrito à mão | remove o que saiu do repositório, quando configurado |
+
+As três ferramentas não competem entre si. O arranjo comum usa Terraform para criar o cluster e o banco, Ansible para preparar as máquinas que ficaram fora do cluster e Argo CD para manter as aplicações sincronizadas. Em todas elas um estado desejado errado é aplicado com a mesma eficiência de um certo, e por isso a revisão do arquivo faz parte da decisão. Fontes destas distinções: [Terraform vs Ansible, Spacelift](https://spacelift.io/blog/ansible-vs-terraform) e a [documentação do Argo CD](https://argo-cd.readthedocs.io/en/stable/).
 
 ## Custo e lock-in
 

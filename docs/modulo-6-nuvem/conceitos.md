@@ -71,17 +71,11 @@ Entre o PaaS e o SaaS fica a forma de consumo mais comum numa nuvem pública: o 
 
 Uma **função** é a unidade de execução desse modelo, chamada em inglês de *Function as a Service*. A equipe entrega só o código de um tratador, como `lambda_handler(event, context)` no AWS Lambda, e declara qual evento o aciona: um arquivo novo no bucket, uma mensagem na fila ou uma mensagem num tópico do Amazon SNS. O provedor cria a execução quando o evento chega e cobra pelo tempo usado. Não existe réplica ociosa para pagar, e também não existe processo vivo para guardar estado entre duas chamadas, o que leva o estado para um serviço gerenciado.
 
-```mermaid
-flowchart LR
-    A[Resultados envia o laudo] --> S3[Bucket S3]
-    S3 -->|aviso de objeto criado| Q[Fila SQS]
-    Q -->|gatilho do serviço de funções| F[Função registrar_laudo]
-    F --> T[Tabela DynamoDB]
-```
+![Cinco cartões ligados por setas: Resultados, bucket S3, fila SQS, função registrar_laudo e tabela DynamoDB, com chaves que separam o que a equipe opera do que o provedor opera.](../assets/images/m06-funcao-disparada-por-laudo.svg)
 
 *Figura 21 — Um laudo enviado aciona uma função sem chamada direta. Fonte: curso.*
 
-**Leitura textual da figura:** Resultados envia o laudo a um bucket do S3, que publica um aviso de objeto criado numa fila do SQS. O serviço de funções lê a fila e aciona a função `registrar_laudo`, que grava o laudo numa tabela do DynamoDB sem que a equipe opere servidor em nenhuma das quatro peças do percurso.
+**Leitura textual da figura:** Resultados envia o laudo E-101 ao bucket `hospital-laudos` do S3, que publica um aviso de objeto criado na fila `laudos-recebidos` do SQS. O gatilho do serviço de funções entrega o aviso à função `registrar_laudo`, que grava o laudo na tabela `controle-laudos` do DynamoDB. Uma chave sob bucket, fila, função e tabela indica que o provedor opera disco, réplica, atualização e capacidade, e as chaves acima marcam Resultados e o código da função como responsabilidade da equipe.
 
 As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta na nuvem e sem Docker. A simulação reproduz o contrato das APIs e não reproduz latência, limites de cota nem o custo de cada chamada.
 
@@ -91,21 +85,11 @@ Uma **região** é uma área geográfica ou administrativa onde um provedor ofer
 
 Escolher uma região é decidir sobre latência, residência de dados, contratos e caminho de recuperação. Escolher uma zona é decidir sobre domínio de falha. Uma réplica extra no mesmo nó protege contra a queda de um processo e deixa o serviço exposto à perda do nó. Um plano honesto declara o cenário: duas réplicas em nós distintos, com anti-affinity se necessário, dados replicados com recuperação testada e procedimentos escritos para indisponibilidade regional. A arquitetura não deveria esconder essas condições atrás de “multi-AZ”.
 
-**Texto alternativo:** uma região contém duas zonas. Cada zona recebe uma réplica, enquanto os dados mantêm uma política de recuperação própria.
+![Uma região tracejada contém as zonas A e B, cada uma com um nó e uma réplica da API, ligadas por linhas tracejadas a um cartão de dados com política própria.](../assets/images/m06-regiao-zonas-dados.svg)
 
 *Figura 6 — Réplicas entre domínios de falha e dados com política independente. Fonte: curso.*
 
-```mermaid
-flowchart TB
-    R[Região escolhida] --> Z1[Zona A]
-    R --> Z2[Zona B]
-    Z1 --> N1[Nó com réplica]
-    Z2 --> N2[Nó com réplica]
-    DB[(Dados: política própria)] --- N1
-    DB --- N2
-```
-
-**Leitura textual da figura:** uma região contém zonas. Colocar réplicas em zonas diferentes reduz um domínio de falha para a camada de execução, mas o armazenamento tem política e testes próprios. O desenho não presume que ele já seja resiliente.
+**Leitura textual da figura:** uma região, escolhida por latência, residência de dados e contrato, contém duas zonas. Cada zona é um domínio de falha isolado, com um nó próprio e uma réplica da API `hospital-api`. As duas réplicas usam um cartão de dados com replicação e restauração de política própria. A nota final lembra que colocar réplicas em zonas diferentes reduz um domínio de falha da execução e não torna os dados resilientes, porque o banco tem testes próprios.
 
 ## Contêiner, imagem e orquestração
 
@@ -147,7 +131,7 @@ O primeiro comando baixa a imagem e a guarda na máquina. Ele não executa nada.
 
 O Docker sozinho executa contêineres numa máquina. Ele não decide em qual máquina de um conjunto o contêiner deve rodar, não recria o que morreu e não reparte tráfego entre réplicas. Esse é o trabalho do orquestrador.
 
-**Orquestração** coordena muitas execuções: agenda unidades de execução, mantém o número desejado de réplicas, expõe rede, faz atualizações e tenta recuperar processos. **Kubernetes** é o orquestrador dominante. Ele declara o estado desejado, e seus controladores trabalham para aproximar o estado atual. Um Deployment cria ReplicaSets e permite atualização gradual. Um Service oferece um nome estável e seleciona Pods por rótulo. O orquestrador pode reiniciar um processo, mas não corrige uma regra de negócio nem descobre por conta própria uma imagem inadequada.
+**Orquestração** é a automação de cinco responsabilidades que não se sustentam à mão quando há muitos contêineres: distribuir os contêineres entre máquinas, aumentar ou reduzir instâncias conforme a demanda, repartir a carga entre as réplicas, monitorar e reiniciar o que falhou e repartir recursos entre os nós de um cluster. **Kubernetes** é o orquestrador dominante. Ele declara o estado desejado, e seus controladores trabalham para aproximar o estado atual. Um Deployment cria ReplicaSets e permite atualização gradual. Um Service oferece um nome estável e seleciona Pods por rótulo. O orquestrador pode reiniciar um processo, mas não corrige uma regra de negócio nem descobre por conta própria uma imagem inadequada.
 
 A divisão de trabalho é essa. Docker constrói, envia e executa contêineres individuais. Kubernetes gerencia escala e disponibilidade de muitos contêineres em um ambiente distribuído. Usar Docker sem orquestrador é comum em desenvolvimento. Usar Kubernetes sem entender a imagem que ele executa costuma terminar em incidente.
 
@@ -191,81 +175,61 @@ Essa intenção declarada tem nome: **estado futuro desejado**. Em vez de descre
 
 Três consequências arquiteturais decorrem disso. O estado desejado vira artefato versionado, revisável em pull request como qualquer código. A diferença entre o que foi declarado e o que existe passa a ser mensurável, e ganha o nome de desvio, ou *drift*. E a recuperação de uma alteração manual deixa de depender de alguém lembrar do que fez, porque o agente a desfaz sozinho na próxima comparação.
 
-**Texto alternativo:** o estado desejado alimenta um controlador, que compara com o estado atual e cria ou remove réplicas até os dois coincidirem.
+![O estado desejado e o estado atual são lidos por um controlador, que cria ou remove réplicas, e as duas ações voltam a alterar o estado atual.](../assets/images/m06-reconciliacao.svg)
 
 *Figura 17 — O laço de reconciliação que sustenta a orquestração. Fonte: curso.*
 
-```mermaid
-flowchart TB
-    D[Estado desejado declarado] --> C{Controlador compara}
-    A[Estado atual observado] --> C
-    C -->|falta réplica| M[Cria réplica]
-    C -->|sobra réplica| R[Remove réplica]
-    M --> A
-    R --> A
-```
-
 **Leitura textual da figura:** o estado desejado, declarado em arquivo, e o estado atual, observado no cluster, chegam a um controlador que os compara. Quando falta réplica, o controlador cria uma. Quando sobra, remove uma. Os dois resultados voltam a alimentar o estado atual, fechando um laço que se repete continuamente. Nenhuma seta parte do controlador para o estado desejado, porque ele nunca altera a intenção declarada.
 
-#### O mesmo padrão fora do Kubernetes
+### Prontidão e vitalidade
 
-O Kubernetes aplica o padrão ao que executa dentro de um cluster. Ele não cria a rede, as sub-redes, o banco gerenciado nem as máquinas virtuais onde o cluster vive. Para isso existe a **infraestrutura como código**, que estende a mesma ideia ao restante da pilha. Três nomes aparecem com frequência, e a comunidade de DevOps costuma reparti-los pelo momento do ciclo de vida em que atuam.
+Duas verificações diferentes decidem o que o orquestrador faz com uma réplica. Readiness pergunta “esta instância deve receber tráfego agora?”. Liveness pergunta “o processo continua vivo o bastante para ser reiniciado se travar?”. Separar os dois endpoints, por convenção `/health/ready` e `/health/live`, preserva essa semântica.
 
-**Terraform** é provisionador. O foco dele é o Day 0, criar a infraestrutura básica do zero: redes, sub-redes, regras de firewall, bancos gerenciados e máquinas virtuais. Ele é declarativo, e a ordem em que se escreve o código não importa, porque ele deduz as dependências entre os recursos. Ele também é *stateful*, característica que mais o distingue das outras duas ferramentas: um arquivo de estado guarda o mapa do que foi criado, o que permite detectar o que sumiu do código e destruir a infraestrutura na ordem correta com um comando só.
+A separação tem consequência prática. Uma liveness que dependa de banco ou serviço remoto transforma uma falha compartilhada em reinício coletivo, justamente quando a dependência precisa estabilizar. A dependência externa pertence à readiness, ou a uma resposta degradada, conforme o contrato do serviço.
 
-O arquivo abaixo, escrito em HCL, declara um grupo de segurança e uma máquina que o utiliza.
+## Entrega contínua de contêineres {#entrega-continua-de-conteineres}
+
+Entre a alteração de uma linha de código e a réplica nova atendendo pacientes há uma sequência de passos: compilar, testar, empacotar, publicar, declarar a versão nova e trocar as réplicas. Feita à mão, essa sequência produz o incidente do [estudo de caso](estudo-de-caso.md#incidente-de-atualizacao), em que uma tag inexistente chegou ao cluster. Três práticas automatizam trechos diferentes dela.
+
+A **integração contínua** compila e testa cada mudança assim que ela entra no repositório e termina num artefato testado. A **entrega contínua** mantém cada artefato aprovado pronto para chegar à produção por um caminho automatizado e repetível, com a última aprovação ainda feita por uma pessoa. A **implantação contínua** retira essa aprovação, e toda mudança que passa nas verificações chega à produção.
+
+Com contêineres, o artefato é a imagem, e quatro propriedades sustentam o processo. A imagem é construída uma vez e promovida sem nova compilação de homologação para produção, como pede o fator 5 dos [doze fatores](padroes-e-decisoes.md#os-doze-fatores). Ela fica guardada num **registro de imagens**, como o Amazon ECR ou o GitHub Container Registry, e é identificada pelo **digest**, o resumo criptográfico do conteúdo, porque uma tag como `1.0.0` pode passar a apontar para outra imagem e o digest não. O estado desejado, com o digest em uso, fica versionado num repositório de manifestos. Cada troca termina com verificação, em que o rollout espera a readiness das réplicas novas e a equipe confere os indicadores do serviço.
+
+![Sete etapas em duas fileiras: commit, esteira de CI, registro de imagens e repositório de manifestos em cima, e sincronização, cluster e verificação embaixo, com uma seta vermelha tracejada de rollback voltando ao repositório.](../assets/images/m06-entrega-continua-conteineres.svg)
+
+*Figura 22 — Entrega contínua de contêineres do commit ao cluster. Fonte: curso.*
+
+**Leitura textual da figura:** na fileira de cima, um commit com código e `Dockerfile` dispara a esteira de CI, que testa e compila a imagem e a publica uma única vez no registro de imagens, identificada por digest. A chave sobre essas três etapas marca a integração contínua. O repositório de manifestos recebe o `deployment.yaml` com o novo digest. Na fileira de baixo, da direita para a esquerda, o agente de sincronização compara e aplica o manifesto, o cluster faz o rollout gradual com readiness e a verificação confere o rollout e o SLO. Uma seta vermelha tracejada volta da verificação ao repositório e indica que o rollback reverte o commit do manifesto para o digest anterior.
+
+A aplicação no cluster admite dois modelos. No modelo **push**, a própria esteira de CI aplica o manifesto no cluster com uma credencial de escrita. No modelo **pull**, também chamado de **GitOps**, um agente dentro do cluster, como o Argo CD, lê o repositório e aplica o que mudou, o que repete o laço da Figura 17 com o estado desejado guardado fora do cluster. Nos dois modelos o rollback deixa de ser um comando digitado no terminal e passa a ser uma mudança registrada no repositório, revisável como qualquer outra. A [ODA 13](https://aulas-marco.github.io/odas-arquitetura-software/oda-13/) executa à mão as etapas da figura, com `docker build`, `kind load`, `kubectl set image` e `kubectl rollout undo`, para que fique visível o que a esteira automatiza.
+
+## Infraestrutura como código {#infraestrutura-como-codigo}
+
+O Kubernetes reconcilia o que executa dentro do cluster e não cria a rede, as sub-redes, o banco gerenciado nem as máquinas virtuais onde o cluster vive. A **infraestrutura como código** estende o estado desejado a essas camadas: a infraestrutura é descrita em arquivos versionados, e uma ferramenta lê os arquivos e cria, altera ou remove os recursos. Três distinções organizam o assunto, e as ferramentas mais citadas servem de exemplo para cada uma.
+
+### Declarativo e procedural {#declarativo-e-procedural}
+
+Uma descrição **declarativa** informa o destino, e a ferramenta deduz os passos e a ordem. Uma descrição **procedural** informa os passos na ordem em que serão executados. O Terraform é declarativo. O arquivo abaixo, escrito na linguagem HCL, declara a máquina antes do grupo de segurança que ela usa, e o grupo é criado primeiro porque a referência `aws_security_group.web.id` estabelece a dependência.
 
 ```terraform
-provider "aws" {
-  region = "sa-east-1"
-}
-
-variable "ami_id" {
-  description = "Imagem base da máquina"
-  type        = string
-}
-
 resource "aws_instance" "web" {
   ami                    = var.ami_id
   instance_type          = "t3.micro"
   vpc_security_group_ids = [aws_security_group.web.id]
-
-  tags = {
-    Name = "web"
-  }
 }
 
 resource "aws_security_group" "web" {
-  name        = "web"
-  description = "Entrada HTTP para o servidor web"
-
+  name = "web"
   ingress {
-    from_port   = 80
-    to_port     = 80
+    from_port   = 443
+    to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
 ```
 
-```sh
-terraform init
-terraform plan
-terraform apply
-terraform destroy
-```
-
-Repare que `aws_instance` aparece antes de `aws_security_group`, e ainda assim o grupo é criado primeiro. A referência `aws_security_group.web.id`, dentro da máquina, é o que estabelece a dependência, e o Terraform a resolve sozinho. Essa é a demonstração concreta de que a ordem do arquivo não importa. `terraform plan` mostra a diferença entre o estado desejado e o que o arquivo de estado registra, antes de mudar qualquer coisa, e `terraform destroy` usa o mesmo grafo de dependências em sentido inverso. A regra de entrada aberta para `0.0.0.0/0` só se justifica num servidor web público, e num ambiente real ela seria restringida.
-
-**Ansible** é gerenciador de configuração. O foco dele é o Day 1 em diante, entrar em máquinas que já existem para instalar pacotes, atualizar o sistema operacional, ajustar arquivos de configuração e implantar aplicações. Ele não guarda arquivo de estado. A cada execução lê o inventário de máquinas e executa as tarefas na hora. Os playbooks são escritos em YAML e executados em ordem, de cima para baixo, e é daí que vem a caracterização de procedural.
-
-O inventário lista as máquinas que já existem, e o playbook diz o que fazer dentro delas.
-
-```ini
-[web]
-10.0.1.10
-10.0.1.11
-```
+O Ansible combina os dois estilos. As tarefas de um playbook executam de cima para baixo, o que o torna procedural na ordem, e cada tarefa informa o estado a alcançar, como `state: present`, o que o torna declarativo na intenção. Rodar o playbook de novo não reinstala nada, propriedade chamada de idempotência.
 
 ```yaml
 - name: Preparar os servidores web
@@ -276,16 +240,6 @@ O inventário lista as máquinas que já existem, e o playbook diz o que fazer d
       ansible.builtin.apt:
         name: nginx
         state: present
-        update_cache: true
-
-    - name: Publicar a página inicial
-      ansible.builtin.copy:
-        src: files/index.html
-        dest: /var/www/html/index.html
-        owner: www-data
-        group: www-data
-        mode: "0644"
-
     - name: Garantir o serviço em execução
       ansible.builtin.service:
         name: nginx
@@ -293,15 +247,13 @@ O inventário lista as máquinas que já existem, e o playbook diz o que fazer d
         enabled: true
 ```
 
-```sh
-ansible-playbook -i inventario.ini site.yml
-```
+### Estado registrado e desvio {#estado-registrado-e-desvio}
 
-As três tarefas sempre executam nessa ordem, e o Ansible depende dessa sequência, porque publicar a página antes de instalar o Nginx falharia. Ao mesmo tempo, cada tarefa declara o estado alvo em vez do procedimento: `state: present` para o pacote, `state: started` e `enabled: true` para o serviço. Rodar o playbook uma segunda vez não reinstala nada e relata as três tarefas como `ok`. Esse é o sentido exato em que o Ansible é procedural na ordem e declarativo na intenção. E como não existe arquivo de estado, remover uma máquina do inventário apenas faz o Ansible parar de visitá-la, sem desfazer o que já instalou lá.
+Para comparar o declarado com o existente, a ferramenta precisa saber o que já criou. O Terraform guarda esse mapa num **arquivo de estado**, de modo que `terraform plan` mostra a diferença antes de mudar qualquer recurso e `terraform destroy` remove os recursos na ordem inversa das dependências. A diferença entre o declarado e o existente se chama **desvio**, ou *drift*, e costuma nascer de uma alteração manual no console do provedor. O Ansible não guarda estado e a cada execução visita as máquinas do inventário, por isso retirar uma máquina do inventário só faz o Ansible deixar de visitá-la, sem desfazer o que instalou. No GitOps, o repositório faz o papel do estado registrado, e o Argo CD marca a aplicação como `OutOfSync` quando o cluster diverge dele.
 
-**Argo CD** é controlador de entrega contínua para Kubernetes, no padrão GitOps. Nele, o repositório Git é a fonte da verdade do estado desejado da aplicação. O Argo compara continuamente o estado vivo do cluster com o que está no repositório, marca a aplicação como `OutOfSync` quando os dois divergem, mostra o desvio e sincroniza de volta, de forma automática ou mediante aprovação. É o mesmo laço de reconciliação da Figura 17, com o estado desejado morando fora do cluster.
+### Momento do ciclo de vida {#momento-do-ciclo-de-vida}
 
-O objeto abaixo aponta para o repositório onde o Deployment do Nginx, mostrado mais acima nesta página, está versionado.
+A terceira distinção é o momento em que a ferramenta atua. O **provisionamento**, chamado de Day 0, cria a infraestrutura básica, como rede, banco gerenciado e cluster. A **configuração**, do Day 1 em diante, prepara o que roda dentro das máquinas: pacotes, arquivos e serviços. A **sincronização contínua** mantém as aplicações do cluster iguais ao repositório depois da implantação. O objeto abaixo informa ao Argo CD onde está o estado desejado da aplicação `web`, e as chaves de `syncPolicy` decidem se ele corrige o desvio sozinho.
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -324,34 +276,8 @@ spec:
       selfHeal: true
 ```
 
-```sh
-kubectl apply -f application.yaml
-argocd app get web
-argocd app sync web
-```
-
-O objeto `Application` contém apenas o endereço onde o estado desejado está guardado, que é o diretório `web` do repositório, no ramo `main`. Duas chaves de `syncPolicy` fazem o trabalho pesado. Com `selfHeal: true`, alterar o número de réplicas direto no cluster dura até a próxima comparação, quando o Argo restaura o valor do repositório. Com `prune: true`, apagar um manifesto do repositório apaga o recurso correspondente do cluster. Desligar as duas transforma o Argo em detector de desvio, que aponta a divergência e espera aprovação humana para sincronizar, que costuma ser o arranjo inicial de quem está adotando GitOps.
-
-| Característica | Terraform | Ansible | Argo CD |
-| --- | --- | --- | --- |
-| Foco principal | provisionar a infraestrutura | preparar sistema operacional e aplicações | sincronizar o cluster com o repositório |
-| Momento do ciclo | Day 0 | Day 1 em diante | contínuo, após a implantação |
-| Gerenciamento de estado | *stateful*, com arquivo de estado próprio | *stateless*, lê o inventário a cada execução | o estado desejado é o repositório Git |
-| Abordagem | declarativa, a ordem do código não importa | tarefas em YAML executadas em sequência | declarativa, sobre manifestos Kubernetes |
-| Ciclo de vida completo | destrói recursos na ordem correta com um comando | destruir infraestrutura complexa exige playbook escrito à mão | remove o que saiu do repositório, quando configurado para isso |
-
-Duas ressalvas evitam que essa repartição vire dogma. A primeira é que a rotulagem de Ansible como procedural se refere apenas à ordem de execução das tarefas: os módulos do Ansible são idempotentes e se escrevem pelo estado que se quer alcançar, como `state: present`. A segunda é que as três não competem entre si. O arranjo comum usa Terraform para criar o cluster e o banco, Ansible para preparar máquinas que ficaram fora do cluster, e Argo CD para manter as aplicações sincronizadas depois. Escolher uma delas raramente é a pergunta certa.
-
-As três ferramentas têm em comum a mesma inversão: alguém escreve o destino num arquivo versionado, e um agente assume a responsabilidade de chegar lá e de permanecer lá. O risco correspondente também é o mesmo. Um estado desejado errado é perseguido com a mesma eficiência de um estado desejado certo.
-
-Fontes destas distinções: [Terraform vs Ansible, Spacelift](https://spacelift.io/blog/ansible-vs-terraform) e a [documentação do Argo CD](https://argo-cd.readthedocs.io/en/stable/).
-
-### Prontidão e vitalidade
-
-Duas verificações diferentes decidem o que o orquestrador faz com uma réplica. Readiness pergunta “esta instância deve receber tráfego agora?”. Liveness pergunta “o processo continua vivo o bastante para ser reiniciado se travar?”. Separar os dois endpoints, por convenção `/health/ready` e `/health/live`, preserva essa semântica.
-
-A separação tem consequência prática. Uma liveness que dependa de banco ou serviço remoto transforma uma falha compartilhada em reinício coletivo, justamente quando a dependência precisa estabilizar. A dependência externa pertence à readiness, ou a uma resposta degradada, conforme o contrato do serviço.
+Com `selfHeal: true`, uma alteração feita direto no cluster dura até a próxima comparação. Com `prune: true`, apagar um manifesto do repositório apaga o recurso correspondente. A escolha da ferramenta para cada momento está em [Estratégia de entrega e infraestrutura como código](padroes-e-decisoes.md#estrategia-de-entrega-e-infraestrutura-como-codigo).
 
 ## Vocabulário de revisão
 
-Ao ver uma proposta, pergunte: qual camada é IaaS, PaaS ou SaaS? Quem atualiza o runtime? Em qual região estão dados e recuperação? Que falha uma zona diferente reduz? A imagem tem versão reprodutível? Onde está escrito o estado futuro desejado, e quem o revisa antes de valer? Qual rótulo liga Service a Pod? O que readiness protege e o que liveness deve evitar? Se as respostas não aparecem em configuração, contrato e evidência, a nuvem ainda é apenas uma intenção.
+Ao ver uma proposta, pergunte: qual camada é IaaS, PaaS ou SaaS? Quem atualiza o runtime? Em qual região estão dados e recuperação? Que falha uma zona diferente reduz? A imagem tem versão reprodutível? Onde está escrito o estado futuro desejado, e quem o revisa antes de valer? Qual digest está em produção, e qual commit o colocou lá? Qual rótulo liga Service a Pod? O que readiness protege e o que liveness deve evitar? Se as respostas não aparecem em configuração, contrato e evidência, a nuvem ainda é apenas uma intenção.
