@@ -15,7 +15,7 @@ Uma resposta começa separando capacidade de produto. Um provedor pode tornar ha
 ## Percurso de aprendizagem
 
 1. Em [Conceitos](conceitos.md), distinguimos modelos de serviço, responsabilidade compartilhada, região, zona, contêiner e orquestração.
-2. Em [Padrões e decisões](padroes-e-decisoes.md), avaliamos stateless e stateful, doze fatores, elasticidade, resiliência, custo e lock-in.
+2. Em [Padrões e decisões](padroes-e-decisoes.md), avaliamos stateless e stateful, doze fatores, elasticidade, resiliência, custo e lock-in, com o código e a saída das ODAs 11 e 12.
 3. Em [Exemplo arquitetural](exemplo-arquitetural.md), lemos a implantação de elegibilidade e suas garantias reais.
 4. Em [Estudo de caso](estudo-de-caso.md), comparamos alternativas para uma janela de agendamento hospitalar.
 5. Em [Casos reais](casos-reais.md), acompanhamos o iFood sair de um guia impresso de cardápios em 1997 até absorver 22,2 milhões de pedidos num fim de semana de 2026.
@@ -38,6 +38,16 @@ flowchart LR
 ```
 
 **Leitura textual da figura:** clientes chegam ao Service, que só encaminha tráfego aos Pods prontos. O Deployment mantém réplicas e conduz atualizações. O HPA pode ajustar a quantidade conforme uma métrica configurada, desde que o cluster forneça essa métrica.
+
+## Prática guiada nas ODAs 11, 12 e 13
+
+As ODAs da disciplina são atividades individuais de 25 minutos que executam programas curtos sobre o mesmo caso hospitalar deste módulo, guardados nas pastas `codigo/oda-11`, `codigo/oda-12` e `codigo/oda-13` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). As ODAs 11 e 12 usam a biblioteca Moto para simular as APIs da AWS dentro do Python, sem conta, sem cartão e sem Docker. A ODA 13 percorre a oficina deste módulo com Docker e kind e mostra a saída registrada de uma execução real a quem não tiver o Docker instalado.
+
+| ODA | Tema | Seções do módulo |
+| --- | --- | --- |
+| [ODA 11](https://aulas-marco.github.io/odas-arquitetura-software/oda-11/) | Armazenamento de objetos, estado fora da réplica e configuração e segredo fora do código com serviços gerenciados | [Serviços gerenciados e funções](conceitos.md#servicos-gerenciados-e-funcoes) e [Serviços gerenciados em código](padroes-e-decisoes.md#servicos-gerenciados-em-codigo) |
+| [ODA 12](https://aulas-marco.github.io/odas-arquitetura-software/oda-12/) | Função acionada por um arquivo novo, fan-out por tópico e filas, nova tentativa e DLQ declaradas na fila | [Serviços gerenciados e funções](conceitos.md#servicos-gerenciados-e-funcoes) e [Funções disparadas por eventos em código](padroes-e-decisoes.md#funcoes-disparadas-por-eventos-em-codigo) |
+| [ODA 13](https://aulas-marco.github.io/odas-arquitetura-software/oda-13/) | Imagem, cluster kind, Deployment com duas réplicas, reconciliação, atualização bloqueada e rollback | [Contêiner, imagem e orquestração](conceitos.md#conteiner-imagem-e-orquestracao), [Resiliência, rollout e rollback](padroes-e-decisoes.md#resiliencia-rollout-e-rollback) e [Oficina de ferramentas](oficina-de-ferramentas.md) |
 
 ## Limite deliberado
 

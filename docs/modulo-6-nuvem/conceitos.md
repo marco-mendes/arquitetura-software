@@ -65,6 +65,26 @@ A mesma pilha, lida pelos atributos que costumam decidir a escolha, mostra por q
 
 A nuvem oferece escala e custo inicial menor com menos manutenção. O on-premise oferece controle e personalização maiores, ao preço de equipe especializada e investimento em data center próprio. Modelos híbridos combinam os dois, e a escolha depende das restrições concretas de dados, latência e capacidade da organização.
 
+### Serviços gerenciados e funções {#servicos-gerenciados-e-funcoes}
+
+Entre o PaaS e o SaaS fica a forma de consumo mais comum numa nuvem pública: o **serviço gerenciado**. A equipe não instala o banco, a fila nem o armazenamento de arquivos. Ela cria um recurso pela API do provedor, como um bucket do Amazon S3, uma tabela do Amazon DynamoDB ou uma fila do Amazon SQS, e passa a usá-lo pela mesma API. O provedor responde pelo disco, pela réplica, pela atualização do software e pela capacidade. A equipe continua respondendo pela configuração de acesso, pela classificação dos dados, pela política de retenção e pelo custo de cada chamada.
+
+Uma **função** é a unidade de execução desse modelo, chamada em inglês de *Function as a Service*. A equipe entrega só o código de um tratador, como `lambda_handler(event, context)` no AWS Lambda, e declara qual evento o aciona: um arquivo novo no bucket, uma mensagem na fila ou uma mensagem num tópico do Amazon SNS. O provedor cria a execução quando o evento chega e cobra pelo tempo usado. Não existe réplica ociosa para pagar, e também não existe processo vivo para guardar estado entre duas chamadas, o que leva o estado para um serviço gerenciado.
+
+```mermaid
+flowchart LR
+    A[Resultados envia o laudo] --> S3[Bucket S3]
+    S3 -->|aviso de objeto criado| Q[Fila SQS]
+    Q -->|gatilho do serviço de funções| F[Função registrar_laudo]
+    F --> T[Tabela DynamoDB]
+```
+
+*Figura 21 — Um laudo enviado aciona uma função sem chamada direta. Fonte: curso.*
+
+**Leitura textual da figura:** Resultados envia o laudo a um bucket do S3, que publica um aviso de objeto criado numa fila do SQS. O serviço de funções lê a fila e aciona a função `registrar_laudo`, que grava o laudo numa tabela do DynamoDB sem que a equipe opere servidor em nenhuma das quatro peças do percurso.
+
+As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta, sem cartão de crédito e sem Docker. A simulação reproduz o contrato das APIs e não reproduz latência, limites de cota nem a cobrança.
+
 ## Região, zona e fronteiras de falha
 
 Uma **região** é uma área geográfica ou administrativa onde um provedor oferece recursos. Uma **zona** é uma unidade de isolamento dentro dela. Os nomes e garantias dependem do provedor, portanto não se deve inferir que “duas zonas” resolvem qualquer indisponibilidade. Separar réplicas entre zonas pode reduzir impacto de uma falha local, mas banco, fila, DNS, identidade e operação de deploy continuam sendo dependências a analisar.
