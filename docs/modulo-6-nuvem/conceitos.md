@@ -77,7 +77,7 @@ Uma **função** é a unidade de execução desse modelo, chamada em inglês de 
 
 **Leitura textual da figura:** Resultados envia o laudo E-101 ao bucket `hospital-laudos` do S3, que publica um aviso de objeto criado na fila `laudos-recebidos` do SQS. O gatilho do serviço de funções entrega o aviso à função `registrar_laudo`, que grava o laudo na tabela `controle-laudos` do DynamoDB. Uma chave sob bucket, fila, função e tabela indica que o provedor opera disco, réplica, atualização e capacidade, e as chaves acima marcam Resultados e o código da função como responsabilidade da equipe.
 
-As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta na nuvem e sem Docker. A simulação reproduz o contrato das APIs e não reproduz latência, limites de cota nem o custo de cada chamada.
+As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta na nuvem e sem Docker.
 
 ## Região, zona e fronteiras de falha
 

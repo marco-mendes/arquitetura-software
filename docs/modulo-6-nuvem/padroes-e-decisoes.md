@@ -232,6 +232,12 @@ O link vale 300 segundos e aponta para um objeto só. Entregar o endereço do bu
 
 Quando a decisão é por função, os programas da ODA 12 mostram o que muda na entrega de eventos do Módulo 5. Na AWS, quem lê a fila e chama a função é o próprio serviço Lambda, por meio de um mapeamento de origem de eventos, chamado em inglês de *event source mapping*. A equipe declara a fila, a função e o tamanho do lote, e o serviço cuida da leitura, da chamada e da remoção da mensagem processada.
 
+![Origens de evento alimentam filas, uma por consumidor, com DLQ, e o serviço de funções lê as filas e chama a função que grava na tabela.](../assets/images/m06-funcao-disparada-por-evento.svg)
+
+*Figura 23 — Função disparada por evento com uma fila por consumidor. Fonte: curso.*
+
+**Leitura textual da figura:** Da esquerda para a direita, duas origens de evento, o aviso de objeto criado do S3 e o tópico do SNS, alimentam filas do SQS, uma por consumidor. Cada fila declara uma política de reenvio que leva a mensagem à DLQ depois do limite de recebimentos. O serviço de funções lê cada fila em lotes, chama a função e apaga a mensagem só quando a função termina sem erro. A função grava o resultado numa tabela do DynamoDB. Uma chave acima marca o que a equipe declara, como fila, função, lote e limite de recebimentos. Uma chave abaixo marca o que o provedor executa, como leitura, chamada, remoção e desvio para a DLQ.
+
 #### O gatilho entre a fila e a função {#o-gatilho-entre-a-fila-e-a-funcao}
 
 O Moto simula S3, SQS, SNS e DynamoDB, mas não executa funções sem Docker. Por isso o arquivo `gatilho.py` faz o papel do mapeamento em poucas linhas: recebe um lote, monta o evento no formato da AWS, chama a função e apaga a mensagem só se a função terminar sem erro.
@@ -380,7 +386,13 @@ O evento evt-202 chegou sem `exam_id`, falhou nos três recebimentos e foi movid
 
 ## Emulador local da AWS {#emulador-local-da-aws}
 
-Testar integrações com a AWS sem conta exige um emulador. Desde março de 2026 a imagem atual do LocalStack só inicia com conta registrada e token de autenticação, inclusive no plano gratuito, que é restrito a uso não comercial, e o plano de estudante exige o GitHub Student Developer Pack. Para uma turma em que ninguém precisa se cadastrar num serviço externo, as ODAs usam o Moto, que roda como biblioteca Python. O custo da escolha é a fidelidade: o Moto não executa funções sem Docker, não aplica políticas de IAM por padrão e não mede latência nem cota. O teste no emulador prova o contrato entre o código e a API, e o comportamento sob carga continua dependendo de um ambiente real.
+Testar integrações com a AWS sem conta exige um emulador, e três ambientes aparecem na prática. O Moto é uma biblioteca Python que simula as APIs da AWS dentro do próprio processo. O LocalStack roda como contêiner Docker e, desde março de 2026, só inicia com conta registrada e token de autenticação, inclusive no plano gratuito, que é restrito a uso não comercial. A conta real da AWS exige credenciais e cobra pelo uso. As ODAs 11 e 12 usam o Moto, que não exige cadastro em serviço externo.
+
+![O mesmo código boto3 ligado a três ambientes, Moto, LocalStack e conta da AWS, com o que o teste comprova em cada um.](../assets/images/m06-emulador-local-da-aws.svg)
+
+*Figura 24 — Três ambientes para o mesmo código boto3. Fonte: curso.*
+
+**Leitura textual da figura:** No alto, o mesmo código Python com boto3 pode falar com três ambientes. À esquerda, o Moto é uma biblioteca que simula as APIs dentro do processo, sem conta e sem Docker. Ao centro, o LocalStack roda como contêiner e exige conta registrada e token de autenticação desde março de 2026. À direita, a conta real da AWS exige credenciais e cobra pelo uso. Sob cada ambiente aparece o que o teste comprova nele. O Moto comprova o contrato das chamadas, o LocalStack comprova a integração entre serviços num contêiner e a conta real comprova latência, cotas e permissões.
 
 ## Elasticidade e escalabilidade
 
@@ -388,26 +400,23 @@ Testar integrações com a AWS sem conta exige um emulador. Desde março de 2026
 
 Cada réplica tem request de `100m` de CPU e `128Mi` de memória: são insumos para agendamento. Os limits de `250m` e `256Mi` estabelecem teto. CPU pode sofrer throttling, e memória excedida pode resultar em término. Escolher números por hábito é pior que não declarar hipótese. Comece com uma carga sintética, registre consumo e latência, ajuste e repita. A capacidade de banco, conexão e dependências também limita a escala. Aumentar somente a API pode amplificar uma falha posterior.
 
-**Texto alternativo:** uma métrica disponível alimenta o HPA, que altera réplicas no Deployment. Essas réplicas ainda dependem de serviços que podem se tornar o próximo gargalo.
+![Métrica, HPA e Deployment ajustam o número de Pods, e todos os Pods dependem do mesmo banco, da operadora e da fila.](../assets/images/m06-elasticidade-dependencias.svg)
 
 *Figura 8 — Escala da API limitada por suas dependências. Fonte: curso.*
 
-```mermaid
-flowchart LR
-    M[Métrica disponível] --> H[HPA]
-    H -->|aumenta ou reduz| D[Deployment]
-    D --> P[Pods]
-    P --> X[Dependências: banco, API, fila]
-    X -. limite pode migrar .-> P
-```
-
-**Leitura textual da figura:** uma métrica alimenta o HPA, que ajusta Pods pelo Deployment. Novas réplicas ainda dependem de banco, APIs e filas. Se uma delas saturar, a elasticidade da camada web pode apenas deslocar o gargalo.
+**Leitura textual da figura:** Uma métrica disponível, a utilização de CPU, alimenta o HPA, que mantém entre duas e cinco réplicas com alvo de 70 por cento. O HPA ajusta o número de réplicas do Deployment, cujos Pods pedem 100m de CPU e 128Mi de memória e têm teto de 250m e 256Mi. Todas as réplicas usam as mesmas dependências, o banco, a API da operadora e a fila. Uma linha vermelha tracejada indica que, quando uma dependência satura, o gargalo migra da camada web para ela.
 
 ## Resiliência, rollout e rollback
 
 Resiliência é continuar ou recuperar serviço dentro de um objetivo explícito diante de falhas. Réplicas reduzem impacto de queda de um Pod. A [readiness](conceitos.md#prontidao-e-vitalidade) impede que uma instância ainda não pronta receba tráfego. O rollout com `maxUnavailable: 0` preserva capacidade desejada durante atualização. Isso não garante ausência de erro: uma versão logicamente inválida pode responder saúde e ainda produzir decisão errada. Por isso, health check, teste de contrato, telemetria e revisão de mudança são complementares.
 
 Um **rollback** retorna o Deployment à revisão anterior. Ele é útil se existe uma versão anterior saudável, mas não desfaz efeitos irreversíveis em banco, mensagens ou integrações. A migração de dados deve ter compatibilidade de ida e volta ou procedimento separado. Na oficina, a falha é segura: muda-se somente a imagem para uma tag propositalmente ausente. Os novos Pods ficam indisponíveis, e `kubectl rollout undo` restaura a imagem local conhecida. Não se altera dado hospitalar.
+
+![Dois Pods da revisão 1 continuam atendendo enquanto o Pod novo falha por imagem inexistente, até o rollout undo, com a lista do que o rollback não desfaz.](../assets/images/m06-rollout-rollback.svg)
+
+*Figura 25 — Atualização bloqueada e rollback para a revisão saudável. Fonte: curso.*
+
+**Leitura textual da figura:** Na revisão 1, dois Pods com a imagem hospital-api:1.0.0 atendem o Service. A troca de imagem para uma tag inexistente cria um Pod novo, que fica em ImagePullBackOff e nunca passa na readiness. Como maxUnavailable é zero, os dois Pods antigos continuam atendendo durante o incidente inteiro. O rollout status expira, e o rollout undo volta o Deployment à revisão 1. Um quadro abaixo lista o que o rollback não desfaz, como migrações de banco, mensagens publicadas e chamadas a integrações externas.
 
 ## Orquestrador: Swarm ou Kubernetes {#orquestradores-swarm-e-kubernetes}
 
@@ -436,6 +445,12 @@ A escolha entre os dois segue o mesmo critério das demais decisões deste módu
 ## Estratégia de entrega e infraestrutura como código {#estrategia-de-entrega-e-infraestrutura-como-codigo}
 
 A [entrega contínua de contêineres](conceitos.md#entrega-continua-de-conteineres) deixa duas decisões. A primeira é quem aplica a mudança no cluster.
+
+![Dois quadros comparam push e pull na entrega, e uma faixa inferior mostra Terraform, Ansible e Argo CD por momento do ciclo de vida.](../assets/images/m06-estrategia-de-entrega.svg)
+
+*Figura 26 — Push e pull na entrega e a ferramenta de cada momento. Fonte: curso.*
+
+**Leitura textual da figura:** No alto, dois modelos de entrega. No push, a esteira de CI aplica o manifesto no cluster com uma credencial de escrita guardada na esteira. No pull, chamado de GitOps, a esteira grava o manifesto no repositório e um agente dentro do cluster lê o repositório e aplica a mudança. Embaixo, três momentos do ciclo de vida com a ferramenta típica de cada um. O Terraform provisiona rede, banco e cluster no Day 0. O Ansible prepara as máquinas fora do cluster do Day 1 em diante. O Argo CD mantém as aplicações iguais ao repositório de forma contínua.
 
 | Critério | Push, a esteira aplica | Pull, um agente no cluster busca (GitOps) |
 | --- | --- | --- |
@@ -467,6 +482,12 @@ Custo inclui recursos ociosos, armazenamento, tráfego, observabilidade, suporte
 ## Os seis Rs da modernização
 
 As decisões acima valem para uma aplicação que já se decidiu levar para a nuvem. Antes disso vem outra pergunta, e ela se aplica a cada aplicação do portfólio separadamente: o que fazer com esta aqui? O vocabulário mais usado para responder é o dos **seis Rs**, na formulação da [Microsoft App Modernization Guidance](https://learn.microsoft.com/pt-br/azure/app-modernization-guidance/plan/the-6-rs-of-application-modernization), que por sua vez estende os [cinco Rs de racionalização](https://learn.microsoft.com/pt-br/azure/cloud-adoption-framework/digital-estate/5-rs-of-rationalization) usados em migração.
+
+![Seis cartões em escada, de Retain a Rebuild, agrupados em não migrar, mover e transformar, com o esforço crescendo da esquerda para a direita.](../assets/images/m06-seis-rs.svg)
+
+*Figura 27 — Os seis Rs da modernização ordenados pelo esforço. Fonte: curso.*
+
+**Leitura textual da figura:** Seis cartões em ordem crescente de esforço sobre a aplicação. Retain mantém como está e Retire desativa a aplicação, e os dois formam o grupo de quem decide não migrar. Rehost move sem alterar código e Replatform troca a plataforma com mudança mínima, e os dois formam o grupo de mover. Refactor altera o código sem mudar o comportamento externo e Rebuild recomeça a aplicação, e os dois formam o grupo de transformar. Uma seta na base indica que esforço e mudança crescem da esquerda para a direita.
 
 | R | O que significa | Esforço | Sinal de que é este |
 | --- | --- | --- | --- |
