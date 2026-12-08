@@ -83,7 +83,7 @@ flowchart LR
 
 **Leitura textual da figura:** Resultados envia o laudo a um bucket do S3, que publica um aviso de objeto criado numa fila do SQS. O serviço de funções lê a fila e aciona a função `registrar_laudo`, que grava o laudo numa tabela do DynamoDB sem que a equipe opere servidor em nenhuma das quatro peças do percurso.
 
-As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta, sem cartão de crédito e sem Docker. A simulação reproduz o contrato das APIs e não reproduz latência, limites de cota nem a cobrança.
+As ODAs 11 e 12 exercitam esses serviços com o [Moto](https://docs.getmoto.org/), uma biblioteca Python de código aberto que simula as APIs da AWS dentro do próprio processo. O código usa a biblioteca `boto3` como faria na AWS, sem conta na nuvem e sem Docker. A simulação reproduz o contrato das APIs e não reproduz latência, limites de cota nem o custo de cada chamada.
 
 ## Região, zona e fronteiras de falha
 

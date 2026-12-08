@@ -41,7 +41,7 @@ flowchart LR
 
 ## Prática guiada nas ODAs 11, 12 e 13
 
-As ODAs da disciplina são atividades individuais de 25 minutos que executam programas curtos sobre o mesmo caso hospitalar deste módulo, guardados nas pastas `codigo/oda-11`, `codigo/oda-12` e `codigo/oda-13` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). As ODAs 11 e 12 usam a biblioteca Moto para simular as APIs da AWS dentro do Python, sem conta, sem cartão e sem Docker. A ODA 13 percorre a oficina deste módulo com Docker e kind e mostra a saída registrada de uma execução real a quem não tiver o Docker instalado.
+As ODAs da disciplina são atividades individuais de 25 minutos que executam programas curtos sobre o mesmo caso hospitalar deste módulo, guardados nas pastas `codigo/oda-11`, `codigo/oda-12` e `codigo/oda-13` do [repositório das ODAs](https://github.com/aulas-marco/odas-arquitetura-software). As ODAs 11 e 12 usam a biblioteca Moto para simular as APIs da AWS dentro do Python, sem conta na nuvem e sem Docker. A ODA 13 percorre a oficina deste módulo com Docker e kind e mostra a saída registrada de uma execução real a quem não tiver o Docker instalado.
 
 | ODA | Tema | Seções do módulo |
 | --- | --- | --- |
