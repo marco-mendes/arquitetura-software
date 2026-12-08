@@ -153,6 +153,118 @@ f.chave(1000, 1460, 72, "roxo", "Transformar", abaixo=False)
 f.seta(40, 470, 1450, 470)
 f.texto(745, 505, "esforço e mudança na aplicação crescem da esquerda para a direita", "r", "middle")
 
+# Plataforma hospitalar na AWS (Exemplo arquitetural)
+f = figura("m06-plataforma-hospitalar-aws", 1600, 900, "A plataforma hospitalar implantada na AWS",
+           "Três consumidores, o portal do paciente, o sistema da recepção e o portal parceiro, chegam ao gateway de API, que aplica "
+           "autenticação, limite e correlação como no Módulo 4. Numa região da AWS escolhida pela residência dos dados, um cluster "
+           "Kubernetes gerenciado em duas zonas executa Elegibilidade, Exames e Resultados como contêineres. Elegibilidade consulta a "
+           "operadora do plano com prazo e disjuntor, como no Módulo 3, e cada serviço tem o próprio banco PostgreSQL gerenciado, com "
+           "réplica em outra zona. O laboratório entrega o resultado a Resultados, que guarda o laudo no S3 e publica o fato num tópico do "
+           "SNS. O tópico copia o fato para as filas de Faturamento e de Notificação, cada uma ligada à própria função, que grava numa "
+           "tabela do DynamoDB, como nos Módulos 5 e na ODA 12. Parâmetros e segredos ficam no Parameter Store e no Secrets Manager, "
+           "como na ODA 11. Cada cartão indica o módulo ou a ODA em que a peça foi estudada.")
+f.cartao(30, 150, 250, 86, "violeta", "monitor", "Paciente", ["portal"])
+f.cartao(30, 260, 250, 86, "violeta", "monitor", "Recepção", ["atendimento"])
+f.cartao(30, 370, 250, 86, "violeta", "monitor", "Parceiro", ["portal da empresa"])
+f.fronteira(320, 30, 1000, 840, "roxo", "Região da AWS escolhida pela residência dos dados", fundo="#FBF8FE")
+f.cartao(350, 90, 260, 110, "cinza", "chave", "Configuração", ["Parameter Store e", "Secrets Manager · ODA 11"])
+f.cartao(350, 240, 260, 110, "azulesc", "engrenagem", "Gateway de API", ["autenticação e limite", "Módulo 4"])
+f.cartao(350, 400, 260, 110, "roxo", "bucket", "S3", ["laudos", "ODA 11"])
+for y in (193, 303, 413):
+    f.seta(284, y, 346, 295)
+f.fronteira(650, 80, 640, 440, "azul", "Cluster Kubernetes gerenciado · duas zonas", fundo="#F2F6FE")
+f.cartao(675, 130, 280, 96, "azul", "cubo", "Elegibilidade", ["Módulos 2 a 4 · ODA 13"])
+f.cartao(675, 250, 280, 96, "azul", "cubo", "Exames", ["Módulo 3"])
+f.cartao(675, 390, 280, 96, "azul", "cubo", "Resultados", ["Módulo 5"])
+f.cartao(985, 250, 280, 96, "verde", "banco", "PostgreSQL", ["um banco por serviço", "réplica em outra zona"])
+f.seta(614, 280, 671, 178)
+f.seta(614, 300, 671, 298)
+f.seta(815, 254, 815, 230, "consulta", 827, 246, "start")
+f.seta(959, 298, 981, 298)
+f.seta(959, 205, 1000, 246)
+f.seta(671, 438, 614, 455)
+f.seta(959, 172, 1356, 185, "prazo e disjuntor", 1160, 166)
+f.fronteira(350, 575, 940, 280, "verde", "", fundo="#F3FBF9")
+f.texto(1268, 605, "Mensageria e dados gerenciados", "lab", "end", cor="verde")
+f.cartao(370, 685, 220, 90, "violeta", "topico", "SNS", ["fato publicado"])
+f.cartao(630, 625, 260, 90, "ciano", "fila", "SQS Faturamento", ["ODA 12"])
+f.cartao(630, 745, 260, 90, "ciano", "fila", "SQS Notificação", ["ODA 12"])
+f.cartao(925, 625, 150, 90, "azul", "lambda", "Função", [])
+f.cartao(925, 745, 150, 90, "azul", "lambda", "Função", [])
+f.cartao(1095, 675, 185, 110, "verde", "banco", "DynamoDB", [])
+f.caminho("M780 490 L780 548 L480 548 L480 681")
+f.texto(620, 540, "publica o fato", "r", "middle")
+f.seta(594, 715, 626, 670)
+f.seta(594, 745, 626, 790)
+f.seta(894, 670, 921, 670)
+f.seta(894, 790, 921, 790)
+f.seta(1079, 670, 1091, 705)
+f.seta(1079, 790, 1091, 755)
+f.cartao(1360, 130, 220, 110, "cinza", "nuvem", "Operadora", ["externa"])
+f.cartao(1360, 390, 220, 110, "cinza", "nuvem", "Laboratório", ["externo"])
+f.seta(1356, 445, 959, 438, "entrega o resultado", 1160, 430)
+
+# Elegibilidade no cluster (Figura 9)
+f = figura("m06-elegibilidade-no-cluster", 1500, 560, "Encaminhamento local até as réplicas da API de elegibilidade",
+           "O cliente usa apenas o endereço 127.0.0.1:18080 do computador. O kind liga essa porta à porta 30080 do nó, onde o Service "
+           "hospital-api escuta e seleciona os Pods pelo rótulo app igual a hospital-api. Dois Pods atendem na porta 8000 e respondem às "
+           "verificações /health/ready e /health/live. O Deployment mantém as duas réplicas, e o namespace hospital delimita os recursos "
+           "da oficina.")
+f.cartao(30, 220, 250, 100, "violeta", "monitor", "Cliente", ["127.0.0.1:18080"], mono=True)
+f.fronteira(320, 40, 1150, 490, "ciano", "Nó do kind · porta 30080", fundo="#F4FAFC")
+f.fronteira(360, 100, 1080, 400, "verde", "Namespace hospital", fundo="#F3FBF9")
+f.cartao(400, 220, 290, 100, "verde", "topico", "Service", ["seleciona app=hospital-api"])
+f.cartao(780, 150, 300, 100, "azul", "cubo", "Pod A", ["porta 8000"])
+f.cartao(780, 300, 300, 100, "azul", "cubo", "Pod B", ["porta 8000"])
+f.cartao(1140, 150, 270, 100, "cinza", "monitor", "/health/ready", ["recebe tráfego?"], mono=True)
+f.cartao(1140, 300, 270, 100, "cinza", "monitor", "/health/live", ["processo vivo?"], mono=True)
+f.cartao(780, 420, 300, 70, "azulesc", "documento", "Deployment", ["mantém 2 réplicas"])
+f.seta(284, 270, 396, 270)
+f.seta(694, 255, 776, 205)
+f.seta(694, 285, 776, 345)
+f.seta(1084, 200, 1136, 200)
+f.seta(1084, 350, 1136, 350)
+f.seta(930, 416, 930, 404, tracejada=True)
+
+# Estado declarado (índice do módulo, Figura 5)
+f = figura("m06-estado-declarado", 1500, 480, "Estado declarado da API de elegibilidade no laboratório local",
+           "Clientes chegam ao Service hospital-api, que só encaminha tráfego aos Pods prontos. O Deployment mantém duas réplicas e "
+           "conduz as atualizações. O HPA pode ajustar a quantidade de réplicas entre duas e cinco quando o cluster fornece a métrica "
+           "de utilização, e a linha tracejada indica que essa métrica pode estar ausente num kind básico.")
+f.cartao(30, 170, 260, 100, "violeta", "monitor", "Cliente", ["portal ou integração"])
+f.cartao(370, 170, 290, 100, "verde", "topico", "Service", ["hospital-api"], mono=True)
+f.cartao(760, 80, 290, 100, "azul", "cubo", "Pod pronto", ["réplica 1"])
+f.cartao(760, 260, 290, 100, "azul", "cubo", "Pod pronto", ["réplica 2"])
+f.cartao(1150, 80, 320, 100, "azulesc", "documento", "Deployment", ["2 réplicas e atualização"])
+f.cartao(1150, 260, 320, 100, "cinza", "engrenagem", "HPA", ["2 a 5 réplicas"])
+f.seta(294, 220, 366, 220)
+f.seta(664, 205, 756, 135)
+f.seta(664, 235, 756, 305)
+f.seta(1146, 130, 1054, 130, "mantém", 1100, 118)
+f.seta(1146, 280, 1054, 170, tracejada=True)
+f.texto(1310, 400, "mede utilização, se houver métrica", "r", "middle")
+f.caminho("M1310 364 L1310 384", tracejada=True)
+
+# Diagnóstico do pico (Estudo de caso)
+f = figura("m06-diagnostico-pico", 1500, 620, "Diagnóstico da lentidão na janela de agendamento",
+           "Na segunda-feira às 7h, o pico de consultas de elegibilidade produz respostas lentas. Três sinais levam a três hipóteses. "
+           "CPU dos Pods baixa com o tempo de resposta da operadora em alta aponta para a dependência externa, e a ação é proteger a "
+           "chamada com prazo, disjuntor e fila. CPU dos Pods no limite com a operadora folgada aponta para falta de réplicas, e a ação é "
+           "escalar horizontalmente com o HPA. Sessão perdida ao trocar de réplica aponta para estado na memória, e a ação é levar o estado "
+           "para fora da réplica antes de escalar.")
+f.cartao(560, 30, 380, 100, "violeta", "monitor", "Segunda-feira, 7h", ["respostas lentas na janela"])
+hip = [(30, "ciano", "monitor", "CPU baixa", ["operadora lenta"], "azul", "engrenagem", "Proteger a chamada", ["prazo, disjuntor e fila"]),
+       (530, "ciano", "monitor", "CPU no limite", ["operadora folgada"], "verde", "cubo", "Escalar réplicas", ["HPA com métrica verificada"]),
+       (1030, "ciano", "monitor", "Sessão perdida", ["ao trocar de réplica"], "roxo", "banco", "Estado fora da réplica", ["antes de escalar"])]
+for x, c1, i1, t1, l1, c2, i2, t2, l2 in hip:
+    f.cartao(x, 220, 440, 100, c1, i1, t1, l1)
+    f.cartao(x, 420, 440, 100, c2, i2, t2, l2)
+    f.seta(x + 220, 324, x + 220, 416)
+f.seta(650, 134, 250, 216)
+f.seta(750, 134, 750, 216)
+f.seta(850, 134, 1250, 216)
+f.texto(750, 580, "Cada hipótese se confirma com carga sintética antes da mudança.", "r", "middle")
+
 if __name__ == "__main__":
     for nome, fig in FIGURAS.items():
         (DESTINO / f"{nome}.svg").write_text(fig.svg(), encoding="utf-8")

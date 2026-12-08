@@ -16,28 +16,18 @@ Uma resposta começa separando capacidade de produto. Um provedor pode tornar ha
 
 1. Em [Conceitos](conceitos.md), distinguimos modelos de serviço, responsabilidade compartilhada, região, zona, contêiner e orquestração.
 2. Em [Padrões e decisões](padroes-e-decisoes.md), avaliamos stateless e stateful, doze fatores, elasticidade, resiliência, custo e lock-in, com o código e a saída das ODAs 11 e 12.
-3. Em [Exemplo arquitetural](exemplo-arquitetural.md), lemos a implantação de elegibilidade e suas garantias reais.
+3. Em [Exemplo arquitetural](exemplo-arquitetural.md), juntamos as capacidades dos módulos anteriores numa implantação da plataforma hospitalar na AWS.
 4. Em [Estudo de caso](estudo-de-caso.md), comparamos alternativas para uma janela de agendamento hospitalar.
 5. Em [Casos reais](casos-reais.md), acompanhamos o iFood sair de um guia impresso de cardápios em 1997 até absorver 22,2 milhões de pedidos num fim de semana de 2026.
 6. Na [Oficina de ferramentas](oficina-de-ferramentas.md), criamos um cluster kind, carregamos uma imagem local, observamos rollout e fazemos rollback seguro.
 7. Em [Exercícios](exercicios.md), usamos os seis níveis da Taxonomia de Bloom para defender decisões e evidências.
 8. Em [Síntese e referências](sintese-e-referencias.md), consolidamos equivalências em Java e .NET e fontes públicas.
 
-**Texto alternativo:** clientes chegam a um Service, que distribui somente para dois Pods prontos. O Deployment os mantém e o HPA pode mudar a quantidade quando houver métrica.
+![Um cliente chega ao Service hospital-api, que encaminha para dois Pods prontos mantidos pelo Deployment, com o HPA ajustando a quantidade de réplicas.](../assets/images/m06-estado-declarado.svg)
 
 *Figura 5 — Estado declarado da API de elegibilidade no laboratório local. Fonte: curso.*
 
-```mermaid
-flowchart LR
-    U[Portal ou integração] --> S[Service hospital-api]
-    S --> P1[Pod pronto]
-    S --> P2[Pod pronto]
-    D[Deployment] --> P1
-    D --> P2
-    H[HPA] -. mede utilização .-> D
-```
-
-**Leitura textual da figura:** clientes chegam ao Service, que só encaminha tráfego aos Pods prontos. O Deployment mantém réplicas e conduz atualizações. O HPA pode ajustar a quantidade conforme uma métrica configurada, desde que o cluster forneça essa métrica.
+**Leitura textual da figura:** Clientes chegam ao Service hospital-api, que só encaminha tráfego aos Pods prontos. O Deployment mantém duas réplicas e conduz as atualizações. O HPA pode ajustar a quantidade de réplicas entre duas e cinco quando o cluster fornece a métrica de utilização, e a linha tracejada indica que essa métrica pode estar ausente num kind básico.
 
 ## Prática guiada nas ODAs 11, 12 e 13
 
