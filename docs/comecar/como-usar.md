@@ -26,7 +26,7 @@ Guarde a evidência solicitada: resultado de teste, trecho de telemetria, diagra
 
 ## 6. Projeto
 
-Transfira a decisão para o [projeto integrador](../projeto-integrador/index.md) somente depois de interpretar a evidência. Atualize a entrega da aula e o ADR correspondente, conectando contexto, alternativa escolhida, consequências e forma de verificação.
+Transfira a decisão para o [projeto integrador](../projeto-integrador/index.md) somente depois de interpretar a evidência. Atualize a parte correspondente do documento de arquitetura e o ADR, conectando contexto, alternativa escolhida, consequências e forma de verificação.
 
 ## Ritmo recomendado
 

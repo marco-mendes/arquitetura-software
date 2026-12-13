@@ -69,7 +69,7 @@ A estratégia `RollingUpdate` usa `maxUnavailable: 0` e `maxSurge: 1`: o control
 
 ## Leitura pelas restrições do contexto hospitalar
 
-O [caso hospitalar](../referencia/caso-hospitalar.md#restricoes-arquiteturais) lista seis restrições arquiteturais. A tabela mostra a decisão da topologia que atende cada uma e onde a turma viu a evidência, que a [entrega 6](../projeto-integrador/incrementos.md#entrega-6) aplica à Loja Aurora.
+O [caso hospitalar](../referencia/caso-hospitalar.md#restricoes-arquiteturais) lista seis restrições arquiteturais. A tabela mostra a decisão da topologia que atende cada uma e onde a turma viu a evidência, que a parte 7 do [projeto integrador](../projeto-integrador/index.md#documento-de-arquitetura) aplica à Loja Aurora.
 
 | Restrição | Decisão na topologia | Evidência |
 | --- | --- | --- |

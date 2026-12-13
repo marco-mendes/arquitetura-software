@@ -121,4 +121,4 @@ Leia as cinco decisões e responda por escrito, com uma frase de justificativa p
 4. Para avisar que um exame ficou pronto, você escolheria polling, polling adaptativo ou webhook? Qual risco você aceita explicitamente com essa escolha?
 5. Que identificador de negócio, retenção e comportamento de duplicidade o ADR-002 precisa registrar antes de introduzir mensageria com idempotência?
 
-As respostas alimentam o ADR sobre o estilo de API e a fronteira de adaptação, o mesmo registro que a [entrega 2 do projeto integrador](../projeto-integrador/incrementos.md#entrega-2) pede para a Loja Aurora. Cada decisão tomada neste caso deve aparecer no ADR como alternativa registrada, com consequência e gatilho de revisão.
+As respostas alimentam o ADR sobre o estilo de API e a fronteira de adaptação, o mesmo registro que a parte 3 do [projeto integrador](../projeto-integrador/index.md#documento-de-arquitetura) pede para a Loja Aurora. Cada decisão tomada neste caso deve aparecer no ADR como alternativa registrada, com consequência e gatilho de revisão.

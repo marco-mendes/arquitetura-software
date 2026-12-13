@@ -44,4 +44,4 @@ Este roteiro usa os quatro episódios acima como matéria-prima. Siga a ordem: c
 
 **Passo 5 — Redija o gatilho de revisão para Kafka.** Use o pedido de Auditoria como âncora e escreva, em uma frase, a condição observável (não a intuição) que deveria abrir a discussão de migrar Auditoria para um log com retenção, mantendo Faturamento onde está.
 
-**Passo 6 — Registre a decisão como ADR.** Responda: que atraso o usuário vê? Qual payload mínimo e qual efeito é único? O que acontece fora de ordem? Quem acompanha a DLQ e em quanto tempo? As quatro respostas juntas são o conteúdo mínimo do ADR sobre a mensageria escolhida, o mesmo registro que a [entrega 5 do projeto integrador](../projeto-integrador/incrementos.md#entrega-5) pede para a Loja Aurora.
+**Passo 6 — Registre a decisão como ADR.** Responda: que atraso o usuário vê? Qual payload mínimo e qual efeito é único? O que acontece fora de ordem? Quem acompanha a DLQ e em quanto tempo? As quatro respostas juntas são o conteúdo mínimo do ADR sobre a mensageria escolhida, o mesmo registro que a parte 6 do [projeto integrador](../projeto-integrador/index.md#documento-de-arquitetura) pede para a Loja Aurora.

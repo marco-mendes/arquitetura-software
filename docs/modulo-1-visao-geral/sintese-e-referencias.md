@@ -29,7 +29,7 @@ Se uma resposta for negativa, isso não invalida o trabalho inteiro. Ela identif
 
 ## Conexão com o projeto integrador
 
-O produto deste encontro é a versão inicial da arquitetura da plataforma hospitalar: contexto, capacidades, cenários, estrutura, comparação e ADR-001. A [entrega 1 do projeto integrador](../projeto-integrador/incrementos.md#entrega-1) pede os mesmos artefatos para a Loja Aurora. A entrega 2 usará as fronteiras para definir contratos de integração. Evite antecipar soluções; preserve questões abertas como hipóteses.
+O produto deste encontro é a versão inicial da arquitetura da plataforma hospitalar: contexto, capacidades, cenários, estrutura, comparação e ADR-001. As partes 1 e 2 do [projeto integrador](../projeto-integrador/index.md#documento-de-arquitetura) pedem os mesmos artefatos para a Loja Aurora. A parte 3 usará as fronteiras para definir contratos de integração. Evite antecipar soluções; preserve questões abertas como hipóteses.
 
 Mantenha os artefatos pequenos e conectados. Um cenário deve apontar para a decisão que o atende; o ADR deve apontar para a evidência; o diagrama deve usar os mesmos nomes das responsabilidades. Quando uma escolha mudar, crie novo registro e atualize as relações sem apagar o histórico.
 
