@@ -1,6 +1,6 @@
-# Contexto hospitalar
+# Caso hospitalar dos módulos
 
-Este caso descreve uma operação administrativa e tecnológica simplificada. A turma não precisa conhecer medicina: quando um detalhe clínico não estiver definido, trate-o apenas como informação protegida que precisa circular com significado, autorização e rastreabilidade.
+Este caso acompanha os exemplos, os estudos de caso e as ODAs dos seis módulos da disciplina e descreve uma operação administrativa e tecnológica simplificada. A turma não precisa conhecer medicina: quando um detalhe clínico não estiver definido, trate-o apenas como informação protegida que precisa circular com significado, autorização e rastreabilidade.
 
 ## Situação
 
@@ -53,4 +53,4 @@ Esse fluxo orienta a conversa, mas não prescreve uma arquitetura. Respostas len
 - **Consistência:** estados transitórios e reconciliação são visíveis quando uma operação atravessa mais de um sistema.
 - **Evolução:** contratos e decisões podem mudar sem exigir substituição simultânea de todos os participantes.
 
-Converta essas restrições em cenários verificáveis com a página de [atributos de qualidade](../referencia/atributos-de-qualidade.md). Registre escolhas relevantes usando o [template de ADR](../referencia/template-adr.md).
+Converta essas restrições em cenários verificáveis com a página de [atributos de qualidade](atributos-de-qualidade.md). Registre escolhas relevantes usando o [template de ADR](template-adr.md).

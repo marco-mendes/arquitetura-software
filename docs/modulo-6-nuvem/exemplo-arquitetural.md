@@ -21,7 +21,7 @@ A figura abaixo é o modelo de referência usado na disciplina. Ele reúne as pe
 | Microsserviços especializados | atendem uma capacidade de negócio | Exames, Faturamento e Notificação | Módulos 3 e 5 |
 | Banco de dados em nuvem | guarda dados num banco gerenciado e replicado | um PostgreSQL gerenciado por serviço e as tabelas das funções | Módulo 3 e ODA 11 |
 | Carga legada em máquina virtual | convive com os microsserviços sem reescrita | sistema administrativo legado mantido em IaaS | [Os seis Rs](padroes-e-decisoes.md#os-seis-rs-da-modernizacao) |
-| Serviços de terceiros | entregam capacidades compradas | sistemas da operadora e do laboratório | [Contexto hospitalar](../projeto-integrador/contexto-hospitalar.md) |
+| Serviços de terceiros | entregam capacidades compradas | sistemas da operadora e do laboratório | [Caso hospitalar](../referencia/caso-hospitalar.md) |
 
 ## A plataforma hospitalar na AWS {#a-plataforma-hospitalar-na-aws}
 
@@ -69,7 +69,7 @@ A estratégia `RollingUpdate` usa `maxUnavailable: 0` e `maxSurge: 1`: o control
 
 ## Leitura pelas restrições do contexto hospitalar
 
-O [contexto hospitalar](../projeto-integrador/contexto-hospitalar.md#restricoes-arquiteturais) do projeto integrador lista seis restrições arquiteturais. A tabela mostra a decisão da topologia que atende cada uma e onde a turma viu a evidência, que é o insumo do incremento 6 do projeto.
+O [caso hospitalar](../referencia/caso-hospitalar.md#restricoes-arquiteturais) lista seis restrições arquiteturais. A tabela mostra a decisão da topologia que atende cada uma e onde a turma viu a evidência, que a [entrega 6](../projeto-integrador/incrementos.md#entrega-6) aplica à Loja Aurora.
 
 | Restrição | Decisão na topologia | Evidência |
 | --- | --- | --- |

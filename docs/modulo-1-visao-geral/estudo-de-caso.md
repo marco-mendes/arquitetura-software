@@ -2,7 +2,7 @@
 
 ## Delimitação do caso
 
-O [contexto hospitalar compartilhado](../projeto-integrador/contexto-hospitalar.md) descreve uma operação administrativa simplificada. A plataforma coordena a jornada do paciente sem recomendar tratamento nem interpretar resultados; informação sensível circula com autorização, significado e rastreabilidade.
+O [contexto hospitalar compartilhado](../referencia/caso-hospitalar.md) descreve uma operação administrativa simplificada. A plataforma coordena a jornada do paciente sem recomendar tratamento nem interpretar resultados; informação sensível circula com autorização, significado e rastreabilidade.
 
 ### O que é uma capacidade
 
@@ -19,7 +19,7 @@ Essa distinção importa porque **a mesma capacidade pode ser construída de vá
 
 ### Capacidades em escopo
 
-O caso trabalha oito capacidades, detalhadas no [contexto compartilhado](../projeto-integrador/contexto-hospitalar.md#capacidades-em-escopo). Na coluna de força dominante, a palavra em negrito é o termo técnico (você o reencontra em [atributos de qualidade](../referencia/atributos-de-qualidade.md)) e o resto é o que ele significa aqui. A força indicada é uma hipótese inicial, e os exercícios existem para medi-la.
+O caso trabalha oito capacidades, detalhadas no [contexto compartilhado](../referencia/caso-hospitalar.md#capacidades-em-escopo). Na coluna de força dominante, a palavra em negrito é o termo técnico (você o reencontra em [atributos de qualidade](../referencia/atributos-de-qualidade.md)) e o resto é o que ele significa aqui. A força indicada é uma hipótese inicial, e os exercícios existem para medi-la.
 
 | Capacidade | Resultado que entrega | Força dominante (hipótese) |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ O caso trabalha oito capacidades, detalhadas no [contexto compartilhado](../proj
 
 ### As três capacidades que os exercícios aprofundam
 
-Trabalhar as oito com a mesma profundidade seria demais para começar. Os quatro exercícios escolhem **três** e as usam do início ao fim, porque elas puxam para lados opostos. Uma delas, "triagem administrativa", não é uma nona capacidade nem substitui as do [contexto compartilhado](../projeto-integrador/contexto-hospitalar.md#capacidades-em-escopo): é como este caso chama o conjunto das etapas de pré-atendimento — **Cadastro**, **Elegibilidade** e **Autorização**, três linhas da tabela acima — quando olhamos para elas como um bloco só, com um núcleo estável no meio e encaixes opcionais por unidade em volta.
+Trabalhar as oito com a mesma profundidade seria demais para começar. Os quatro exercícios escolhem **três** e as usam do início ao fim, porque elas puxam para lados opostos. Uma delas, "triagem administrativa", não é uma nona capacidade nem substitui as do [contexto compartilhado](../referencia/caso-hospitalar.md#capacidades-em-escopo): é como este caso chama o conjunto das etapas de pré-atendimento — **Cadastro**, **Elegibilidade** e **Autorização**, três linhas da tabela acima — quando olhamos para elas como um bloco só, com um núcleo estável no meio e encaixes opcionais por unidade em volta.
 
 - **Agenda** — muitas ações curtas e o risco de marcar o mesmo horário duas vezes. Sua força é a **consistência**: como quando duas pessoas tentam comprar a mesma poltrona do cinema ao mesmo tempo e só uma pode levar.
 - **Triagem administrativa** (Cadastro + Elegibilidade + Autorização) — reúne essas três etapas para encaminhar o paciente, e cada unidade do hospital pode ter uma etapa a mais. Sua força é a **extensibilidade**: acrescentar uma etapa nova sem mexer no que já funciona, como encaixar mais uma peça de Lego.
@@ -384,7 +384,7 @@ Você já tem as duas peças. Use estas frases no ADR (pode copiar ou reescrever
 
 **Onde aprender a fazer**
 
-O que é um ADR e por que ele registra hipótese em vez de sentença está em [ADR: o mecanismo para escolher estilos](padroes-e-decisoes.md#adr-o-mecanismo-para-escolher-estilos). A estrutura de seções e o que entra em cada uma está no [template de ADR](../referencia/template-adr.md). Um registro curto já escrito, para comparar tamanho e tom, é a [decisão provisória](exemplo-arquitetural.md#decisao-provisoria) do exemplo arquitetural. O [incremento 1](../projeto-integrador/incrementos.md#incremento-1-estrutura-e-decisoes-iniciais) informa o destino do artefato.
+O que é um ADR e por que ele registra hipótese em vez de sentença está em [ADR: o mecanismo para escolher estilos](padroes-e-decisoes.md#adr-o-mecanismo-para-escolher-estilos). A estrutura de seções e o que entra em cada uma está no [template de ADR](../referencia/template-adr.md). Um registro curto já escrito, para comparar tamanho e tom, é a [decisão provisória](exemplo-arquitetural.md#decisao-provisoria) do exemplo arquitetural. A [entrega 1 do projeto integrador](../projeto-integrador/incrementos.md#entrega-1) pede o mesmo registro para a Loja Aurora.
 
 **Forma do artefato**
 
@@ -437,6 +437,6 @@ As evidências incluem `test_estilos.py`, teste de fronteiras futuro, extensão 
 
 ## Fecho dos quatro exercícios
 
-Ao final, a pasta `entregas/unidade-1/estudo-de-caso/` guarda uma sequência que se lê de ponta a ponta: um cenário que dá para medir, uma comparação justa entre estilos, uma estrutura desenhada e uma decisão que pode ser revista. Essa sequência é a primeira versão do [incremento 1](../projeto-integrador/incrementos.md#incremento-1-estrutura-e-decisoes-iniciais) e vai ser retomada nos próximos módulos, quando APIs, serviços, eventos e nuvem mudarem as forças que você examinou aqui.
+Ao final, a pasta `entregas/unidade-1/estudo-de-caso/` guarda uma sequência que se lê de ponta a ponta: um cenário que dá para medir, uma comparação justa entre estilos, uma estrutura desenhada e uma decisão que pode ser revista. A sequência vai ser retomada nos próximos módulos, quando APIs, serviços, eventos e nuvem mudarem as forças que você examinou aqui. A [entrega 1 do projeto integrador](../projeto-integrador/incrementos.md#entrega-1) repete essa sequência para a Loja Aurora.
 
 Nenhum dos quatro artefatos, sozinho, prova que a arquitetura está certa. Juntos, eles mostram **como** a decisão foi tomada e **onde** ela pode ser contestada. Esse é o objetivo: deixar a diferença entre as opções visível o bastante para ser discutida.

@@ -125,4 +125,4 @@ Escolha uma das três decisões e descreva o registro que a trilha de auditoria 
 
 A seção "Evidência para revisar a decisão" lista cinco sinais que indicariam a necessidade de rever a consolidação. Um sinal só pode ser acompanhado quando corresponde a um dado concreto que a equipe consegue observar. O sinal 3, por exemplo, aparece na comparação das requisições por minuto entre os módulos ao longo de algumas semanas. Escolha outro sinal da lista e indique o dado que a equipe precisaria acompanhar para detectar esse sinal.
 
-As respostas preparam a decisão registrada em ADR no [incremento 3 do projeto integrador](../projeto-integrador/incrementos.md#incremento-3-limites-de-servicos-dados-e-coordenacao), que trata da escolha entre consolidar e distribuir e da evidência que sustenta essa escolha.
+As respostas preparam a decisão registrada em ADR sobre consolidar ou distribuir os serviços, a mesma escolha que a [entrega 3 do projeto integrador](../projeto-integrador/incrementos.md#entrega-3) pede para a Loja Aurora.

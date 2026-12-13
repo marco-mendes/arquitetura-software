@@ -1,46 +1,39 @@
 # Critérios de avaliação
 
-A entrega é avaliada como uma única arquitetura acumulada ao longo dos seis incrementos. Os critérios abaixo somam 100% e orientam tanto a revisão entre encontros quanto a apresentação final.
+O projeto integrador é avaliado pelo conteúdo do repositório no commit marcado com a tag `entrega-final`. As seis entregas têm o mesmo peso na avaliação. O histórico do repositório tem um peso próprio porque mostra a evolução das decisões ao longo das aulas.
 
 | Critério | Peso |
 | --- | ---: |
-| Coerência | 20% |
-| Decisões e trade-offs | 20% |
-| Contratos e integrações | 15% |
-| Dados e eventos | 15% |
-| Governança e operação | 15% |
-| Clareza e evidências | 15% |
+| Entrega 1 · Estilos arquiteturais | 15% |
+| Entrega 2 · APIs | 15% |
+| Entrega 3 · Serviços | 15% |
+| Entrega 4 · Governança | 15% |
+| Entrega 5 · Eventos | 15% |
+| Entrega 6 · Nuvem | 15% |
+| Repositório e histórico de commits | 10% |
 
-## Como interpretar
+## Julgamento de cada entrega
 
-### Coerência
+Cada entrega é julgada pelos quatro aspectos da lista abaixo, aplicados aos arquivos descritos em [Entregas por aula](incrementos.md).
 
-Contexto, capacidades, limites, diagramas, contratos e implantação contam a mesma história. Mudanças entre incrementos são refletidas nos artefatos relacionados e não deixam versões incompatíveis sem explicação.
+- **Artefatos:** todos os arquivos da entrega existem e respondem à pergunta da aula com os dados do [contexto de comércio eletrônico](contexto-comercio-eletronico.md).
+- **Decisão:** o ADR compara alternativas reais pelas mesmas forças e registra consequências favoráveis e desfavoráveis. O ADR também cita o caso real do módulo e define o gatilho de revisão.
+- **Prova de conceito:** a POC executa com os comandos do README e a saída registrada em `evidencia.md` corresponde ao cenário pedido.
+- **Coerência:** os nomes de capacidades, serviços e eventos são os mesmos das entregas anteriores. As decisões revistas aparecem como ADR novo.
 
-### Decisões e trade-offs
+## Julgamento do repositório
 
-As escolhas partem de forças e cenários de qualidade, com alternativas reais e consequências favoráveis e desfavoráveis. ADRs registram suposições, riscos aceitos e gatilhos de revisão.
+O histórico do repositório é julgado pelos quatro aspectos da lista abaixo.
 
-### Contratos e integrações
+- Cada artefato listado nas entregas tem pelo menos um commit próprio com mensagem no formato da página [Repositório e commits no GitHub](repositorio-github.md).
+- As tags `entrega-1` a `entrega-6` e a tag `entrega-final` existem no GitHub.
+- O `README.md` da raiz e o índice `adr/README.md` estão atualizados com as seis entregas.
+- O repositório é público e não contém segredos, dependências instaladas nem arquivos de compilação.
 
-APIs e integrações com plano de saúde, operadora e laboratório preservam significado, identidade, erros, idempotência, correlação e evolução. Exemplos e testes sustentam o comportamento declarado.
+## Escala de julgamento
 
-### Dados e eventos
+- **Atende plenamente:** a ligação entre contexto, decisão, consequência e evidência está explícita e consistente.
+- **Atende parcialmente:** a decisão aparece sem a ligação com o contexto, sem a consequência ou sem verificação suficiente.
+- **Ainda não atende:** o artefato está ausente, isolado ou contradiz outra entrega sem um ADR que explique a mudança.
 
-Propriedade, acesso, consistência, retenção e reconciliação são explícitos. Eventos representam fatos, têm produtores e consumidores conhecidos e tratam repetição, ordenação e falha.
-
-### Governança e operação
-
-Políticas podem ser aplicadas e verificadas. Logs, métricas, rastros, alertas, modos degradados e procedimentos de recuperação respondem aos cenários priorizados.
-
-### Clareza e evidências
-
-A entrega pode ser compreendida por alguém que não participou do grupo. Evidências são reproduzíveis, ligadas a decisões e honestas sobre limitações.
-
-## Escala comum de julgamento
-
-- **Atende plenamente:** a relação entre contexto, decisão, consequência e evidência está explícita e consistente.
-- **Atende parcialmente:** a decisão aparece, mas faltam conexão, consequência ou verificação suficiente.
-- **Ainda não atende:** há afirmação ou artefato isolado sem justificativa verificável, ou existem contradições relevantes.
-
-Use essa escala em cada critério e registre a evidência que sustenta o julgamento. A qualidade visual ajuda a leitura, mas não substitui conteúdo arquitetural coerente.
+A qualidade visual dos diagramas ajuda a leitura do repositório. O julgamento é definido pelo conteúdo arquitetural e pela evidência que o sustenta.

@@ -97,14 +97,17 @@ nav:
       - Exercícios: modulo-6-nuvem/exercicios.md
       - Síntese e referências: modulo-6-nuvem/sintese-e-referencias.md
   - Projeto integrador:
-      - Visão geral: projeto-integrador/index.md
-      - Contexto hospitalar: projeto-integrador/contexto-hospitalar.md
-      - Seis incrementos: projeto-integrador/incrementos.md
+      - Enunciado: projeto-integrador/index.md
+      - Contexto de comércio eletrônico: projeto-integrador/contexto-comercio-eletronico.md
+      - Entregas por aula: projeto-integrador/incrementos.md
+      - Repositório e commits no GitHub: projeto-integrador/repositorio-github.md
+      - Mapa de cobertura da disciplina: projeto-integrador/cobertura-da-disciplina.md
       - Modelos de entrega: projeto-integrador/modelos-de-entrega.md
       - Critérios de avaliação: projeto-integrador/criterios-de-avaliacao.md
       - Template de ADR: referencia/template-adr.md
   - Referência:
       - Glossário: referencia/glossario.md
+      - Caso hospitalar dos módulos: referencia/caso-hospitalar.md
       - Como ler uma arquitetura: referencia/como-ler-uma-arquitetura.md
       - Como ler um caso público: referencia/como-ler-um-caso-publico.md
       - Atributos de qualidade: referencia/atributos-de-qualidade.md

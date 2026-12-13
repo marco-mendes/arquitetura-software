@@ -56,4 +56,4 @@ Ao concluir o percurso, você será capaz de:
 
 As entregas do encontro são o `openapi.yaml` validado, a execução no Bruno, os testes de contrato e o `ADR-002`. O conjunto permite comparar a intenção, a implementação e a perspectiva do consumidor.
 
-O [incremento 2 do projeto integrador](../projeto-integrador/incrementos.md#incremento-2-contratos-de-apis-e-integracoes-externas) reutiliza essas evidências. Consulte o [contexto hospitalar](../projeto-integrador/contexto-hospitalar.md) para preservar as fronteiras e o [template de ADR](../referencia/template-adr.md) para registrar a decisão.
+A [entrega 2 do projeto integrador](../projeto-integrador/incrementos.md#entrega-2) pede as mesmas evidências para a API de Pedidos da Loja Aurora. Consulte o [caso hospitalar](../referencia/caso-hospitalar.md) para preservar as fronteiras e o [template de ADR](../referencia/template-adr.md) para registrar a decisão.

@@ -9,7 +9,7 @@ A Taxonomia de Bloom organiza atividades por operação cognitiva. Ela não é u
 | Aplicar | executar, usar, demonstrar | Executar uma verificação de contrato em cenário delimitado |
 | Analisar | comparar, decompor, relacionar | Comparar evidências de duas alternativas arquiteturais |
 | Avaliar | recomendar, justificar, priorizar | Recomendar uma alternativa usando critérios ensinados |
-| Criar | projetar, combinar, elaborar | Elaborar um incremento coerente do projeto hospitalar |
+| Criar | projetar, combinar, elaborar | Elaborar uma entrega coerente do projeto integrador |
 
 ## Como as atividades são construídas
 

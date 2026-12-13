@@ -1,22 +1,24 @@
 # Modelos de entrega
 
-Use estes modelos para manter rastreabilidade entre encontros. Cada item novo deve apontar para o contexto que o motivou e para a evidência que permite revisá-lo. Diagramas sem explicação e escolhas sem alternativas não formam uma decisão arquitetural completa.
+Os modelos desta página mantêm as entregas da Loja Aurora comparáveis entre si. Cada artefato novo aponta para a restrição do [contexto de comércio eletrônico](contexto-comercio-eletronico.md) que o motivou e para a evidência que permite revisá-lo.
 
-## Cabeçalho da baseline
+## README de cada entrega
+
+O `README.md` da pasta de cada entrega começa com o bloco abaixo.
 
 ```text
-Versão da baseline:
-Incremento:
-Data:
-Responsáveis:
-Mudanças desde a versão anterior:
-Artefatos substituídos:
-Riscos e suposições em aberto:
+Entrega:
+Pergunta da aula:
+Artefatos desta pasta:
+ADR registrado:
+Decisões anteriores revistas:
+Suposições adotadas:
+Como executar a POC:
 ```
 
 ## Registro de decisão
 
-Adote o [template de ADR](../referencia/template-adr.md) e mantenha um índice com estado, decisão, artefatos afetados e ADR substituto, quando houver. Uma decisão deve comparar alternativas pelas mesmas forças e declarar consequências favoráveis e desfavoráveis.
+Use o [template de ADR](../referencia/template-adr.md) e mantenha o índice `adr/README.md` com o estado, a decisão, os artefatos afetados e o ADR substituto quando houver. Uma decisão compara as alternativas pelas mesmas forças e declara consequências favoráveis e desfavoráveis.
 
 ```text
 Identificador e título:
@@ -24,15 +26,16 @@ Contexto e forças:
 Alternativas comparadas:
 Decisão e justificativa:
 Consequências:
+Caso real citado:
 Evidências:
 Gatilho de revisão:
 ```
 
-Consulte o [catálogo de padrões](../referencia/catalogo-de-padroes.md) para reconhecer opções, sem usar o nome de um padrão como justificativa suficiente.
+O [catálogo de padrões](../referencia/catalogo-de-padroes.md) ajuda a reconhecer as opções. A justificativa de cada decisão usa as forças do caso, porque o nome de um padrão sozinho não justifica a escolha.
 
 ## Cenário de atributo de qualidade
 
-A estrutura detalhada aparece em [atributos de qualidade](../referencia/atributos-de-qualidade.md).
+A estrutura detalhada de um cenário está em [atributos de qualidade](../referencia/atributos-de-qualidade.md).
 
 ```text
 Atributo:
@@ -45,7 +48,7 @@ Medida da resposta:
 Evidência que será coletada:
 ```
 
-Prefira medidas observáveis. “A solução deve ser rápida” não informa carga, ambiente, resposta nem limite aceitável.
+Um cenário útil tem medida observável. A frase "o fechamento de pedido deve ser rápido" não informa carga, ambiente nem limite aceitável, enquanto "120 pedidos por minuto com 95% das respostas abaixo de 800 ms" informa os três.
 
 ## Contrato de integração
 
@@ -62,36 +65,49 @@ Compatibilidade e evolução:
 Exemplos e teste de contrato:
 ```
 
-O contrato deve distinguir erro de negócio, indisponibilidade temporária e mensagem inválida. Não inclua dados protegidos apenas por conveniência.
+O contrato distingue erro de negócio, indisponibilidade temporária e mensagem inválida. Dados pessoais do cliente entram no contrato somente quando o consumidor precisa deles para cumprir a responsabilidade dele.
+
+## Contrato de evento
+
+```text
+Nome e versão do evento:
+Fato que o evento registra:
+Produtor:
+Consumidores:
+Chave de partição:
+Campos e significado:
+Identificador para idempotência:
+Regra de compatibilidade da próxima versão:
+Destino da mensagem que falha:
+```
 
 ## Quadro de dados e eventos
 
 | Informação ou evento | Responsável | Quem pode usar | Consistência necessária | Retenção ou descarte | Recuperação e reconciliação |
 | --- | --- | --- | --- | --- | --- |
-| Exemplo preenchido pela equipe | Capacidade responsável | Participantes autorizados | Justificativa do nível escolhido | Regra adotada | Processo observável |
+| Reserva de estoque | Estoque | Pedidos | Imediata para a última unidade | Descartada após confirmação ou cancelamento | Liberação pela compensação da SAGA |
 
 ## Evidência reproduzível
 
-Use as ferramentas apropriadas listadas no [guia de ferramentas](../referencia/guia-de-ferramentas.md), sempre relacionando execução e decisão.
+O arquivo `evidencia.md` de cada POC segue o modelo abaixo. As ferramentas sugeridas estão no [guia de ferramentas](../referencia/guia-de-ferramentas.md).
 
 ```text
 Decisão ou cenário verificado:
-Ambiente e pré-requisitos:
-Comando ou procedimento:
+Linguagem e versão:
+Comandos de execução:
 Entrada controlada:
 Resultado esperado:
 Resultado observado:
-Local dos registros, métricas ou rastros:
 Limitações da evidência:
 ```
 
-Uma captura isolada pode ilustrar o resultado, mas a entrega precisa permitir que outra pessoa repita a verificação.
+Uma captura de tela pode ilustrar o resultado. A evidência principal é o texto da saída do programa colado no arquivo, que permite a outra pessoa repetir a verificação e comparar as saídas.
 
 ## Lista de consistência antes da entrega
 
-- Os nomes de capacidades, atores e estados são iguais entre texto, contrato e diagrama.
-- Cada ADR aponta para forças do contexto e para artefatos afetados.
-- Dados e eventos têm responsável e regras de acesso explícitos.
+- Os nomes de capacidades, atores e estados são iguais no texto, no contrato e no diagrama.
+- Cada ADR aponta para restrições do contexto e para os artefatos afetados.
+- Dados e eventos têm responsável e regras de acesso explícitas.
 - Falhas externas têm estado observável, recuperação e correlação.
-- Evidências indicam procedimento, resultado esperado e limitação.
-- Mudanças em decisões anteriores aparecem no histórico da baseline.
+- Cada POC executa com os comandos do README e guarda a saída em `evidencia.md`.
+- Mudanças em decisões anteriores aparecem como ADR novo no índice `adr/README.md`.
