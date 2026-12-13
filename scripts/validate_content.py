@@ -43,6 +43,7 @@ _PLACEHOLDER = re.compile(r"\b(?:TODO|TBD|PLACEHOLDER|PREENCHER)\b", re.IGNORECA
 _ASSESSMENT_VOCABULARY = re.compile(
     r"\brubricas?\b|\bpontua(?:ção|cao)\b|\bpontos?\b", re.IGNORECASE
 )
+_ACTIVITY_VALUE = re.compile(r"\bvale \d+ pontos\b", re.IGNORECASE)
 _ACCESS_CLASSIFICATION = re.compile(
     r"\b(?:cart(?:ão|ao)|cr[eé]dito|cobran(?:ça|ca))\b"
 )
@@ -630,7 +631,11 @@ def validate_document(path: Path, docs_root: Path) -> list[str]:
     errors: list[str] = []
     if _PLACEHOLDER.search(text):
         errors.append(f"{location}: marcador provisório")
-    if _ASSESSMENT_VOCABULARY.search(text):
+    vocabulary_text = text
+    if path.resolve() == (docs_root / "index.md").resolve():
+        # A página inicial declara o valor da atividade avaliativa ("vale 40 pontos").
+        vocabulary_text = _ACTIVITY_VALUE.sub("", text)
+    if _ASSESSMENT_VOCABULARY.search(vocabulary_text):
         errors.append(f"{location}: vocabulário público proibido")
     errors.extend(_access_classification_errors(text, location, path))
     errors.extend(_validate_links_and_figures(path, docs_root, text))

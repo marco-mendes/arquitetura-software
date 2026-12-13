@@ -16,3 +16,7 @@ Este site organiza a disciplina de pós-graduação de 24 horas em seis encontro
 4. **Governança** — tornar decisões arquiteturais explícitas, rastreáveis e evolutivas.
 5. **Eventos** — projetar colaboração assíncrona com padrões orientados por eventos.
 6. **Nuvem** — relacionar atributos de qualidade a decisões de infraestrutura e operação.
+
+## Atividade avaliativa
+
+O [projeto integrador](projeto-integrador/index.md) é o trabalho final da disciplina e vale 40 pontos. O trabalho é individual e reúne em um repositório público do GitHub a arquitetura do backend da Loja Aurora, com um documento em sete partes, seis ADRs e três provas de conceito.

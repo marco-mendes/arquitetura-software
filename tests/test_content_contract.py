@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -75,6 +76,9 @@ class ContentContractTest(unittest.TestCase):
             if path.relative_to(DOCS).parts[0] == "superpowers":
                 continue
             text = path.read_text(encoding="utf-8").casefold()
+            if path == DOCS / "index.md":
+                # A página inicial declara o valor da atividade avaliativa.
+                text = re.sub(r"\bvale \d+ pontos\b", "", text)
             self.assertNotRegex(
                 text,
                 r"\brubricas?\b|\bpontua(?:ção|cao)\b|\b\d+\s+pontos?\b",

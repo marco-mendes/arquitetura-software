@@ -113,6 +113,20 @@ class IntegrativeProjectTest(unittest.TestCase):
             published = (ROOT / "docs/assets/images" / f"{name}.svg").read_text(encoding="utf-8")
             self.assertEqual(figure.svg(), published, name)
 
+    def test_home_page_declares_the_graded_activity(self):
+        import sys
+
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import validate_content
+
+        docs = ROOT / "docs"
+        text = (docs / "index.md").read_text(encoding="utf-8")
+        self.assertIn("## Atividade avaliativa", text)
+        self.assertIn("(projeto-integrador/index.md)", text)
+        self.assertIn("vale 40 pontos", text)
+        self.assertEqual([], validate_content.validate_document(docs / "index.md", docs))
+        self.assertTrue(validate_content._ASSESSMENT_VOCABULARY.search("vale 40 pontos"))
+
     def test_base_workspace_declares_runtime_and_development_dependencies(self):
         config = tomllib.loads((LAB / "pyproject.toml").read_text(encoding="utf-8"))
         project = config["project"]
