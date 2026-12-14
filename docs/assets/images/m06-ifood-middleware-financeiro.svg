@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+  <title id="title">A decomposição do middleware financeiro do iFood em três domínios</title>
+  <desc id="desc">A figura tem duas faixas. Na faixa de cima, antes, a aplicação Digital by You concentra os processos financeiros sobre um banco único, e a anotação em vermelho indica componentes acoplados. No passo 1, uma seta para baixo marcada como event storming leva à faixa de baixo, depois. Nela, o barramento de eventos, em destaque, alimenta no passo 2 três serviços de domínio, dados mestres, provisionamento e requisição, cada um com banco próprio. No passo 3, o evento que falha segue do barramento para a fila de mensagens mortas, que o guarda para reprocessamento.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+
+  <text class="zone" x="30" y="38">ANTES</text>
+  <rect x="200" y="62" width="280" height="90" rx="12" class="card"/>
+  <text class="t" x="340" y="100" text-anchor="middle">Digital by You</text>
+  <text class="d" x="340" y="124" text-anchor="middle">processos financeiros</text>
+  <rect x="620" y="62" width="280" height="90" rx="12" class="card"/>
+  <text class="t" x="760" y="100" text-anchor="middle">Banco único</text>
+  <text class="d" x="760" y="124" text-anchor="middle">compartilhado</text>
+  <line x1="482" y1="107" x2="618" y2="107" stroke="#16243A" stroke-width="2.5"/>
+  <text class="no" x="550" y="178" text-anchor="middle">componentes acoplados</text>
+
+  <line x1="20" y1="230" x2="1080" y2="230" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="550" y1="190" x2="550" y2="284" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="550" cy="232" r="13" fill="#16243A"/><text class="n" x="550" y="237" text-anchor="middle">1</text>
+  <text class="t" x="572" y="262">event storming</text>
+
+  <text class="zone" x="30" y="258">DEPOIS</text>
+  <rect x="400" y="290" width="300" height="80" rx="16" fill="#2A8A9B"/>
+  <text class="w" x="550" y="326" text-anchor="middle">Barramento de eventos</text>
+  <text class="wd" x="550" y="350" text-anchor="middle">liga os três domínios</text>
+
+  <rect x="790" y="290" width="270" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2"/>
+  <text class="t" x="925" y="324" text-anchor="middle">Fila de mensagens mortas</text>
+  <text class="d" x="925" y="348" text-anchor="middle">guarda para reprocessamento</text>
+  <line x1="702" y1="330" x2="784" y2="330" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <circle cx="743" cy="330" r="13" fill="#16243A"/><text class="n" x="743" y="335" text-anchor="middle">3</text>
+  <text class="no" x="743" y="362" text-anchor="middle">falha</text>
+
+  <rect x="60" y="480" width="280" height="100" rx="12" class="card"/>
+  <text class="t" x="200" y="520" text-anchor="middle">Dados mestres</text>
+  <text class="d" x="200" y="546" text-anchor="middle">banco próprio</text>
+  <rect x="410" y="480" width="280" height="100" rx="12" class="card"/>
+  <text class="t" x="550" y="520" text-anchor="middle">Provisionamento</text>
+  <text class="d" x="550" y="546" text-anchor="middle">banco próprio</text>
+  <rect x="760" y="480" width="280" height="100" rx="12" class="card"/>
+  <text class="t" x="900" y="520" text-anchor="middle">Requisição</text>
+  <text class="d" x="900" y="546" text-anchor="middle">banco próprio</text>
+  <path d="M550 372 V420 H200 V474" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M550 372 V474" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M550 420 H900 V474" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="550" cy="396" r="13" fill="#16243A"/><text class="n" x="550" y="401" text-anchor="middle">2</text>
+</svg>

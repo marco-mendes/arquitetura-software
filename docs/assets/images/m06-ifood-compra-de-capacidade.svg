@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+  <title id="title">O mix de compra de capacidade do iFood no pico de 2018</title>
+  <desc id="desc">A figura tem três faixas. Na faixa de demanda e capacidade, a demanda com dois picos diários, no almoço e no jantar, leva no passo 1 à capacidade de pico, em destaque, com mais de 500 instâncias EC2. No passo 2, a capacidade se reparte em três formas de compra na faixa do meio: cerca de 25% em instâncias reservadas, que formam a base contratada com desconto, cerca de 60% em instâncias spot, que usam capacidade ociosa do provedor a preço menor, e o restante sob demanda, como folga sem compromisso. Na faixa de retomada, o passo 3 mostra a AWS retomando a instância spot com aviso de dois minutos, anotado em vermelho, e o orquestrador removendo a réplica afetada. No passo 4, uma seta tracejada de volta indica que o orquestrador recria a réplica em outra instância spot.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <text class="zone" x="30" y="38">DEMANDA E CAPACIDADE</text>
+  <rect x="60" y="62" width="270" height="80" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text class="t" x="195" y="95" text-anchor="middle">Demanda</text>
+  <text class="d" x="195" y="119" text-anchor="middle">dois picos: almoço e jantar</text>
+  <rect x="420" y="57" width="300" height="90" rx="16" fill="#2A8A9B"/>
+  <text class="w" x="570" y="95" text-anchor="middle">Capacidade de pico</text>
+  <text class="wd" x="570" y="120" text-anchor="middle">mais de 500 instâncias EC2</text>
+  <line x1="332" y1="102" x2="414" y2="102" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="366" cy="102" r="13" fill="#16243A"/><text class="n" x="366" y="107" text-anchor="middle">1</text>
+
+  <line x1="20" y1="180" x2="1080" y2="180" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text class="zone" x="30" y="208">FORMA DE COMPRA</text>
+  <rect x="60" y="250" width="280" height="100" rx="12" class="card"/>
+  <text class="t" x="200" y="282" text-anchor="middle">Reservadas</text>
+  <text class="ok" x="200" y="306" text-anchor="middle">cerca de 25%</text>
+  <text class="d" x="200" y="330" text-anchor="middle">base contratada com desconto</text>
+  <rect x="410" y="250" width="280" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text class="t" x="550" y="282" text-anchor="middle">Spot</text>
+  <text class="ok" x="550" y="306" text-anchor="middle">cerca de 60%</text>
+  <text class="d" x="550" y="330" text-anchor="middle">capacidade ociosa, preço menor</text>
+  <rect x="760" y="250" width="280" height="100" rx="12" class="card"/>
+  <text class="t" x="900" y="282" text-anchor="middle">Sob demanda</text>
+  <text class="ok" x="900" y="306" text-anchor="middle">o restante</text>
+  <text class="d" x="900" y="330" text-anchor="middle">folga sem compromisso</text>
+  <path d="M570 149 V196 H200 V244" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M570 149 V244" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M570 196 H900 V244" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="570" cy="166" r="13" fill="#16243A"/><text class="n" x="570" y="171" text-anchor="middle">2</text>
+
+  <line x1="20" y1="380" x2="1080" y2="380" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text class="zone" x="30" y="408">RETOMADA DO SPOT</text>
+  <rect x="410" y="480" width="280" height="90" rx="12" class="card"/>
+  <text class="t" x="550" y="516" text-anchor="middle">Orquestrador</text>
+  <text class="d" x="550" y="540" text-anchor="middle">remove e recria a réplica</text>
+  <line x1="510" y1="352" x2="510" y2="474" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="510" cy="420" r="13" fill="#16243A"/><text class="n" x="510" y="425" text-anchor="middle">3</text>
+  <text class="no" x="495" y="452" text-anchor="end">AWS retoma com aviso de 2 minutos</text>
+  <line x1="590" y1="476" x2="590" y2="356" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="590" cy="420" r="13" fill="#2A8A9B"/><text class="n" x="590" y="425" text-anchor="middle">4</text>
+  <text class="ok" x="607" y="452">réplica recriada em outra instância</text>
+</svg>

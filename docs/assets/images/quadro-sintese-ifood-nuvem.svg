@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" width="1672" height="941" role="img" aria-labelledby="title desc">
+  <title id="title">Quadro-síntese do caso iFood na nuvem</title>
+  <desc id="desc">Quadro com três painéis lado a lado. O primeiro painel, Migração em quatro etapas, mostra a trajetória da central telefônica para um data center e depois para a AWS, com as etapas na ordem em que ocorreram: e-mail, filas e mensagens, microsserviços migrados um a um e o restante movido de uma vez. O segundo painel, Compra de capacidade em 2018, mostra mais de 500 instâncias EC2 no pico, repartidas em uma barra com cerca de 25% de instâncias reservadas para a base contratada, cerca de 60% de instâncias spot em destaque, que usam capacidade ociosa do provedor, e cerca de 15% sob demanda para a folga. Um alerta em vermelho indica que a AWS retoma a instância spot com aviso de dois minutos e que o orquestrador recria a réplica em outra máquina. O terceiro painel, Depois de 2018, lista três movimentos: Kubernetes com custo 40% menor, streaming com cerca de 2.000 microsserviços e 8 a 10 bilhões de eventos por dia, e a decomposição do sistema financeiro em três domínios em 2023, com tempo médio de recuperação 90% menor. O rodapé informa que a capacidade acompanha a demanda e por isso o custo de infraestrutura pode ser medido por pedido.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #425466; font: 400 27px Arial, sans-serif; }
+      .ph { fill: #FFFFFF; font: 700 26px Arial, sans-serif; letter-spacing: 0.6px; }
+      .lb { fill: #16243A; font: 700 25px Arial, sans-serif; }
+      .ld { fill: #425466; font: 400 22px Arial, sans-serif; }
+      .bw { fill: #FFFFFF; font: 700 24px Arial, sans-serif; }
+      .bn { fill: #16243A; font: 700 24px Arial, sans-serif; }
+      .pn { fill: #FFFFFF; font: 700 22px Arial, sans-serif; }
+      .big { fill: #16243A; font: 900 76px 'Arial Black', Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 23px Arial, sans-serif; }
+      .ft { fill: #425466; font: 400 24px Arial, sans-serif; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text class="h1" x="836" y="92" text-anchor="middle">IFOOD NA NUVEM</text>
+  <text class="sub" x="836" y="138" text-anchor="middle">Da central telefônica de 2011 aos 7,7 milhões de pedidos em um único dia de 2026</text>
+
+  <!-- Painel 1: migração -->
+  <rect x="40" y="180" width="500" height="660" rx="18" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="2"/>
+  <path d="M58 180 H522 A18 18 0 0 1 540 198 V250 H40 V198 A18 18 0 0 1 58 180 Z" fill="#16243A"/>
+  <text class="ph" x="290" y="224" text-anchor="middle">MIGRAÇÃO EM QUATRO ETAPAS</text>
+  <circle cx="290" cy="330" r="62" fill="#E8F6F8"/>
+  <g fill="none" stroke="#16243A" stroke-width="4">
+    <rect x="258" y="296" width="64" height="18" rx="3"/>
+    <rect x="258" y="321" width="64" height="18" rx="3"/>
+    <rect x="258" y="346" width="64" height="18" rx="3"/>
+  </g>
+  <g fill="#2A8A9B"><circle cx="270" cy="305" r="3.5"/><circle cx="270" cy="330" r="3.5"/><circle cx="270" cy="355" r="3.5"/></g>
+  <text class="ld" x="290" y="432" text-anchor="middle">Central telefônica, data center e AWS</text>
+  <line x1="80" y1="460" x2="500" y2="460" stroke="#D5E3EA" stroke-width="1.5"/>
+  <g>
+    <circle cx="100" cy="510" r="22" fill="#16243A"/><text class="pn" x="100" y="518" text-anchor="middle">1</text>
+    <text class="lb" x="140" y="519">E-mail</text>
+    <circle cx="100" cy="590" r="22" fill="#16243A"/><text class="pn" x="100" y="598" text-anchor="middle">2</text>
+    <text class="lb" x="140" y="599">Filas e mensagens</text>
+    <circle cx="100" cy="670" r="22" fill="#16243A"/><text class="pn" x="100" y="678" text-anchor="middle">3</text>
+    <text class="lb" x="140" y="679">Microsserviços, um a um</text>
+    <circle cx="100" cy="750" r="22" fill="#16243A"/><text class="pn" x="100" y="758" text-anchor="middle">4</text>
+    <text class="lb" x="140" y="759">Restante, de uma vez</text>
+  </g>
+  <g stroke="#D5E3EA" stroke-width="3"><line x1="100" y1="533" x2="100" y2="567"/><line x1="100" y1="613" x2="100" y2="647"/><line x1="100" y1="693" x2="100" y2="727"/></g>
+  <text class="ld" x="290" y="815" text-anchor="middle">A ordem segue do menor risco ao monolito</text>
+
+  <!-- Painel 2: compra de capacidade -->
+  <rect x="586" y="180" width="500" height="660" rx="18" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="2"/>
+  <path d="M604 180 H1068 A18 18 0 0 1 1086 198 V250 H586 V198 A18 18 0 0 1 604 180 Z" fill="#2A8A9B"/>
+  <text class="ph" x="836" y="224" text-anchor="middle">COMPRA DE CAPACIDADE EM 2018</text>
+  <text class="big" x="836" y="345" text-anchor="middle">500+</text>
+  <text class="ld" x="836" y="384" text-anchor="middle">instâncias EC2 no pico</text>
+  <rect x="616" y="414" width="110" height="64" fill="#16243A"/>
+  <rect x="726" y="414" width="264" height="64" fill="#F2B84B"/>
+  <rect x="990" y="414" width="66" height="64" fill="#5FC0D1"/>
+  <rect x="616" y="414" width="440" height="64" rx="4" fill="none" stroke="#16243A" stroke-width="2"/>
+  <text class="bw" x="671" y="454" text-anchor="middle">25%</text>
+  <text class="bn" x="858" y="454" text-anchor="middle">60%</text>
+  <text class="bn" x="1023" y="454" text-anchor="middle">15%</text>
+  <rect x="626" y="512" width="22" height="22" fill="#16243A"/>
+  <text class="ld" x="662" y="531"><tspan font-weight="700" fill="#16243A">Reservadas:</tspan> base contratada</text>
+  <rect x="626" y="556" width="22" height="22" fill="#F2B84B" stroke="#16243A" stroke-width="1.5"/>
+  <text class="ld" x="662" y="575"><tspan font-weight="700" fill="#16243A">Spot:</tspan> capacidade ociosa</text>
+  <rect x="626" y="600" width="22" height="22" fill="#5FC0D1"/>
+  <text class="ld" x="662" y="619"><tspan font-weight="700" fill="#16243A">Sob demanda:</tspan> folga</text>
+  <rect x="616" y="660" width="440" height="148" rx="14" fill="#FFFFFF" stroke="#B3261E" stroke-width="3"/>
+  <text class="no" x="836" y="702" text-anchor="middle">A AWS retoma o spot</text>
+  <text class="no" x="836" y="734" text-anchor="middle">com aviso de 2 minutos</text>
+  <text class="ld" x="836" y="780" text-anchor="middle">O orquestrador recria a réplica</text>
+
+  <!-- Painel 3: depois de 2018 -->
+  <rect x="1132" y="180" width="500" height="660" rx="18" fill="#FFFFFF" stroke="#D5E3EA" stroke-width="2"/>
+  <path d="M1150 180 H1614 A18 18 0 0 1 1632 198 V250 H1132 V198 A18 18 0 0 1 1150 180 Z" fill="#254DB8"/>
+  <text class="ph" x="1382" y="224" text-anchor="middle">DEPOIS DE 2018</text>
+
+  <circle cx="1210" cy="335" r="48" fill="#E8F6F8"/>
+  <g fill="none" stroke="#254DB8" stroke-width="4">
+    <rect x="1184" y="318" width="24" height="18"/><rect x="1212" y="318" width="24" height="18"/>
+    <rect x="1198" y="340" width="24" height="18"/>
+  </g>
+  <text class="lb" x="1280" y="318">Kubernetes</text>
+  <text class="ld" x="1280" y="350">custo 40% menor</text>
+  <text class="ld" x="1280" y="378">contêiner como unidade</text>
+
+  <line x1="1172" y1="420" x2="1592" y2="420" stroke="#D5E3EA" stroke-width="1.5"/>
+
+  <circle cx="1210" cy="510" r="48" fill="#E8F6F8"/>
+  <g stroke="#254DB8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1184 490 H1226 M1218 482 L1226 490 L1218 498"/>
+    <path d="M1184 510 H1236 M1228 502 L1236 510 L1228 518"/>
+    <path d="M1184 530 H1226 M1218 522 L1226 530 L1218 538"/>
+  </g>
+  <text class="lb" x="1280" y="490">Streaming</text>
+  <text class="ld" x="1280" y="522">2.000 microsserviços</text>
+  <text class="ld" x="1280" y="550">8 a 10 bilhões de eventos</text>
+  <text class="ld" x="1280" y="578">por dia</text>
+
+  <line x1="1172" y1="615" x2="1592" y2="615" stroke="#D5E3EA" stroke-width="1.5"/>
+
+  <circle cx="1210" cy="705" r="48" fill="#E8F6F8"/>
+  <g fill="none" stroke="#254DB8" stroke-width="4">
+    <rect x="1186" y="682" width="48" height="12" rx="2"/>
+    <rect x="1186" y="700" width="48" height="12" rx="2"/>
+    <rect x="1186" y="718" width="48" height="12" rx="2"/>
+  </g>
+  <text class="lb" x="1280" y="685">Financeiro, 2023</text>
+  <text class="ld" x="1280" y="717">três domínios</text>
+  <text class="ld" x="1280" y="745">recuperação 90% mais</text>
+  <text class="ld" x="1280" y="773">rápida</text>
+
+  <text class="ft" x="836" y="895" text-anchor="middle">A capacidade acompanha a demanda, por isso o custo de infraestrutura pode ser medido por pedido.</text>
+</svg>

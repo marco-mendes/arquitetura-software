@@ -2,6 +2,14 @@
 
 No sábado, 7 de março de 2026, o iFood registrou mais de 7,7 milhões de pedidos em um único dia. No fim de semana inteiro foram 22,2 milhões de pedidos, cerca de 5,1 mil transações por minuto, com mais de 200 mil entregadores ativos ao mesmo tempo, segundo o [comunicado da própria empresa](https://institucional.ifood.com.br/noticias/ifood-bateu-recorde-de-vendas/).
 
+![Quadro-síntese do caso iFood em três painéis que mostram a migração em quatro etapas, a compra de capacidade no pico de 2018 e os movimentos posteriores a 2018.](../assets/images/quadro-sintese-ifood-nuvem.svg)
+
+*Figura 1 — Quadro-síntese do caso iFood na nuvem. Fonte: curso.*
+
+**Leitura textual da figura:** o painel da esquerda mostra as quatro etapas da migração para a AWS na ordem em que ocorreram.
+O painel central reparte as mais de 500 instâncias EC2 do pico de 2018 em cerca de 25% reservadas, cerca de 60% spot e o restante sob demanda, com o alerta do aviso de dois minutos antes da retomada do spot.
+O painel da direita lista a adoção de Kubernetes com custo 40% menor, a integração por streaming e a decomposição do sistema financeiro em três domínios em 2023.
+
 Em 2011, quinze anos antes, a tecnologia da empresa se resumia a telefone e fax. Este caso descreve, pelo lado técnico, a evolução da infraestrutura entre essas duas datas.
 
 ## De onde vem cada número deste caso
@@ -48,21 +56,14 @@ A **instância sob demanda** é a capacidade avulsa, mais cara por hora e sem co
 
 A **instância spot** é capacidade ociosa do provedor, vendida com desconto grande e com uma condição dura: a AWS pode retomá-la a qualquer momento. A [documentação do EC2 sobre avisos de interrupção](https://docs.aws.amazon.com/pt_br/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html) define o prazo: *"um aviso emitido dois minutos antes de a Amazon EC2 parar ou encerrar a sua instância spot"*, entregue como evento do EventBridge e como item nos metadados da instância. Rodar 60% do pico sobre capacidade que pode sumir em dois minutos é a decisão mais interessante do caso.
 
-```mermaid
-flowchart TB
-    D[Demanda com dois picos diários: almoço e jantar] --> C[Mais de 500 instâncias EC2 no pico]
-    C --> R[Cerca de 25% reservadas: base contratada com desconto]
-    C --> S[Cerca de 60% spot: capacidade ociosa da AWS, preço menor]
-    C --> O[Restante sob demanda: folga sem compromisso]
-    S -->|aviso de retomada em 2 minutos| K[Orquestrador remove a réplica e recria em outra instância]
-    K --> S
-```
+![Diagrama em três faixas que liga a demanda com dois picos diários à capacidade de pico, reparte essa capacidade em três formas de compra e mostra o orquestrador recriando a réplica quando a AWS retoma uma instância spot.](../assets/images/m06-ifood-compra-de-capacidade.svg)
 
-**Texto alternativo:** a demanda com dois picos diários leva a mais de 500 instâncias EC2 no pico, repartidas em cerca de 25% reservadas, cerca de 60% spot e o restante sob demanda, com as instâncias spot podendo ser retomadas em dois minutos e as réplicas recriadas em outra instância pelo orquestrador.
+*Figura 2 — O mix de compra de capacidade do iFood no pico de 2018. Fonte: curso, a partir do estudo de caso em vídeo publicado pela AWS em 31 de julho de 2018.*
 
-*Figura 1 — O mix de compra de capacidade do iFood no pico de 2018. Fonte: curso, a partir do estudo de caso em vídeo publicado pela AWS em 31 de julho de 2018.*
-
-**Leitura textual da figura:** o desenho parte da demanda, que tem dois picos por dia, no almoço e no jantar, e chega à capacidade de pico de mais de 500 instâncias EC2. Dessa capacidade saem três ramos, um para cada forma de compra: cerca de um quarto em instâncias reservadas, que formam a base contratada com desconto, cerca de três quintos em instâncias spot, que usam capacidade ociosa do provedor a preço menor, e o restante sob demanda, como folga sem compromisso. Do ramo spot sai uma seta indicando a retomada da instância pelo provedor com dois minutos de aviso, que leva ao orquestrador. Ele remove a réplica afetada e a recria em outra instância, e uma seta de volta ao ramo spot fecha o ciclo, mostrando que a interrupção faz parte da operação normal.
+**Leitura textual da figura:** no passo 1 a demanda com dois picos por dia define a capacidade de pico de mais de 500 instâncias EC2.
+No passo 2 essa capacidade se reparte em cerca de 25% de instâncias reservadas para a base contratada com desconto, cerca de 60% de instâncias spot sobre capacidade ociosa do provedor e o restante sob demanda como folga sem compromisso.
+No passo 3 a AWS retoma uma instância spot com aviso de dois minutos e o orquestrador remove a réplica afetada.
+No passo 4 o orquestrador recria a réplica em outra instância, o que mostra que a interrupção faz parte da operação normal.
 
 Spot só funciona sob três condições, todas estudadas neste módulo. A aplicação precisa ser **sem estado**, porque a instância que some leva junto o que estava na memória dela. Precisa existir um **orquestrador** que perceba a perda e recrie a réplica em outro lugar sem intervenção humana. E a **capacidade precisa ser folgada**, com réplicas suficientes para que a saída de uma parcela não derrube o serviço enquanto a reposição acontece.
 
@@ -100,29 +101,15 @@ Nem tudo acompanhou. A plataforma interna Digital by You, usada nos processos fi
 
 A decomposição seguiu três passos. Workshops de *event storming* identificaram três domínios de negócio. Cada domínio virou um microsserviço com banco de dados próprio. Um barramento de eventos passou a ligar os três, com filas de mensagens mortas e política de reprocessamento para que nenhum evento se perdesse durante uma indisponibilidade.
 
-```mermaid
-flowchart TB
-    subgraph ANTES[Antes: monólito acoplado]
-        M[Digital by You] --- BD[(Banco único)]
-    end
-    subgraph DEPOIS[Depois: três domínios]
-        E{{Barramento de eventos}}
-        S1[Dados mestres] --- B1[(Banco próprio)]
-        S2[Provisionamento] --- B2[(Banco próprio)]
-        S3[Requisição] --- B3[(Banco próprio)]
-        E --> S1
-        E --> S2
-        E --> S3
-        E -.-> DLQ[Fila de mensagens mortas]
-    end
-    ANTES -->|event storming| DEPOIS
-```
+![Diagrama em duas faixas com a aplicação Digital by You sobre um banco único e, depois do event storming, um barramento de eventos que alimenta três serviços de domínio e uma fila de mensagens mortas.](../assets/images/m06-ifood-middleware-financeiro.svg)
 
-**Texto alternativo:** à esquerda, um monólito chamado Digital by You ligado a um banco de dados único. À direita, três microsserviços de domínio, cada um com banco próprio, alimentados por um barramento de eventos que também encaminha o que falha para uma fila de mensagens mortas.
+*Figura 3 — A decomposição do middleware financeiro do iFood em três domínios. Fonte: curso, a partir do relato técnico publicado pela AWS em 17 de outubro de 2023.*
 
-*Figura 2 — A decomposição do middleware financeiro do iFood em três domínios. Fonte: curso, a partir do relato técnico publicado pela AWS em 17 de outubro de 2023.*
-
-**Leitura textual da figura:** o desenho contrasta dois momentos. Antes, uma aplicação única concentra os processos financeiros sobre um banco de dados compartilhado, e a falha de um componente alcança os demais por esse acoplamento. Depois, o mesmo escopo aparece repartido em três serviços de domínio, dados mestres, provisionamento e requisição, cada um com seu próprio banco. Um barramento de eventos os alimenta, e o que não pode ser processado segue para uma fila de mensagens mortas em vez de desaparecer. A seta entre os dois blocos indica que a separação de domínios veio de workshops de *event storming*.
+**Leitura textual da figura:** a faixa de cima mostra o momento anterior, em que a aplicação Digital by You concentra os processos financeiros sobre um banco de dados compartilhado.
+Nesse desenho a falha de um componente alcança os demais pelo acoplamento, anotado em vermelho na figura.
+O passo 1 indica que a separação de domínios veio de workshops de *event storming*.
+Na faixa de baixo o barramento de eventos alimenta no passo 2 os serviços de dados mestres, provisionamento e requisição, cada um com seu próprio banco.
+No passo 3 o evento que não pode ser processado segue para uma fila de mensagens mortas, que o guarda para reprocessamento.
 
 Os resultados publicados são disponibilidade 30% maior, tempo médio de recuperação 90% menor e tempo de entrega de funcionalidade reduzido pela metade, de um mês para ciclos de duas semanas.
 
